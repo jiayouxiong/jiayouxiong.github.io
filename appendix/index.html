@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="学习资源、工具下载、参考手册等附录内容">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="附录资源 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="学习资源、工具下载、参考手册等附录内容">
+    <meta property="og:url" content="https://jiayouxiong.github.io/appendix/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="附录资源 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="学习资源、工具下载、参考手册等附录内容">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="website">
+    <meta itemprop="name" content="附录资源 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="学习资源、工具下载、参考手册等附录内容">
+    <meta itemprop="wordCount" content="188">
+    <title>附录资源 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/appendix/index.xml" rel="alternate" type="application/rss+xml" title="附录资源 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/appendix\/index.html';
+      window.relearn.relBasePath='..';
+      window.relearn.relBaseUri='..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/appendix/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#-资源分类">🎯 资源分类</a></li>
+    <li><a href="#-资源分类-1">📚 资源分类</a>
+      <ul>
+        <li><a href="#1-学习资源">1. 学习资源</a></li>
+        <li><a href="#2-工具下载">2. 工具下载</a></li>
+        <li><a href="#3-参考手册">3. 参考手册</a></li>
+      </ul>
+    </li>
+    <li><a href="#-资源特点">💡 资源特点</a>
+      <ul>
+        <li><a href="#1-权威性">1. 权威性</a></li>
+        <li><a href="#2-实用性">2. 实用性</a></li>
+        <li><a href="#3-更新性">3. 更新性</a></li>
+      </ul>
+    </li>
+    <li><a href="#-工具清单">🛠️ 工具清单</a>
+      <ul>
+        <li><a href="#1-开发环境">1. 开发环境</a></li>
+        <li><a href="#2-调试工具">2. 调试工具</a></li>
+        <li><a href="#3-串口工具">3. 串口工具</a></li>
+        <li><a href="#4-硬件工具">4. 硬件工具</a></li>
+      </ul>
+    </li>
+    <li><a href="#-学习资源">📖 学习资源</a>
+      <ul>
+        <li><a href="#1-经典书籍">1. 经典书籍</a></li>
+        <li><a href="#2-在线视频">2. 在线视频</a></li>
+        <li><a href="#3-技术网站">3. 技术网站</a></li>
+      </ul>
+    </li>
+    <li><a href="#-开发板推荐">🔧 开发板推荐</a>
+      <ul>
+        <li><a href="#1-入门级">1. 入门级</a></li>
+        <li><a href="#2-进阶级">2. 进阶级</a></li>
+        <li><a href="#3-高级级">3. 高级级</a></li>
+      </ul>
+    </li>
+    <li><a href="#-外设模块">📱 外设模块</a>
+      <ul>
+        <li><a href="#1-传感器模块">1. 传感器模块</a></li>
+        <li><a href="#2-显示模块">2. 显示模块</a></li>
+        <li><a href="#3-通信模块">3. 通信模块</a></li>
+      </ul>
+    </li>
+    <li><a href="#-使用建议">💡 使用建议</a>
+      <ul>
+        <li><a href="#1-资源选择">1. 资源选择</a></li>
+        <li><a href="#2-版本管理">2. 版本管理</a></li>
+        <li><a href="#3-学习资源">3. 学习资源</a></li>
+      </ul>
+    </li>
+    <li><a href="#-学习路径">🎯 学习路径</a>
+      <ul>
+        <li><a href="#1-入门路径">1. 入门路径</a></li>
+        <li><a href="#2-进阶路径">2. 进阶路径</a></li>
+        <li><a href="#3-专业路径">3. 专业路径</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">附录资源</span><meta itemprop="position" content="2"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/troubleshooting/debug-tips/index.html" title="调试技巧总结 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/appendix/manuals/index.html" title="参考手册 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable appendix" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="附录资源">附录资源</h1>
+
+<h2 id="-资源分类">🎯 资源分类</h2>
+<p>嵌入式开发学习所需的各种资源，包括学习资料、开发工具、参考文档等。</p>
+<h2 id="-资源分类-1">📚 资源分类</h2>
+<h3 id="1-学习资源">1. 学习资源</h3>
+<ul>
+<li><a href="/appendix/resources/index.html">学习资源</a> - 推荐书籍、视频、网站、学习路径</li>
+</ul>
+<h3 id="2-工具下载">2. 工具下载</h3>
+<ul>
+<li><a href="/appendix/downloads/index.html">工具下载链接</a> - 开发环境、调试工具、串口工具等</li>
+</ul>
+<h3 id="3-参考手册">3. 参考手册</h3>
+<ul>
+<li><a href="/appendix/manuals/index.html">参考手册</a> - ARM架构文档、STM32技术文档、FreeRTOS文档</li>
+</ul>
+<h2 id="-资源特点">💡 资源特点</h2>
+<h3 id="1-权威性">1. 权威性</h3>
+<ul>
+<li><strong>官方文档</strong>：优先推荐官方文档</li>
+<li><strong>经典书籍</strong>：推荐经典技术书籍</li>
+<li><strong>专业网站</strong>：推荐专业技术网站</li>
+</ul>
+<h3 id="2-实用性">2. 实用性</h3>
+<ul>
+<li><strong>实战导向</strong>：注重实战应用</li>
+<li><strong>工具齐全</strong>：提供完整的工具链</li>
+<li><strong>文档详细</strong>：提供详细的使用说明</li>
+</ul>
+<h3 id="3-更新性">3. 更新性</h3>
+<ul>
+<li><strong>版本匹配</strong>：确保资源版本与工具版本匹配</li>
+<li><strong>定期更新</strong>：定期更新资源版本</li>
+<li><strong>多源验证</strong>：多个来源验证信息</li>
+</ul>
+<h2 id="-工具清单">🛠️ 工具清单</h2>
+<h3 id="1-开发环境">1. 开发环境</h3>
+<ul>
+<li><strong>Keil MDK-ARM</strong>：ARM开发环境</li>
+<li><strong>STM32CubeMX</strong>：STM32配置工具</li>
+<li><strong>STM32CubeIDE</strong>：STM32集成开发环境</li>
+</ul>
+<h3 id="2-调试工具">2. 调试工具</h3>
+<ul>
+<li><strong>J-Link</strong>：ARM调试器</li>
+<li><strong>ST-Link</strong>：STM32调试器</li>
+<li><strong>OpenOCD</strong>：开源调试器</li>
+</ul>
+<h3 id="3-串口工具">3. 串口工具</h3>
+<ul>
+<li><strong>SSCOM</strong>：串口调试助手</li>
+<li><strong>PuTTY</strong>：终端工具</li>
+<li><strong>网络调试助手</strong>：网络通信工具</li>
+</ul>
+<h3 id="4-硬件工具">4. 硬件工具</h3>
+<ul>
+<li><strong>万用表</strong>：测量电压、电流、电阻</li>
+<li><strong>示波器</strong>：观察信号波形</li>
+<li><strong>逻辑分析仪</strong>：分析数字信号</li>
+</ul>
+<h2 id="-学习资源">📖 学习资源</h2>
+<h3 id="1-经典书籍">1. 经典书籍</h3>
+<ul>
+<li><strong>《C语言深度解剖》</strong> - 陈正冲</li>
+<li><strong>《STM32库开发实战指南》</strong> - 刘火良</li>
+<li><strong>《FreeRTOS实时内核使用指南》</strong> - Richard Barry</li>
+<li><strong>《Linux设备驱动程序》</strong> - Jonathan Corbet</li>
+</ul>
+<h3 id="2-在线视频">2. 在线视频</h3>
+<ul>
+<li><strong>野火电子</strong>：STM32、FreeRTOS、Linux</li>
+<li><strong>正点原子</strong>：STM32、FPGA、Linux</li>
+<li><strong>韦东山</strong>：Linux驱动开发</li>
+</ul>
+<h3 id="3-技术网站">3. 技术网站</h3>
+<ul>
+<li><strong>ARM官网</strong>：ARM技术文档</li>
+<li><strong>ST官网</strong>：STM32技术文档</li>
+<li><strong>FreeRTOS官网</strong>：FreeRTOS技术文档</li>
+</ul>
+<h2 id="-开发板推荐">🔧 开发板推荐</h2>
+<h3 id="1-入门级">1. 入门级</h3>
+<ul>
+<li><strong>STM32F103C8T6最小系统板</strong>：20-30元</li>
+<li><strong>51单片机开发板</strong>：50-100元</li>
+</ul>
+<h3 id="2-进阶级">2. 进阶级</h3>
+<ul>
+<li><strong>STM32F407VET6开发板</strong>：100-200元</li>
+<li><strong>STM32F429I-DISCO</strong>：200-300元</li>
+</ul>
+<h3 id="3-高级级">3. 高级级</h3>
+<ul>
+<li><strong>树莓派</strong>：300-500元</li>
+<li><strong>BeagleBone Black</strong>：500-800元</li>
+</ul>
+<h2 id="-外设模块">📱 外设模块</h2>
+<h3 id="1-传感器模块">1. 传感器模块</h3>
+<ul>
+<li><strong>DHT11温湿度传感器</strong>：5-10元</li>
+<li><strong>HC-SR04超声波传感器</strong>：10-15元</li>
+<li><strong>MPU6050陀螺仪</strong>：15-25元</li>
+</ul>
+<h3 id="2-显示模块">2. 显示模块</h3>
+<ul>
+<li><strong>LCD1602</strong>：10-15元</li>
+<li><strong>OLED显示屏</strong>：15-25元</li>
+<li><strong>TFT彩屏</strong>：30-50元</li>
+</ul>
+<h3 id="3-通信模块">3. 通信模块</h3>
+<ul>
+<li><strong>ESP8266 WiFi模块</strong>：20-30元</li>
+<li><strong>HC-05蓝牙模块</strong>：25-35元</li>
+<li><strong>LoRa模块</strong>：50-100元</li>
+</ul>
+<h2 id="-使用建议">💡 使用建议</h2>
+<h3 id="1-资源选择">1. 资源选择</h3>
+<ul>
+<li><strong>根据需求选择</strong>：不同项目需要不同资源</li>
+<li><strong>考虑成本</strong>：免费资源优先</li>
+<li><strong>考虑兼容性</strong>：确保资源兼容</li>
+</ul>
+<h3 id="2-版本管理">2. 版本管理</h3>
+<ul>
+<li><strong>保持更新</strong>：定期更新资源版本</li>
+<li><strong>备份配置</strong>：备份重要配置</li>
+<li><strong>记录版本</strong>：记录使用的版本</li>
+</ul>
+<h3 id="3-学习资源">3. 学习资源</h3>
+<ul>
+<li><strong>官方文档</strong>：优先查看官方文档</li>
+<li><strong>社区支持</strong>：利用社区资源</li>
+<li><strong>实践验证</strong>：通过实践验证资源</li>
+</ul>
+<h2 id="-学习路径">🎯 学习路径</h2>
+<h3 id="1-入门路径">1. 入门路径</h3>
+<ol>
+<li><strong>C语言基础</strong> → 《C语言深度解剖》</li>
+<li><strong>51单片机</strong> → 野火51教程</li>
+<li><strong>STM32基础</strong> → 野火STM32教程</li>
+<li><strong>FreeRTOS</strong> → 野火FreeRTOS教程</li>
+<li><strong>Linux应用</strong> → 韦东山Linux教程</li>
+</ol>
+<h3 id="2-进阶路径">2. 进阶路径</h3>
+<ol>
+<li><strong>ARM架构</strong> → 《ARM Cortex-M3权威指南》</li>
+<li><strong>Linux驱动</strong> → 韦东山驱动教程</li>
+<li><strong>RTOS深入</strong> → FreeRTOS源码分析</li>
+<li><strong>项目实战</strong> → 开源项目参与</li>
+</ol>
+<h3 id="3-专业路径">3. 专业路径</h3>
+<ol>
+<li><strong>系统设计</strong> → 嵌入式系统设计</li>
+<li><strong>性能优化</strong> → 嵌入式性能优化</li>
+<li><strong>安全设计</strong> → 嵌入式安全设计</li>
+<li><strong>产品开发</strong> → 嵌入式产品开发</li>
+</ol>
+<hr>
+<p><strong>下一步</strong>：<a href="/learning-summary/index.html">学习总结与未来规划</a> →</p>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="active parent " data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu">
+            <li class="" data-nav-url="/appendix/manuals/index.html"><a class="padding" href="/appendix/manuals/index.html">参考手册</a></li>
+            <li class="" data-nav-url="/appendix/downloads/index.html"><a class="padding" href="/appendix/downloads/index.html">工具下载链接</a></li>
+            <li class="" data-nav-url="/appendix/resources/index.html"><a class="padding" href="/appendix/resources/index.html">学习资源</a></li></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

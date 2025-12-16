@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="学习基础电子元件的特性、参数和应用场景">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="01. 基础电子元件（核心基础） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="学习基础电子元件的特性、参数和应用场景">
+    <meta property="og:url" content="https://jiayouxiong.github.io/hardwarebasics/01_basic-components/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="01. 基础电子元件（核心基础） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="学习基础电子元件的特性、参数和应用场景">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="硬件基础">
+    <meta itemprop="name" content="01. 基础电子元件（核心基础） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="学习基础电子元件的特性、参数和应用场景">
+    <meta itemprop="wordCount" content="2554">
+    <title>01. 基础电子元件（核心基础） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/hardwarebasics\/01_basic-components\/index.html';
+      window.relearn.relBasePath='..\/..';
+      window.relearn.relBaseUri='..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/hardwarebasics/01_basic-components/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#一基础电学">一、基础电学</a>
+      <ul>
+        <li><a href="#1-电流">1. 电流</a></li>
+        <li><a href="#2-电场电势电势能">2. 电场、电势、电势能</a></li>
+        <li><a href="#3-电压">3. 电压</a></li>
+        <li><a href="#4-电阻">4. 电阻</a></li>
+        <li><a href="#5-电路">5. 电路</a></li>
+        <li><a href="#6-欧姆定律">6. 欧姆定律</a></li>
+        <li><a href="#7-直流电-vs-交流电">7. 直流电 VS 交流电</a></li>
+        <li><a href="#8-弱电与强电">8. 弱电与强电</a></li>
+        <li><a href="#9-家庭电路">9. 家庭电路</a></li>
+        <li><a href="#10-串联与并联">10. 串联与并联</a></li>
+        <li><a href="#11-电功率">11. 电功率</a></li>
+        <li><a href="#12-焦耳定律">12. 焦耳定律</a></li>
+      </ul>
+    </li>
+    <li><a href="#二常见电子元器件">二、常见电子元器件</a>
+      <ul>
+        <li><a href="#1-两种常见的封装方式">1. 两种常见的封装方式</a></li>
+        <li><a href="#2-元器件采购">2. 元器件采购</a></li>
+        <li><a href="#3-直流稳压电源">3. 直流稳压电源</a></li>
+        <li><a href="#4-电阻器">4. 电阻器</a></li>
+        <li><a href="#5-电容器">5. 电容器</a></li>
+        <li><a href="#6-电感器">6. 电感器</a></li>
+        <li><a href="#7-蜂鸣器">7. 蜂鸣器</a></li>
+        <li><a href="#8-电磁继电器">8. 电磁继电器</a></li>
+      </ul>
+    </li>
+    <li><a href="#三半导体器件">三、半导体器件</a>
+      <ul>
+        <li><a href="#1-什么是半导体">1. 什么是半导体</a></li>
+        <li><a href="#2-三种半导体">2. 三种半导体</a></li>
+        <li><a href="#3-pn-结">3. PN 结</a></li>
+        <li><a href="#4-二极管">4. 二极管</a></li>
+        <li><a href="#5-三极管晶体管">5. 三极管（晶体管）</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/hardwarebasics/index.html"><span itemprop="name">硬件基础</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">01. 基础电子元件（核心基础）</span><meta itemprop="position" content="3"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/hardwarebasics/index.html" title="硬件基础 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/hardwarebasics/02_core-circuits/index.html" title="02. 核心电路原理（基础应用） (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable hardwarebasics" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="01-基础电子元件核心基础">01. 基础电子元件（核心基础）</h1>
+
+<h2 id="一基础电学">一、基础电学</h2>
+<h3 id="1-电流">1. 电流</h3>
+<p><strong>电子</strong>：单位电荷，是负电荷（电子）。</p>
+<ul>
+<li>
+<p>每个电子带1个单位的负电荷</p>
+</li>
+<li>
+<p>每个质子带1个单位的正电荷</p>
+</li>
+<li>
+<p>中子不带电</p>
+</li>
+<li>
+<p>每层最多能容纳的电子数：2n2。</p>
+</li>
+<li>
+<p>最外层电子数为8时，是较稳定的状态。</p>
+</li>
+<li>
+<p>同种电荷互斥，异种电荷吸引。</p>
+</li>
+</ul>
+<p><strong>概念</strong>：电荷的定向移动，形成了电流，衡量电流的大小，要看单位时间内通过导体横截面的电荷量。</p>
+<p><strong>补充</strong>：对于金属导体来说，是负电荷（电子）在定向移动。</p>
+<p><strong>单位</strong>：安培（A），简称：安。</p>
+<p><strong>1A的含义</strong>：在1秒钟内有6.242×10¹⁸个单位电荷通过了导体的横截面。</p>
+<p><strong>备注</strong>：6.242×10¹⁸个单位电荷的总电量，为1库伦(C)。</p>
+<p><strong>单位换算</strong>：进位为1000，例如1A = 1000mA</p>
+<p><strong>吉安（GA）-&gt; 兆安（MA）-&gt; 千安（kA）-&gt; 安（A）-&gt; 毫安（mA）-&gt; 微安（μA）-&gt; 纳安（nA）</strong></p>
+<p><strong>常见电器的工作电流</strong>：</p>
+<table>
+  <thead>
+      <tr>
+          <th>电流值</th>
+          <th>换算后单位</th>
+          <th>对应实物/场景</th>
+          <th>核心原因（功耗/原理）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>2×10⁵ A</td>
+          <td>200000 A</td>
+          <td>闪电（峰值）、高压线路短路电流</td>
+          <td>瞬间释放巨大能量，远超普通电器承载能力</td>
+      </tr>
+      <tr>
+          <td>8 A</td>
+          <td>8000 mA</td>
+          <td>电熨斗（1800W档）、小型电暖器（1800W）</td>
+          <td>220V交流电下，功率≈1760W，匹配加热类设备的中高功率需求</td>
+      </tr>
+      <tr>
+          <td>6 A</td>
+          <td>6000 mA</td>
+          <td>吸尘器（1300W）、小电水壶（1300W）</td>
+          <td>220V交流电下，功率≈1320W，对应持续工作的中功率家用设备</td>
+      </tr>
+      <tr>
+          <td>1.5 A</td>
+          <td>1500 mA</td>
+          <td>笔记本USB快充、路由器（满负载）</td>
+          <td>直流5V/12V供电，功率≈7.5W/18W，匹配中等电流的设备驱动需求</td>
+      </tr>
+      <tr>
+          <td>0.1 A（100 mA）</td>
+          <td>100 mA</td>
+          <td>MP3（播放）、数码相框（低亮度）</td>
+          <td>直流5V/3V供电，功率≈0.5W/0.3W，低功耗电子设备的典型工作电流</td>
+      </tr>
+      <tr>
+          <td>200 mA</td>
+          <td>200 mA</td>
+          <td>手机（待机）、USB小风扇（5V）</td>
+          <td>直流3.7V/5V供电，功率≈0.74W/1W，中小功率直流设备的常见电流</td>
+      </tr>
+      <tr>
+          <td>50 mA</td>
+          <td>50 mA</td>
+          <td>单LED手电筒、蓝牙耳机（待机）</td>
+          <td>直流3V/3.7V供电，功率≈0.15W/0.185W，微功率设备的工作/待机电流</td>
+      </tr>
+      <tr>
+          <td>100 μA</td>
+          <td>0.1 mA</td>
+          <td>石英电子表、IoT传感器（休眠）</td>
+          <td>直流3V供电，功率≈0.0003W，极低功耗设计，确保电池长期续航</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="2-电场电势电势能">2. 电场、电势、电势能</h3>
+<ul>
+<li>为了更好理解抽象概念，用重力场中的相关概念类比电场中的概念。</li>
+</ul>
+<h4 id="21-重力场电场">2.1 重力场、电场</h4>
+<p><strong>重力场</strong>：在地球周围存在，有质量的物体进入该区域后，会受到被拉向中心的力。</p>
+<p><strong>电场</strong>：在电荷周围存在，带电的粒子进入这个区域后，会受到吸引力或排斥力。</p>
+<p><strong>规律</strong>：沿着电场线方向，电场的强度会逐渐减弱；无论正电荷还是负电荷，无穷远处的电场强度为 0。</p>
+<h4 id="22-重力势能电势能">2.2 重力势能、电势能</h4>
+<p><strong>重力势能</strong>：描述物体在重力场中所具备的能量，与物体所处位置、物体质量均有关（例：桌子高度越高、小球质量越大，重力势能越大）。</p>
+<p><strong>电势能</strong>：描述带电粒子在电场中所具备的能量，与粒子所处位置、粒子带电量均有关（例：电场中试探电荷距离中心电荷越近、试探电荷带电量越多，电势能越大）。</p>
+<h4 id="23-重力势电势">2.3 重力势、电势</h4>
+<p><strong>类别概念与特点</strong></p>
+<p><strong>重力势</strong></p>
+<ul>
+<li>概念：描述重力场中某个位置给物体 &ldquo;赋予重力势能&rdquo; 的本领；</li>
+<li>特点：与质量无关，与位置有关，是重力场的特性（例：B 点距离地面高度大于 A 点，B 点重力势大于 A 点）。</li>
+</ul>
+<p><strong>电势</strong></p>
+<ul>
+<li>概念：描述电场中某位置给试探带电粒子 &ldquo;赋予电势能&rdquo; 的本领；</li>
+<li>特点：与试探粒子电量无关，与位置有关，是电场的特性（例：B 点与中心电荷距离比 A 点近，B 点电势大于 A 点）。</li>
+</ul>
+<h3 id="3-电压">3. 电压</h3>
+<p><strong>概念</strong>：两点之间电势的差值（电势差），衡量电压的大小，要看两点电势差的大小。</p>
+<p><strong>单位</strong>：伏特（V），简称伏。</p>
+<p><strong>1V的含义</strong>：电场对1库伦（C）电荷，做了1焦耳（J）的功。</p>
+<p><strong>单位换算</strong>：进位为1000，例如1kV=1000V</p>
+<p><strong>吉伏（GV）-&gt; 兆伏（MV）-&gt; 干伏（kV）-&gt; 伏（V）-&gt; 亳伏（mV）-&gt; 微伏（μV）-&gt; 纳伏（nV）</strong></p>
+<p><strong>常⻅电源的电压</strong></p>
+<ul>
+<li>干电池（如普通 AA/AAA 电池）：1.5 伏（V）</li>
+<li>小型电子设备电源（如图中钟表类供电）：1.5 伏（V）</li>
+<li>手机电池：3.8 伏（V）左右</li>
+<li>蓄电池（如电动车辆用）：48 伏（V）</li>
+<li>家庭电路电源（插座）：220 伏（V）</li>
+<li>闪电（自然电源）：可达 10⁸伏（V）</li>
+</ul>
+<h3 id="4-电阻">4. 电阻</h3>
+<p><strong>概念</strong>：材料或元器件对电流流动的阻碍。</p>
+<p><strong>定义</strong>：电阻是限制电流流动的元件，用字母R表示，单位为欧姆（Ω）</p>
+<p><strong>单位</strong>：欧姆（Ω），简称欧。</p>
+<p><strong>1（Ω）的含义</strong>：给导体施加1V电压，此时导体的电流如果为1A，那这个导体的电阻就是（Ω）。</p>
+<p><strong>单位换算</strong>：进位为1000，例如1（Ω）=1000 （Ω）</p>
+<p><strong>吉欧（GV）-&gt; 兆欧（MV）-&gt; 干欧（kV）-&gt; 欧（Ω）-&gt; 亳欧（mΩ）-&gt; 微欧（μΩ）-&gt; 纳欧（nΩ）</strong></p>
+<p><strong>电阻决定式（了解）</strong>：<strong>R = ρ·L/A</strong></p>
+<ul>
+<li><strong>R</strong>：电阻</li>
+<li><strong>ρ</strong>：材料的电阻率（表示材料对电流的阻碍能力）</li>
+<li><strong>L</strong>：导体的长度</li>
+<li><strong>A</strong>：导体的横截面积</li>
+</ul>
+<h3 id="5-电路">5. 电路</h3>
+<p><strong>核心组成</strong>：</p>
+<ul>
+<li>
+<p><strong>电源</strong>：物理学中提供电能的装置（例：公牛高能电池、48V24Ah 电源等）。</p>
+</li>
+<li>
+<p><strong>用电器</strong>：消耗电能的装置（例：LED 灯、点阵屏、数码管、蜂鸣器、电机等）。</p>
+</li>
+<li>
+<p><strong>电路</strong>：电源、用电器，加上导线、开关等，组成电流可流过的路径。</p>
+</li>
+</ul>
+<p><strong>电路图</strong>：绘制时用图形符号表示元件，常见符号：</p>
+<p><a href="#R-image-30af38f2cc8176877ffd52b4cd7812a5" class="lightbox-link"><img alt="电路符号" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E8%B7%AF%E7%AC%A6%E5%8F%B7.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-30af38f2cc8176877ffd52b4cd7812a5"><img alt="电路符号" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E8%B7%AF%E7%AC%A6%E5%8F%B7.png"></a></p>
+<p><strong>电路状态</strong>：
+<a href="#R-image-2cb45164979b57d8ca928d85fe73628e" class="lightbox-link"><img alt="电路状态图" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E8%B7%AF%E7%8A%B6%E6%80%81%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-2cb45164979b57d8ca928d85fe73628e"><img alt="电路状态图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E8%B7%AF%E7%8A%B6%E6%80%81%E5%9B%BE.png"></a></p>
+<ul>
+<li>
+<p><strong>通路</strong>：正常接通的电路，用电器能够正常工作的电路。</p>
+</li>
+<li>
+<p><strong>断路</strong>：电路中某处被切断，电路中没有电流流过（又称开路）。</p>
+</li>
+<li>
+<p><strong>短路</strong>：直接用导线将电源的正、负极连接起来（危险！也可出现某元件被短路的情况）。</p>
+</li>
+</ul>
+<h3 id="6-欧姆定律">6. 欧姆定律</h3>
+<p><strong>内容</strong>：导体中的电流，与导体两端的电压成正比，与导体的电阻成反比；推导结论：在电阻不变的情况下，电压越大，电流也会越大。</p>
+<p><strong>公式</strong>：<strong>I = U/R</strong></p>
+<ul>
+<li><strong>U</strong>：电压，单位为 V</li>
+<li><strong>I</strong>：电流，单位为 A</li>
+<li><strong>R</strong>：电阻，单位为 Ω</li>
+</ul>
+<p><strong>变形公式</strong>：</p>
+<ul>
+<li><strong>R = U/I</strong>（已知电压、电流求电阻）</li>
+<li><strong>U = IR</strong>（已知电流、电阻求电压）</li>
+</ul>
+<p><strong>定义式 vs 决定式</strong>：</p>
+<p><strong>决定式</strong>：
+<strong>R = ρ·L/A</strong>（由材料、长度、横截面积决定）</p>
+<ul>
+<li>描述物理量由什么决定，无需接入电路、不依赖测量设备，仅通过元器件固有属性定量分析。</li>
+</ul>
+<p><strong>定义式</strong>：
+<strong>R = U/I</strong>（由电压、电流测量计算）</p>
+<ul>
+<li>描述物理量 &ldquo;是什么&rdquo;，通过其他物理量测量或计算，依赖外部测量条件（需接入电路）。</li>
+</ul>
+<p><strong>欧姆定律使用场景示例1</strong>：
+<a href="#R-image-405bbdeb485f6a51a9e892b57ffb858b" class="lightbox-link"><img alt="欧姆定律使用场景示例" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E6%AC%A7%E5%A7%86%E5%AE%9A%E5%BE%8B%E4%BD%BF%E7%94%A8%E5%9C%BA%E6%99%AF%E7%A4%BA%E4%BE%8B1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-405bbdeb485f6a51a9e892b57ffb858b"><img alt="欧姆定律使用场景示例" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E6%AC%A7%E5%A7%86%E5%AE%9A%E5%BE%8B%E4%BD%BF%E7%94%A8%E5%9C%BA%E6%99%AF%E7%A4%BA%E4%BE%8B1.png"></a></p>
+<ul>
+<li>
+<p>已知 U = 12V、R = 100Ω，求 I：I = 12V/100Ω = 0.12A</p>
+</li>
+<li>
+<p>已知 U = 12V、I = 0.12A，求 R：R = 12V/0.12A = 100Ω</p>
+</li>
+<li>
+<p>已知 I = 0.12A、R = 100Ω，求 U：U = 0.12A × 100Ω = 12V</p>
+</li>
+</ul>
+<h3 id="7-直流电-vs-交流电">7. 直流电 VS 交流电</h3>
+<h4 id="71-直流电">7.1 直流电</h4>
+<p><strong>定义</strong>：有固定的正负极，且电流方向始终「不变」的电流；全称：Direct Current，简称 DC。</p>
+<p><strong>举例</strong>：干电池、锂电池、光伏发电板等。</p>
+<p><strong>电压 - 时间特性</strong>：电压值恒定，不随时间变化（图像为水平直线）。</p>
+<h4 id="72-交流电">7.2 交流电</h4>
+<p><strong>定义</strong>：电流方向随时间做「周期性变化」的电流；全称：Alternating Current，简称 AC；注意：交流电的电流方向一定做周期性变化，但电流大小不一定做周期性变化。</p>
+<p><strong>举例</strong>：家庭用电。</p>
+<p><strong>电压 - 时间特性</strong>：电压值随时间周期性波动（图像为正弦曲线等周期性波形）。</p>
+<h4 id="73-扩展内容">7.3 扩展内容</h4>
+<p><strong>家庭用电</strong>为 220V-50Hz 的正弦交流电，相关总结：</p>
+<p><strong>周期</strong>：交流电完成一个完整波动循环所需的时间。</p>
+<p><strong>零线与火线</strong>：</p>
+<ul>
+<li>交流电<strong>无正负极</strong>之分，有<strong>零火</strong>线之分；零线的电势始终为 0，火线的电势不断变化（有时高于 0，有时低于 0），形成交变电流。</li>
+</ul>
+<p><strong>对 &ldquo;220V-50Hz&rdquo; 的理解</strong>：</p>
+<ul>
+<li>
+<p><strong>220V</strong>：指交流电的「有效电压」，定义为 &ldquo;让交流电和直流电分别通过同一个电阻，在交流电的一个周期内，若二者产生的热量相等，该直流电的电压就是交流电的有效电压&rdquo;；日常聊天、用电器说明书、电表测量的均为有效电压。</p>
+</li>
+<li>
+<p><strong>峰值电压</strong>：交流电在一个周期中达到的最大电压值；220V 交流电的峰值电压为 220√2 ≈ 311V。</p>
+</li>
+<li>
+<p><strong>50Hz</strong>：指交流电的「频率」，含义是 &ldquo;1 秒钟内完成 50 个周期&rdquo;（每个周期包含两次方向变化，因此 1 秒钟内电流方向变化 100 次）。</p>
+</li>
+</ul>
+<p><strong>【整流】与【逆变】</strong></p>
+<ul>
+<li>
+<p><strong>整流</strong>：交流（AC）→ 直流（DC）</p>
+</li>
+<li>
+<p><strong>作用</strong>：将交流电转换为直流电，方便用电器工作。</p>
+</li>
+<li>
+<p><strong>方法</strong>：使用整流器（如整流二极管）将交流电转换为直流电。</p>
+</li>
+<li>
+<p><strong>逆变</strong>：直流（DC）→ 交流（AC）</p>
+</li>
+<li>
+<p><strong>作用</strong>：将直流电转换为交流电，用于供电。</p>
+</li>
+<li>
+<p><strong>方法</strong>：使用逆变器（如逆变开关）将直流电转换为交流电。</p>
+</li>
+</ul>
+<p><strong>备注</strong>：生活中多数电器（电脑、手机、路由器等）需将交流转为直流后工作，因直流电更稳定，适合精密电路（附电源适配器参数示例，如 &ldquo;输入 100-240V~50/60Hz，输出 5V3A 或 9V3A&rdquo; 等）。</p>
+<h3 id="8-弱电与强电">8. 弱电与强电</h3>
+<p><strong>弱电</strong></p>
+<ul>
+<li><strong>定义</strong>：电压一般较低，行业规定安全电压为不高于 36V；常用于直流电路（3.3V、5V、12V），也可用于信号传递（如音频和视频线路、网络线路、电话线等）。</li>
+<li><strong>举例</strong>：智能手机、蓝牙耳机、路由器、监控设备。</li>
+</ul>
+<p><strong>强电</strong></p>
+<ul>
+<li><strong>定义</strong>：电压一般很高，例如 220V 家用电、1000V 及以上高压电；常用于传递能量。</li>
+<li><strong>举例</strong>：空调、冰箱、热水器、高压电网。</li>
+</ul>
+<p><strong>用电安全提示</strong>：弱电平台用手直接触摸通常无人身危险，<strong>强电平台绝对不能用手直接触摸，会有生命危险！</strong></p>
+<h3 id="9-家庭电路">9. 家庭电路</h3>
+<p><strong>家庭电路组成</strong>：</p>
+<ul>
+<li><strong>智能电表</strong></li>
+<li><strong>总开关</strong></li>
+<li><strong>各支路</strong>（浴室支路、厨房支路、客厅支路）</li>
+<li><strong>线路类型</strong>：包含<strong>火线</strong>、<strong>零线</strong>、<strong>地线</strong></li>
+</ul>
+<p><strong>家庭电路中的「保护接地」原理</strong>：</p>
+<ul>
+<li>发电厂系统通过接地点将零线连接到大地</li>
+<li><strong>目的</strong>：
+<ol>
+<li>保证电压稳定（将零线电压锁定为地电位 0V）</li>
+<li>提供保护（故障时接地引导电流回地，触发断路器等保护装置）</li>
+</ol>
+</li>
+</ul>
+<p><strong>触摸火线危险的原因</strong>：</p>
+<ul>
+<li>火线为 220V，地为 0V，人体与地构成回路，电流流过身体</li>
+<li><strong>电流路径</strong>：火线（220V）→ 人体 → 地 → 零线（0V，接地）→ 发电厂</li>
+</ul>
+<p><strong>⚠️ 重要警告</strong>：家庭用电属于<strong>强电</strong>！禁止自行操作强电，禁止用身体验证任何结论！</p>
+<h3 id="10-串联与并联">10. 串联与并联</h3>
+<h4 id="101-串联电路">10.1 串联电路</h4>
+<p><strong>核心特性</strong>：串联电路是「<strong>分压电路</strong>」（总电压等于各部分电压之和）</p>
+<p><strong>串联电路核心关系</strong>：</p>
+<ul>
+<li>
+<p><strong>电流关系</strong>：串联电路中各处电流相等;<strong>I总=I1+I2+&hellip;+In</strong></p>
+</li>
+<li>
+<p><strong>电阻关系</strong>：总电阻等于各电阻之和电阻关系;<strong>R总=R1+R2+&hellip;+Rn</strong></p>
+</li>
+<li>
+<p><strong>电压关系</strong>：总电压等于各电阻两端电压之和;<strong>U总=U1+U2+&hellip;+Un</strong></p>
+</li>
+</ul>
+<h4 id="102-并联电路">10.2 并联电路</h4>
+<p><strong>核心特性</strong>：并联电路是「<strong>分流电路</strong>」（总电流等于各支路电流之和）</p>
+<p><strong>并联电路核心关系</strong>：</p>
+<ul>
+<li>
+<p><strong>电流关系</strong>：总电流等于各支路电流之和;<strong>I总=I1+I2+&hellip;+In</strong></p>
+</li>
+<li>
+<p><strong>电阻关系</strong>：总电阻的倒数等于各支路电阻倒数之和;<strong>R总=1/(1/R1+1/R2+&hellip;+1/Rn)</strong></p>
+</li>
+<li>
+<p><strong>电压关系</strong>：各支路两端电压等于总电压;<strong>U总=U1+U2+&hellip;+Un</strong></p>
+</li>
+</ul>
+<h4 id="103-串并联练习">10.3 串并联练习</h4>
+<p><strong>电路图 1</strong>：电源 12V，电阻 R₁=100Ω、R₂=600Ω、R₃=400Ω、R₄=200Ω，分析 A、B、C 三点电压。
+<a href="#R-image-208d2c9aa2bc58429d13b0a195478e46" class="lightbox-link"><img alt="串联并联练习电路图1" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E4%B8%B2%E8%81%94%E5%B9%B6%E8%81%94%E7%BB%83%E4%B9%A0%E7%94%B5%E8%B7%AF%E5%9B%BE1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-208d2c9aa2bc58429d13b0a195478e46"><img alt="串联并联练习电路图1" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E4%B8%B2%E8%81%94%E5%B9%B6%E8%81%94%E7%BB%83%E4%B9%A0%E7%94%B5%E8%B7%AF%E5%9B%BE1.png"></a></p>
+<ul>
+<li>
+<p>要分析 A、B、C 三点电压，需先明确电路结构（以电源负极为参考点，即 U_C = 0V），再结合串并联规律、欧姆定律计算：</p>
+</li>
+<li>
+<p><strong>步骤 1: 拆解电路结构</strong></p>
+<ul>
+<li>电源 (12V) → R₁(100Ω) → A 点，A 点分两路并联：</li>
+<li>支路 1: A → R₂(600Ω) → C (电源负极)</li>
+<li>支路 2: A → R₃(400Ω) → B → R₄(200Ω) → C (电源负极)</li>
+</ul>
+</li>
+<li>
+<p><strong>步骤 2: 计算并联部分总电阻</strong></p>
+<ul>
+<li>支路 2 的串联电阻：R₃₊₄ = R₃ + R₄ = 400Ω + 200Ω = 600Ω</li>
+<li>支路 1 (R₂ = 600Ω) 与支路 2 (600Ω) 并联，总电阻：</li>
+<li>R并 = (R₂ × R₃₊₄) / (R₂ + R₃₊₄) = (600 × 600) / (600 + 600) = 300Ω</li>
+</ul>
+</li>
+<li>
+<p><strong>步骤 3: 计算干路电流</strong></p>
+<ul>
+<li>电路总电阻：R总 = R₁ + R并 = 100Ω + 300Ω = 400Ω</li>
+<li>干路电流：I总 = 12V / R总 = 12 / 400 = 0.03A</li>
+</ul>
+</li>
+<li>
+<p><strong>步骤 4: 计算各点电压</strong></p>
+<ol>
+<li>
+<p><strong>A 点电压 (U_A)</strong></p>
+<ul>
+<li>R₁的电压降: U_R1 = I总 × R₁ = 0.03A × 100Ω = 3V</li>
+<li>A点相对于电源负极（C点）的电压: U_A = 12V - U_R1 = 12V - 3V = 9V</li>
+</ul>
+</li>
+<li>
+<p><strong>B 点电压 (U_B)</strong></p>
+<ul>
+<li>支路 2 的电流: I支2 = U_A / R₃₊₄ = 9V / 600Ω = 0.015A</li>
+<li>B点相对于C点的电压（即R₄的电压降）:U_B = I支2 × R₄ = 0.015A × 200Ω = 3V</li>
+</ul>
+</li>
+<li>
+<p><strong>C 点电压 (U_C)</strong></p>
+<ul>
+<li>C点是电源负极，作为电压参考点，故:U_C = 0V</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>最终结果</strong></p>
+<table>
+  <thead>
+      <tr>
+          <th>点</th>
+          <th>电压（相对于电源负极）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>A</td>
+          <td>9V</td>
+      </tr>
+      <tr>
+          <td>B</td>
+          <td>3V</td>
+      </tr>
+      <tr>
+          <td>C</td>
+          <td>0V</td>
+      </tr>
+  </tbody>
+</table>
+</li>
+</ul>
+<p><strong>电路图 2</strong>：电源 12V，电阻 R₁=400Ω、R₂=600Ω、R₃=600Ω、R₄=150Ω、R₅=300Ω、R₆=150Ω，分析 A、B、C 三点电压。
+<a href="#R-image-b18d35aa80799bd4d009078f8250d4f4" class="lightbox-link"><img alt="串并联练习电路图2" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E4%B8%B2%E8%81%94%E5%B9%B6%E8%81%94%E7%BB%83%E4%B9%A0%E7%94%B5%E8%B7%AF%E5%9B%BE2.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-b18d35aa80799bd4d009078f8250d4f4"><img alt="串并联练习电路图2" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E4%B8%B2%E8%81%94%E5%B9%B6%E8%81%94%E7%BB%83%E4%B9%A0%E7%94%B5%E8%B7%AF%E5%9B%BE2.png"></a></p>
+<ul>
+<li>
+<p><strong>步骤 1: 明确电路结构</strong></p>
+</li>
+<li>
+<p><strong>并联支路</strong> (连接 A、C)：共 3 条，每条电阻均为 600Ω</p>
+<ol>
+<li>支路 1：R₂ (600Ω)</li>
+<li>支路 2：R₃ (600Ω)</li>
+<li>支路 3：R₄ (150Ω) + R₅ (300Ω) + R₆ (150Ω) 串联 (总电阻 = 150+300+150=600Ω)</li>
+</ol>
+</li>
+<li>
+<p><strong>串联部分</strong>：并联总电阻与 R₁ (400Ω) 串联，接 12V 电源</p>
+</li>
+<li>
+<p><strong>步骤 2: 计算并联总电阻</strong></p>
+<ul>
+<li>3 条 600Ω 的支路并联，总电阻：</li>
+<li>R并= 1/（1/600+1/600+1/600） = 600/3 = 200 Ω</li>
+</ul>
+</li>
+<li>
+<p><strong>步骤 3: 计算总电流与分压</strong></p>
+<ul>
+<li>总电阻: R总 = R₁ + R并 = 400 + 200 = 600 Ω</li>
+<li>总电流: I总 = 12V/600Ω = 0.02 A</li>
+<li>R₁的电压: U_R1 = 0.02 A × 400 Ω = 8 V</li>
+<li>并联部分 (A~C) 的电压: U_AC = 12 V - 8 V = 4 V</li>
+</ul>
+</li>
+<li>
+<p><strong>步骤 4: 确定 A、B、C 的电压</strong></p>
+<ul>
+<li>以电源负极为参考点（C点电压U_C = 0 V）：</li>
+<li>A点电压: U_A = U_AC = 4 V</li>
+<li>对于 R₄-R₅-R₆串联支路，电流: I支路3 = U_AC/600Ω = 4V/600Ω = 1/150 A</li>
+<li>R₆的电压 (C~B): U_R6 = 1/150 A × 150 Ω = 1 V</li>
+<li>B点电压: U_B = U_R6 = 1 V</li>
+</ul>
+</li>
+<li>
+<p><strong>最终结果</strong></p>
+<table>
+  <thead>
+      <tr>
+          <th>点</th>
+          <th>电压（相对于电源负极）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>A</td>
+          <td>4V</td>
+      </tr>
+      <tr>
+          <td>B</td>
+          <td>1V</td>
+      </tr>
+      <tr>
+          <td>C</td>
+          <td>0V</td>
+      </tr>
+  </tbody>
+</table>
+</li>
+</ul>
+<h3 id="11-电功率">11. 电功率</h3>
+<p><strong>概念</strong>：衡量电流在单位时间内所做的功，用于表示用电器消耗电能的快慢。</p>
+<p><strong>单位</strong>：瓦特（简称瓦，符号 <strong>W</strong>）</p>
+<p><strong>单位换算</strong>：进位为1000，例如1 kW = 1000 W</p>
+<p><strong>吉瓦（GW）-&gt; 兆瓦（MW）-&gt; 干瓦（kV）-&gt; 瓦（W）-&gt; 毫瓦（mW）-&gt; 微瓦（μW）-&gt; 纳瓦（nW）</strong></p>
+<p><strong>核心公式</strong>：<strong>P = UI</strong></p>
+<ul>
+<li><strong>U</strong>：电压，单位为 V</li>
+<li><strong>I</strong>：电流，单位为 A</li>
+<li><strong>P</strong>：功率，单位为 W</li>
+</ul>
+<h4 id="111-瓦时-vs-千瓦时">11.1 瓦时 VS 千瓦时</h4>
+<p><strong>说明</strong>：二者均为表示电能的单位</p>
+<p><strong>1. 瓦时（W/h）</strong></p>
+<ul>
+<li><strong>定义</strong>：功率（W）与时间（h）的乘积，即 &ldquo;<strong>瓦时 = 功率 × 时间</strong>&rdquo;</li>
+<li><strong>示例</strong>：1W 的用电器工作 1h，消耗电量为 1 瓦时（1Wh）</li>
+</ul>
+<p><strong>2. 千瓦时（kW/h）</strong></p>
+<ul>
+<li><strong>定义</strong>：瓦时的千倍，常用于描述大型电力设备（如电表读数、新能源汽车等）</li>
+<li><strong>示例</strong>：1kW 的电器工作 1h，消耗电量为 1 千瓦时（1kWh，俗称 1 度电）</li>
+</ul>
+<h4 id="112-安时毫安时">11.2 安时、毫安时</h4>
+<p><strong>说明</strong>：二者均为描述电池容量的单位</p>
+<p><strong>1. 安时（Ah）</strong></p>
+<ul>
+<li><strong>定义</strong>：表示电池能以 1A 的电流持续工作 1h，常用于大容量电池</li>
+</ul>
+<p><strong>2. 毫安时（mAh）</strong></p>
+<ul>
+<li><strong>定义</strong>：安时的千分之一，常用于小容量电池</li>
+<li><strong>示例</strong>：华为「Mate70 Pro」手机电池容量为 5700mAh，充电宝电池容量为 20000mAh</li>
+<li><strong>备注</strong>：有时会省略 &ldquo;h&rdquo;，直接表述为 &ldquo;5700mA&quot;&ldquo;20000mA&rdquo;</li>
+</ul>
+<h3 id="12-焦耳定律">12. 焦耳定律</h3>
+<p><strong>定律内容</strong>：电流通过导体产生的热量与电流的平方成正比，跟导体的电阻成正比，跟通电时间成正比。</p>
+<p><strong>热量单位</strong>：焦耳（J，简称焦）</p>
+<p><strong>核心公式</strong>：<strong>Q = I²Rt</strong></p>
+<ul>
+<li><strong>Q</strong>：热量，单位为 J</li>
+<li><strong>I</strong>：电流，单位为 A</li>
+<li><strong>R</strong>：电阻，单位为 Ω</li>
+<li><strong>t</strong>：时间，单位为 s</li>
+</ul>
+<p><strong>应用示例</strong>：一根 60Ω 的电阻丝接在 36V 的电源两端，在 5s 内产生的热量</p>
+<p><strong>解题步骤</strong>：</p>
+<ol>
+<li><strong>先求电流</strong>：I = U/R = 36V/60Ω = 0.6A</li>
+<li><strong>再求热量</strong>：Q = I²Rt = (0.6A)²×60Ω×5s = 108J</li>
+</ol>
+<p><strong>📝 重要说明</strong>：</p>
+<ul>
+<li>若电路中电能全部转化为内能（无其他形式能量转化），则电流产生的热量等于消耗的电能</li>
+<li>仅<strong>纯电阻电路</strong>（如电阻丝、白炽灯）满足此条件，非纯电阻电路（如电动机）不满足</li>
+</ul>
+<p><strong>纯电阻电路推导公式</strong>：</p>
+<ul>
+<li>结合欧姆定律 I = U/R，可推出：</li>
+<li><strong>Q = UIt</strong></li>
+<li><strong>Q = U²t/R</strong></li>
+</ul>
+<h2 id="二常见电子元器件">二、常见电子元器件</h2>
+<h3 id="1-两种常见的封装方式">1. 两种常见的封装方式</h3>
+<ul>
+<li><strong>插件封装与贴片封装的主要特点</strong>：</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th><strong>类别</strong></th>
+          <th><strong>插件封装</strong></th>
+          <th><strong>贴片封装</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>外观</strong></td>
+          <td>带引脚的元器件，需穿过电路板孔洞</td>
+          <td>无引脚扁平元器件，直接贴附电路板表面</td>
+      </tr>
+      <tr>
+          <td><strong>特征</strong></td>
+          <td>元件有引脚，要穿过电路板的孔洞焊接</td>
+          <td>元件直接焊接在电路板的表面，无需打孔</td>
+      </tr>
+      <tr>
+          <td><strong>优点</strong></td>
+          <td>机械强度高、散热能力好</td>
+          <td>体积小、重量轻、更适合自动化生产</td>
+      </tr>
+      <tr>
+          <td><strong>缺点</strong></td>
+          <td>体积较大、组装效率相对较低</td>
+          <td>机械强度弱、散热能力略差、维修难度略大</td>
+      </tr>
+      <tr>
+          <td><strong>适用场景</strong></td>
+          <td>工业控制设备、大功率设备、原型开发（例：热水器主板）</td>
+          <td>消费电子、通信设备、高密度电路（例：电脑主板）</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="2-元器件采购">2. 元器件采购</h3>
+<p><strong>推荐平台</strong>：立创商城（隶属于嘉立创）</p>
+<p><strong>嘉立创服务范围</strong>：国内优秀的 &ldquo;电子产业一站式&rdquo; 服务提供商，涵盖：</p>
+<ul>
+<li><strong>EDA 软件 / CAM 软件</strong></li>
+<li><strong>PCB 制作</strong></li>
+<li><strong>元器件商城</strong>（Lcosc 立创商城，网址：<strong>WWW.SZLCSC.COM</strong>）</li>
+<li><strong>激光钢网 / 治具</strong></li>
+<li><strong>PCBA 服务</strong></li>
+<li><strong>面板定制</strong></li>
+</ul>
+<h3 id="3-直流稳压电源">3. 直流稳压电源</h3>
+<p><strong>概念</strong>：将输入电源转换为稳定直流输出的设备，具备可调电压 / 电流、过载保护等功能，是电子维修调试与嵌入式系统供电的核心设备。</p>
+<h3 id="4-电阻器">4. 电阻器</h3>
+<h4 id="41-概述">4.1. 概述</h4>
+<p><strong>概念</strong>：在电路中产生电阻的元器件，主要作用是阻碍电流的流动，是电子设备中最常见的元器件之一。</p>
+<p><strong>分类</strong>：固定电阻、可变电阻（可调电阻）、特种电阻。</p>
+<p><strong>特别注意</strong>：电阻的外观大小和阻值大小没有必然联系！但外观大小往往和功率正相关，外观大的电阻通常能承受更大功率。</p>
+<ul>
+<li><strong>电阻器大小与功率的关系</strong>：
+<a href="#R-image-9a2ba2b4fe315fad8cb0871977d7b184" class="lightbox-link"><img alt="电阻器大小与功率" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E9%98%BB%E5%99%A8%E5%A4%A7%E5%B0%8F%E4%B8%8E%E5%8A%9F%E7%8E%87.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-9a2ba2b4fe315fad8cb0871977d7b184"><img alt="电阻器大小与功率" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E9%98%BB%E5%99%A8%E5%A4%A7%E5%B0%8F%E4%B8%8E%E5%8A%9F%E7%8E%87.png"></a></li>
+</ul>
+<p><strong>关键参数</strong>：</p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>参数</strong></th>
+          <th><strong>说明</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>阻值</strong></td>
+          <td>阻值越大，阻碍电流的能力越强；反之则越弱</td>
+      </tr>
+      <tr>
+          <td><strong>精度</strong></td>
+          <td>一般为 1% 或 5%，精密电阻可达 0.1% 甚至 0.01%，精度越高，价格越贵</td>
+      </tr>
+      <tr>
+          <td><strong>功率</strong></td>
+          <td>指电阻长时间连续安全工作可承受的最大功率</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="42-固定电阻">4.2. 固定电阻</h4>
+<p><strong>固定电阻</strong>的阻值不可调节，在一定温度范围内保持稳定，主要包括以下 5 类：</p>
+<h5 id="1-线绕电阻">1. 线绕电阻</h5>
+<ul>
+<li>
+<p><strong>线绕电阻</strong>
+<a href="#R-image-b91c01d54adc0711533ee545b070f6b1" class="lightbox-link"><img alt="线绕电阻" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%BA%BF%E7%BB%95%E7%94%B5%E9%98%BB.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-b91c01d54adc0711533ee545b070f6b1"><img alt="线绕电阻" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%BA%BF%E7%BB%95%E7%94%B5%E9%98%BB.png"></a></p>
+</li>
+<li>
+<p><strong>工艺</strong>：将电阻丝（镍铬、锰铜等）绕在绝缘骨架（陶瓷等）上，通过电阻丝的材料、长短、粗细决定阻值，外层涂绝缘材料（环氧树脂、漆皮等）密封。</p>
+</li>
+</ul>
+<p><strong>特点</strong>：</p>
+<ul>
+<li><strong>精度极高</strong>：最高可达 ±0.01%</li>
+<li><strong>功率大</strong>：可承受几 kW 功率</li>
+<li><strong>成本较高</strong>：100 个 100Ω、精度 ±1%、功率 13.5W 的线绕电阻，价格约 754 元</li>
+<li><strong>TCR（温度系数）低</strong>：20ppm/℃~200ppm/℃</li>
+<li><strong>不适合高频场景</strong>：因存在 &ldquo;寄生电容&rdquo; 和 &ldquo;寄生电感&rdquo;</li>
+</ul>
+<p><strong>适用场景</strong>：过载保护、高功率设备（例：大型机床电路）</p>
+<h5 id="2-碳膜电阻">2. 碳膜电阻</h5>
+<ul>
+<li>
+<p><strong>碳膜电阻</strong>
+<a href="#R-image-e60ab1df2f5a06c292954d6926476bc7" class="lightbox-link"><img alt="碳膜电阻" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%A2%B3%E8%86%9C%E7%94%B5%E9%98%BB.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-e60ab1df2f5a06c292954d6926476bc7"><img alt="碳膜电阻" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%A2%B3%E8%86%9C%E7%94%B5%E9%98%BB.png"></a></p>
+</li>
+<li>
+<p><strong>工艺</strong>： 把⾼温下分解出来的结晶碳，蒸馏沉积在陶瓷棒上，随后在碳膜上刻出螺旋槽，通过螺旋槽的宽度和⻓度来控制阻值，最后在外层图上环氧树脂来密封。</p>
+</li>
+</ul>
+<p><strong>特点</strong>：</p>
+<ol>
+<li><strong>精度略低</strong>：常用 ±5%，最高 ±1%</li>
+<li><strong>功率范围</strong>：1/8W~5W</li>
+<li><strong>成本低</strong>：100 个 1kΩ、±5%、1/4W 的碳膜电阻，价格约 4.4 元</li>
+<li><strong>TCR 一般</strong>：200ppm/℃~500ppm/℃</li>
+<li><strong>负温度系数</strong>：温度升高，阻值减小</li>
+</ol>
+<p><strong>适用场景</strong>：对精度要求不高、需控制成本的设备（例：电动玩具、老式用电器）</p>
+<h5 id="3-金属膜电阻">3. 金属膜电阻</h5>
+<ul>
+<li>
+<p><strong>工艺</strong>：高温真空环境下，将金属膜（如镍铬合金）镀在陶瓷棒上，通过刻蚀螺旋槽（槽宽、槽长）控制阻值。</p>
+</li>
+<li>
+<p><strong>金属膜电阻</strong>
+<a href="#R-image-a189c0b4a55e597a1c6251c2314c2a4e" class="lightbox-link"><img alt="金属膜电阻" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E9%87%91%E5%B1%9E%E8%86%9C%E7%94%B5%E9%98%BB.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-a189c0b4a55e597a1c6251c2314c2a4e"><img alt="金属膜电阻" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E9%87%91%E5%B1%9E%E8%86%9C%E7%94%B5%E9%98%BB.png"></a></p>
+</li>
+</ul>
+<p><strong>特点</strong>：</p>
+<ul>
+<li><strong>性能稳定</strong></li>
+<li><strong>精度较高</strong>：常用 ±1%，最高 ±0.01%</li>
+<li><strong>功率范围广</strong>：50mW~20W</li>
+<li><strong>成本略低</strong>：100 个 1kΩ、±1%、1/4W 的金属膜电阻，价格约 6.6 元</li>
+<li><strong>TCR 低</strong>：50ppm/℃~100ppm/℃</li>
+</ul>
+<p>📝 <strong>备注</strong>：区分碳膜与金属膜电阻 —— 碳膜电阻通常 &ldquo;土黄色&rdquo;、用 &ldquo;四色环&rdquo; 标记；金属膜电阻通常 &ldquo;天蓝色&rdquo;、用 &ldquo;五色环&rdquo; 标记。</p>
+<p><strong>适用场景</strong>：对精度要求略高的精密设备（例：万用表主板）</p>
+<h5 id="4-贴片电阻薄膜厚膜">4. 贴片电阻（薄膜、厚膜）</h5>
+<ul>
+<li>
+<p><strong>工艺</strong>：</p>
+<ul>
+<li><strong>厚膜</strong>：高温烧结金属氧化物（氧化钌）与玻璃混合浆料在绝缘底座上</li>
+<li><strong>薄膜</strong>：真空沉积合金（镍铬合金）在绝缘底座上</li>
+</ul>
+</li>
+<li>
+<p><strong>贴片电阻</strong>
+<a href="#R-image-e0cd788c4e1b1133b4fb81e7fd011e95" class="lightbox-link"><img alt="贴片电阻" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E8%B4%B4%E7%89%87%E7%94%B5%E9%98%BB.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-e0cd788c4e1b1133b4fb81e7fd011e95"><img alt="贴片电阻" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E8%B4%B4%E7%89%87%E7%94%B5%E9%98%BB.png"></a></p>
+</li>
+</ul>
+<p><strong>特点</strong>：</p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>类型</strong></th>
+          <th><strong>厚度</strong></th>
+          <th><strong>精度</strong></th>
+          <th><strong>功率范围</strong></th>
+          <th><strong>TCR</strong></th>
+          <th><strong>抗氧化性</strong></th>
+          <th><strong>适用场景</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>厚膜</strong></td>
+          <td>约 100 微米</td>
+          <td><strong>1%~5%，最高 0.1%</strong></td>
+          <td><strong>10mW~10W</strong></td>
+          <td><strong>50ppm/℃~200ppm/℃</strong></td>
+          <td><strong>较好</strong></td>
+          <td>消费电子、汽车电子、家电（占消费类 90%）</td>
+      </tr>
+      <tr>
+          <td><strong>薄膜</strong></td>
+          <td>约 0.1 微米</td>
+          <td><strong>0.1%~2%，最高 0.01%</strong></td>
+          <td><strong>10mW~3W</strong></td>
+          <td><strong>5ppm/℃~50ppm/℃</strong></td>
+          <td><strong>较差</strong></td>
+          <td>精密仪器、高端音响、测量设备</td>
+      </tr>
+  </tbody>
+</table>
+<h5 id="5-金属箔电阻">5. 金属箔电阻</h5>
+<ul>
+<li>
+<p><strong>工艺</strong>：把合⾦（镍铬合⾦等）与添加剂混合，做成厚度控制在⼏微⽶范围内的膜，涂在绝缘体上，随后刻蚀成不同的纹路来控制阻值。</p>
+</li>
+<li>
+<p><strong>金属箔电阻</strong>
+<a href="#R-image-106c5fed67d8e4177d87bc82f2f535e5" class="lightbox-link"><img alt="金属箔电阻" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E9%87%91%E5%B1%9E%E7%AE%94%E7%94%B5%E9%98%BB.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-106c5fed67d8e4177d87bc82f2f535e5"><img alt="金属箔电阻" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E9%87%91%E5%B1%9E%E7%AE%94%E7%94%B5%E9%98%BB.png"></a></p>
+</li>
+</ul>
+<p><strong>特点</strong>：</p>
+<ul>
+<li><strong>精度极高</strong>：可达 ±0.001%</li>
+<li><strong>功率范围</strong>：1/16W~15W</li>
+<li><strong>成本很高</strong>：100 个 135Ω、±0.01%、600mW 的金属箔电阻，价格约 5700 元</li>
+<li><strong>TCR 极低</strong>：1ppm/℃，特殊制造可达 0.05ppm/℃</li>
+<li><strong>低噪声、耐静电、低感低容</strong>（所有电阻中精度和稳定性最好）</li>
+</ul>
+<p><strong>适用场景</strong>：对可靠性要求极高的领域（例：航空航天、军工、医学）</p>
+<h4 id="43-可调电阻">4.3. 可调电阻</h4>
+<ul>
+<li>
+<p><strong>定义</strong> 可调电阻的阻值，可以⼿动调节，相⽐于固定电阻，主要多了⼀个调节电阻的指针，常⻅的封装类
+型有：微调式，多转式，旋转式，滑动式等</p>
+</li>
+<li>
+<p><strong>说明</strong>：&rdquo;<strong>可变电阻</strong>&quot; 与 &ldquo;<strong>电位器</strong>&rdquo; 为同一设备的不同称呼，均用于改变电阻值，但功能不同：</p>
+</li>
+<li>
+<p><strong>可调电阻</strong>：2 个引脚，用于简单电路调节电阻</p>
+</li>
+<li>
+<p><strong>电位器</strong>：3 个引脚，用于调节电压（2 脚接正负极，1 脚调电压比例）</p>
+</li>
+<li>
+<p><strong>可调电阻</strong>
+<a href="#R-image-455034ccfb726a3bc2e05ae4d41e9154" class="lightbox-link"><img alt="可调电阻" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%8F%AF%E8%B0%83%E7%94%B5%E9%98%BB.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-455034ccfb726a3bc2e05ae4d41e9154"><img alt="可调电阻" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%8F%AF%E8%B0%83%E7%94%B5%E9%98%BB.png"></a></p>
+</li>
+</ul>
+<p><strong>常见封装</strong>：微调式、多转式、旋转式、滑动式</p>
+<p><strong>适用场景</strong>：音频设备调节音量、照明设备调节亮度</p>
+<h4 id="44-特种电阻">4.4. 特种电阻</h4>
+<h5 id="1-保险丝">1. 保险丝</h5>
+<p><strong>简介</strong>：保险丝可以看作⼀种特殊的电阻，它们的主要作⽤就是在电路中电流⾼于某⼀额定电流值时熔断，从⽽起到保护后续电路元器件的作⽤。</p>
+<ul>
+<li><strong>保险丝</strong>
+<a href="#R-image-a35c5545fb6546364f0fc52991970add" class="lightbox-link"><img alt="保险丝" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E4%BF%9D%E9%99%A9%E4%B8%9D.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-a35c5545fb6546364f0fc52991970add"><img alt="保险丝" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E4%BF%9D%E9%99%A9%E4%B8%9D.png"></a></li>
+</ul>
+<p><strong>分类</strong>：一次性保险丝（熔断后需更换）、自恢复保险丝（熔断后可复位重复使用）</p>
+<p><strong>重要参数</strong>：</p>
+<ul>
+<li>
+<p><strong>额定电流</strong>：正常工作时可持续承受而不熔断的最大电流</p>
+</li>
+<li>
+<p><strong>熔化特性</strong>：快速保险丝（瞬间熔断）、延迟保险丝（可短时间承受浪涌电流）</p>
+</li>
+<li>
+<p><strong>分断能力</strong>：短路或严重过载时，可安全断开电流的最大值</p>
+</li>
+<li>
+<p><strong>耐压值</strong>：熔断后，断开熔丝间不产生电弧的最大电压</p>
+</li>
+</ul>
+<h5 id="2-光敏电阻">2. 光敏电阻</h5>
+<p><strong>概念</strong>：对光敏感的电阻，其阻值会随光照强度⽽改变，通常规律：⿊暗中阻值⾼，光照下阻值⼩（注意：镉化合物有毒）。</p>
+<ul>
+<li><strong>光敏电阻</strong>
+<a href="#R-image-cb9c24d07513bb5cee5a5e1d009665c3" class="lightbox-link"><img alt="光敏电阻" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%85%89%E6%95%8F%E7%94%B5%E9%98%BB.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-cb9c24d07513bb5cee5a5e1d009665c3"><img alt="光敏电阻" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%85%89%E6%95%8F%E7%94%B5%E9%98%BB.png"></a></li>
+</ul>
+<p><strong>特点</strong>：</p>
+<ul>
+<li><strong>反应速度较慢</strong>，适合测量光强度变化</li>
+<li><strong>成本低、结构简单</strong></li>
+</ul>
+<p><strong>关键参数</strong>：</p>
+<ul>
+<li>
+<p><strong>亮电阻</strong>：光照强度 10LUX 下的阻值</p>
+</li>
+<li>
+<p><strong>暗电阻</strong>：光线从 10LUX 降至 0LUX 后第 10 秒的阻值</p>
+</li>
+<li>
+<p><strong>γ 值</strong>：阻值与光线变化的系数，γ 值越大，对光照越敏感</p>
+</li>
+</ul>
+<p><strong>应用场景</strong>：夜灯、路灯、汽车自动调光后视镜、光敏报警器</p>
+<h5 id="3-压敏电阻">3. 压敏电阻</h5>
+<p><strong>概念</strong>：限压型保护器件，两端电压超阈值时阻值急剧下降，电流通过自身保护后方电路（又称 <strong>MOV、突波吸收器、电冲击抑制器</strong>）。</p>
+<ul>
+<li><strong>压敏电阻</strong>
+<a href="#R-image-6dc4b16c6b1855a74f5cad689323997b" class="lightbox-link"><img alt="压敏电阻" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%8E%8B%E6%95%8F%E7%94%B5%E9%98%BB.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6dc4b16c6b1855a74f5cad689323997b"><img alt="压敏电阻" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%8E%8B%E6%95%8F%E7%94%B5%E9%98%BB.png"></a></li>
+</ul>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>
+<p><strong>标称电压下阻值极高</strong>，超阈值后阻值骤降</p>
+</li>
+<li>
+<p><strong>高压瞬间快速导通</strong>，保护电路</p>
+</li>
+<li>
+<p><strong>不能承受长时间冲击</strong>，需与其他元器件配合使用</p>
+</li>
+<li>
+<p><strong>多次过压保护后性能退化</strong>，寿命有限</p>
+</li>
+</ul>
+<p><strong>关键参数</strong>：</p>
+<ul>
+<li>
+<p><strong>压敏电压</strong>：电压升高时，阻值开始变小的拐点电压</p>
+</li>
+<li>
+<p><strong>最大连续工作电压</strong>：长期工作不损坏的最大电压</p>
+</li>
+<li>
+<p><strong>最大限制电压</strong>：阻值低至极限的电压，超此值会损坏</p>
+</li>
+</ul>
+<p><strong>适用场景</strong>：电路过压保护（交流 / 直流电源电路、防雷设备）</p>
+<h4 id="45-阻值识别">4.5. 阻值识别</h4>
+<h5 id="1-直标法">1. 直标法</h5>
+<p><strong>定义</strong>：将电阻的阻值、精度、额定功率等直接标注在表面。</p>
+<p><strong>直标法单位符号</strong>：</p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>字母</strong></th>
+          <th><strong>含义</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>R</strong></td>
+          <td><strong>10⁰（即 1）</strong></td>
+      </tr>
+      <tr>
+          <td><strong>K</strong></td>
+          <td><strong>10³</strong></td>
+      </tr>
+      <tr>
+          <td><strong>M</strong></td>
+          <td><strong>10⁶</strong></td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>精度代号</strong>：</p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>代号</strong></th>
+          <th><strong>精度</strong></th>
+          <th><strong>代号</strong></th>
+          <th><strong>精度</strong></th>
+          <th><strong>代号</strong></th>
+          <th><strong>精度</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>A</strong></td>
+          <td><strong>±0.1%</strong></td>
+          <td><strong>D</strong></td>
+          <td><strong>±0.5%</strong></td>
+          <td><strong>J</strong></td>
+          <td><strong>±5%</strong></td>
+      </tr>
+      <tr>
+          <td><strong>B</strong></td>
+          <td><strong>±0.25%</strong></td>
+          <td><strong>F</strong></td>
+          <td><strong>±1%</strong></td>
+          <td><strong>K</strong></td>
+          <td><strong>±10%</strong></td>
+      </tr>
+      <tr>
+          <td><strong>C</strong></td>
+          <td><strong>±0.5%</strong></td>
+          <td><strong>G</strong></td>
+          <td><strong>±2%</strong></td>
+          <td><strong>M</strong></td>
+          <td><strong>±20%</strong></td>
+      </tr>
+  </tbody>
+</table>
+<h5 id="2-三位数字代码">2. 三位数字代码</h5>
+<p><strong>适用场景</strong>：<strong>±5%</strong> 精度的电阻</p>
+<p><strong>规则</strong>：前两位为有效数字，第三位表示有效数字后加 &ldquo;0&rdquo; 的个数（无字母，<strong>R</strong> 表示小数点）</p>
+<ul>
+<li><strong>三位数字代码</strong>
+<a href="#R-image-a38a7ba4d0a71556e1daccc962c35271" class="lightbox-link"><img alt="三位数字代码" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E4%B8%89%E4%BD%8D%E6%95%B0%E5%AD%97%E4%BB%A3%E7%A0%81.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-a38a7ba4d0a71556e1daccc962c35271"><img alt="三位数字代码" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E4%B8%89%E4%BD%8D%E6%95%B0%E5%AD%97%E4%BB%A3%E7%A0%81.png"></a></li>
+</ul>
+<p><strong>示例</strong>：<strong>151</strong>=<strong>15×10¹=150Ω</strong>；<strong>101</strong>=<strong>10×10¹=100Ω</strong></p>
+<h5 id="3-四位数字代码">3. 四位数字代码</h5>
+<p><strong>适用场景</strong>：<strong>±1%</strong> 精度的电阻</p>
+<p><strong>规则</strong>：前三位为有效数字，第四位表示有效数字后加 &ldquo;0&rdquo; 的个数（无字母，<strong>R</strong> 表示小数点）</p>
+<ul>
+<li><strong>四位数字代码</strong>
+<a href="#R-image-926da28f24cf03146bb01cb017aadd1a" class="lightbox-link"><img alt="四位数字代码" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%9B%9B%E4%BD%8D%E6%95%B0%E5%AD%97%E4%BB%A3%E7%A0%81.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-926da28f24cf03146bb01cb017aadd1a"><img alt="四位数字代码" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%9B%9B%E4%BD%8D%E6%95%B0%E5%AD%97%E4%BB%A3%E7%A0%81.png"></a></li>
+</ul>
+<p><strong>示例</strong>：<strong>1001</strong>=<strong>100×10¹=1000Ω</strong>；<strong>10R0</strong>=<strong>10.0Ω</strong></p>
+<h5 id="4-精密标注法">4. 精密标注法</h5>
+<p><strong>适用场景</strong>：<strong>±0.1%</strong> 精度的电阻</p>
+<p><strong>规则</strong>：两位数字 + 一位字母（数字查精密电阻阻值表，字母表示 10 的幂次）</p>
+<p><strong>字母幂次说明</strong>：</p>
+<p><strong>精密电阻阻值表（部分）</strong>：</p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>代号</strong></th>
+          <th><strong>数值</strong></th>
+          <th><strong>代号</strong></th>
+          <th><strong>数值</strong></th>
+          <th><strong>代号</strong></th>
+          <th><strong>数值</strong></th>
+          <th><strong>代号</strong></th>
+          <th><strong>数值</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>01</strong></td>
+          <td><strong>100</strong></td>
+          <td><strong>25</strong></td>
+          <td><strong>178</strong></td>
+          <td><strong>49</strong></td>
+          <td><strong>316</strong></td>
+          <td><strong>73</strong></td>
+          <td><strong>562</strong></td>
+      </tr>
+      <tr>
+          <td><strong>02</strong></td>
+          <td><strong>102</strong></td>
+          <td><strong>26</strong></td>
+          <td><strong>182</strong></td>
+          <td><strong>50</strong></td>
+          <td><strong>324</strong></td>
+          <td><strong>74</strong></td>
+          <td><strong>576</strong></td>
+      </tr>
+      <tr>
+          <td><strong>03</strong></td>
+          <td><strong>105</strong></td>
+          <td><strong>27</strong></td>
+          <td><strong>187</strong></td>
+          <td><strong>51</strong></td>
+          <td><strong>332</strong></td>
+          <td><strong>75</strong></td>
+          <td><strong>590</strong></td>
+      </tr>
+      <tr>
+          <td><strong>04</strong></td>
+          <td><strong>107</strong></td>
+          <td><strong>28</strong></td>
+          <td><strong>191</strong></td>
+          <td><strong>52</strong></td>
+          <td><strong>340</strong></td>
+          <td><strong>76</strong></td>
+          <td><strong>604</strong></td>
+      </tr>
+      <tr>
+          <td><strong>05</strong></td>
+          <td><strong>110</strong></td>
+          <td><strong>29</strong></td>
+          <td><strong>196</strong></td>
+          <td><strong>53</strong></td>
+          <td><strong>348</strong></td>
+          <td><strong>77</strong></td>
+          <td><strong>619</strong></td>
+      </tr>
+      <tr>
+          <td><strong>06</strong></td>
+          <td><strong>113</strong></td>
+          <td><strong>30</strong></td>
+          <td><strong>200</strong></td>
+          <td><strong>54</strong></td>
+          <td><strong>357</strong></td>
+          <td><strong>78</strong></td>
+          <td><strong>634</strong></td>
+      </tr>
+      <tr>
+          <td><strong>07</strong></td>
+          <td><strong>115</strong></td>
+          <td><strong>31</strong></td>
+          <td><strong>205</strong></td>
+          <td><strong>55</strong></td>
+          <td><strong>365</strong></td>
+          <td><strong>79</strong></td>
+          <td><strong>649</strong></td>
+      </tr>
+      <tr>
+          <td><strong>08</strong></td>
+          <td><strong>118</strong></td>
+          <td><strong>32</strong></td>
+          <td><strong>210</strong></td>
+          <td><strong>56</strong></td>
+          <td><strong>374</strong></td>
+          <td><strong>80</strong></td>
+          <td><strong>665</strong></td>
+      </tr>
+      <tr>
+          <td><strong>09</strong></td>
+          <td><strong>121</strong></td>
+          <td><strong>33</strong></td>
+          <td><strong>215</strong></td>
+          <td><strong>57</strong></td>
+          <td><strong>383</strong></td>
+          <td><strong>81</strong></td>
+          <td><strong>681</strong></td>
+      </tr>
+      <tr>
+          <td><strong>10</strong></td>
+          <td><strong>124</strong></td>
+          <td><strong>34</strong></td>
+          <td><strong>221</strong></td>
+          <td><strong>58</strong></td>
+          <td><strong>392</strong></td>
+          <td><strong>82</strong></td>
+          <td><strong>698</strong></td>
+      </tr>
+      <tr>
+          <td><strong>11</strong></td>
+          <td><strong>127</strong></td>
+          <td><strong>35</strong></td>
+          <td><strong>226</strong></td>
+          <td><strong>59</strong></td>
+          <td><strong>402</strong></td>
+          <td><strong>83</strong></td>
+          <td><strong>715</strong></td>
+      </tr>
+      <tr>
+          <td><strong>12</strong></td>
+          <td><strong>130</strong></td>
+          <td><strong>36</strong></td>
+          <td><strong>232</strong></td>
+          <td><strong>60</strong></td>
+          <td><strong>412</strong></td>
+          <td><strong>84</strong></td>
+          <td><strong>732</strong></td>
+      </tr>
+      <tr>
+          <td><strong>13</strong></td>
+          <td><strong>133</strong></td>
+          <td><strong>37</strong></td>
+          <td><strong>237</strong></td>
+          <td><strong>61</strong></td>
+          <td><strong>422</strong></td>
+          <td><strong>85</strong></td>
+          <td><strong>750</strong></td>
+      </tr>
+      <tr>
+          <td><strong>14</strong></td>
+          <td><strong>137</strong></td>
+          <td><strong>38</strong></td>
+          <td><strong>243</strong></td>
+          <td><strong>62</strong></td>
+          <td><strong>432</strong></td>
+          <td><strong>86</strong></td>
+          <td><strong>768</strong></td>
+      </tr>
+      <tr>
+          <td><strong>15</strong></td>
+          <td><strong>140</strong></td>
+          <td><strong>39</strong></td>
+          <td><strong>249</strong></td>
+          <td><strong>63</strong></td>
+          <td><strong>442</strong></td>
+          <td><strong>87</strong></td>
+          <td><strong>787</strong></td>
+      </tr>
+      <tr>
+          <td><strong>16</strong></td>
+          <td><strong>143</strong></td>
+          <td><strong>40</strong></td>
+          <td><strong>255</strong></td>
+          <td><strong>64</strong></td>
+          <td><strong>453</strong></td>
+          <td><strong>88</strong></td>
+          <td><strong>806</strong></td>
+      </tr>
+      <tr>
+          <td><strong>17</strong></td>
+          <td><strong>147</strong></td>
+          <td><strong>41</strong></td>
+          <td><strong>261</strong></td>
+          <td><strong>65</strong></td>
+          <td><strong>464</strong></td>
+          <td><strong>89</strong></td>
+          <td><strong>825</strong></td>
+      </tr>
+      <tr>
+          <td><strong>18</strong></td>
+          <td><strong>150</strong></td>
+          <td><strong>42</strong></td>
+          <td><strong>267</strong></td>
+          <td><strong>66</strong></td>
+          <td><strong>475</strong></td>
+          <td><strong>90</strong></td>
+          <td><strong>845</strong></td>
+      </tr>
+      <tr>
+          <td><strong>19</strong></td>
+          <td><strong>154</strong></td>
+          <td><strong>43</strong></td>
+          <td><strong>274</strong></td>
+          <td><strong>67</strong></td>
+          <td><strong>487</strong></td>
+          <td><strong>91</strong></td>
+          <td><strong>866</strong></td>
+      </tr>
+      <tr>
+          <td><strong>20</strong></td>
+          <td><strong>158</strong></td>
+          <td><strong>44</strong></td>
+          <td><strong>280</strong></td>
+          <td><strong>68</strong></td>
+          <td><strong>499</strong></td>
+          <td><strong>92</strong></td>
+          <td><strong>887</strong></td>
+      </tr>
+      <tr>
+          <td><strong>21</strong></td>
+          <td><strong>162</strong></td>
+          <td><strong>45</strong></td>
+          <td><strong>287</strong></td>
+          <td><strong>69</strong></td>
+          <td><strong>511</strong></td>
+          <td><strong>93</strong></td>
+          <td><strong>909</strong></td>
+      </tr>
+      <tr>
+          <td><strong>22</strong></td>
+          <td><strong>165</strong></td>
+          <td><strong>46</strong></td>
+          <td><strong>294</strong></td>
+          <td><strong>70</strong></td>
+          <td><strong>523</strong></td>
+          <td><strong>94</strong></td>
+          <td><strong>931</strong></td>
+      </tr>
+      <tr>
+          <td><strong>23</strong></td>
+          <td><strong>169</strong></td>
+          <td><strong>47</strong></td>
+          <td><strong>301</strong></td>
+          <td><strong>71</strong></td>
+          <td><strong>536</strong></td>
+          <td><strong>95</strong></td>
+          <td><strong>953</strong></td>
+      </tr>
+      <tr>
+          <td><strong>24</strong></td>
+          <td><strong>174</strong></td>
+          <td><strong>48</strong></td>
+          <td><strong>309</strong></td>
+          <td><strong>72</strong></td>
+          <td><strong>549</strong></td>
+          <td><strong>96</strong></td>
+          <td><strong>976</strong></td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>字母幂次</strong>：<strong>Y=10⁻²</strong>、<strong>X=10⁻¹</strong>、<strong>A=10⁰</strong>、<strong>B=10¹</strong>、<strong>C=10²</strong>、<strong>D=10³</strong>、<strong>E=10⁴</strong>、<strong>F=10⁵</strong></p>
+<h5 id="5-色环法">5. 色环法</h5>
+<p><strong>定义</strong>：用不同颜色的色环表示阻值和精度，电阻通常有 <strong>4 个</strong>或 <strong>5 个</strong>色环。</p>
+<p><strong>四环电阻读法</strong>：前两位为有效数字，第三位为乘数，第四位为误差</p>
+<p><strong>五环电阻读法</strong>：前三位为有效数字，第四位为乘数，第五位为误差</p>
+<ul>
+<li><strong>色环法</strong>
+<a href="#R-image-ce6d45592717593dffc4d976f903494a" class="lightbox-link"><img alt="色环法" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E8%89%B2%E7%8E%AF%E6%B3%95.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-ce6d45592717593dffc4d976f903494a"><img alt="色环法" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E8%89%B2%E7%8E%AF%E6%B3%95.png"></a></li>
+</ul>
+<p><strong>色环含义表</strong>：</p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>颜色</strong></th>
+          <th><strong>1 环（数字）</strong></th>
+          <th><strong>2 环（数字）</strong></th>
+          <th><strong>3 环（数字）</strong></th>
+          <th><strong>4 环（乘数）</strong></th>
+          <th><strong>4 环/5 环（误差）</strong></th>
+          <th><strong>误差代号</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>黑色</strong></td>
+          <td><strong>0</strong></td>
+          <td><strong>0</strong></td>
+          <td><strong>0</strong></td>
+          <td><strong>10⁰=1</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+      </tr>
+      <tr>
+          <td><strong>棕色</strong></td>
+          <td><strong>1</strong></td>
+          <td><strong>1</strong></td>
+          <td><strong>1</strong></td>
+          <td><strong>10¹=10</strong></td>
+          <td><strong>±1%</strong></td>
+          <td><strong>F</strong></td>
+      </tr>
+      <tr>
+          <td><strong>红色</strong></td>
+          <td><strong>2</strong></td>
+          <td><strong>2</strong></td>
+          <td><strong>2</strong></td>
+          <td><strong>10²=100</strong></td>
+          <td><strong>±2%</strong></td>
+          <td><strong>G</strong></td>
+      </tr>
+      <tr>
+          <td><strong>橙色</strong></td>
+          <td><strong>3</strong></td>
+          <td><strong>3</strong></td>
+          <td><strong>3</strong></td>
+          <td><strong>10³=1K</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+      </tr>
+      <tr>
+          <td><strong>黄色</strong></td>
+          <td><strong>4</strong></td>
+          <td><strong>4</strong></td>
+          <td><strong>4</strong></td>
+          <td><strong>10⁴=10K</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+      </tr>
+      <tr>
+          <td><strong>绿色</strong></td>
+          <td><strong>5</strong></td>
+          <td><strong>5</strong></td>
+          <td><strong>5</strong></td>
+          <td><strong>10⁵=100K</strong></td>
+          <td><strong>±0.5%</strong></td>
+          <td><strong>D</strong></td>
+      </tr>
+      <tr>
+          <td><strong>蓝色</strong></td>
+          <td><strong>6</strong></td>
+          <td><strong>6</strong></td>
+          <td><strong>6</strong></td>
+          <td><strong>10⁶=1M</strong></td>
+          <td><strong>±0.25%</strong></td>
+          <td><strong>C</strong></td>
+      </tr>
+      <tr>
+          <td><strong>紫色</strong></td>
+          <td><strong>7</strong></td>
+          <td><strong>7</strong></td>
+          <td><strong>7</strong></td>
+          <td><strong>10⁷=10M</strong></td>
+          <td><strong>±0.10%</strong></td>
+          <td><strong>B</strong></td>
+      </tr>
+      <tr>
+          <td><strong>灰色</strong></td>
+          <td><strong>8</strong></td>
+          <td><strong>8</strong></td>
+          <td><strong>8</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>±0.05%</strong></td>
+          <td><strong>A</strong></td>
+      </tr>
+      <tr>
+          <td><strong>白色</strong></td>
+          <td><strong>9</strong></td>
+          <td><strong>9</strong></td>
+          <td><strong>9</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+      </tr>
+      <tr>
+          <td><strong>金色</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>10⁻¹=0.1</strong></td>
+          <td><strong>±5%</strong></td>
+          <td><strong>J</strong></td>
+      </tr>
+      <tr>
+          <td><strong>银色</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>10⁻²=0.01</strong></td>
+          <td><strong>±10%</strong></td>
+          <td><strong>K</strong></td>
+      </tr>
+      <tr>
+          <td><strong>无色</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>-</strong></td>
+          <td><strong>±20%</strong></td>
+          <td><strong>M</strong></td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="46-阻值标准">4.6. 阻值标准</h4>
+<p><strong>主要系列</strong>：按精度划分，常见 <strong>E6（20%）</strong>、<strong>E12（10%）</strong>、<strong>E24（2%）</strong>、<strong>E48（1%）</strong>、<strong>E96（0.1%）</strong> 等系列。</p>
+<p><strong>E12 系列（10% 精度）</strong>：阻值分布计算式 <strong>10^(1/12)≈1.21</strong>，设计值间倍数约 <strong>1.21</strong>，具体如下：</p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>设计值</strong></th>
+          <th><strong>1.2</strong></th>
+          <th><strong>1.8</strong></th>
+          <th><strong>2.2</strong></th>
+          <th><strong>3.3</strong></th>
+          <th><strong>3.9</strong></th>
+          <th><strong>4.7</strong></th>
+          <th><strong>5.6</strong></th>
+          <th><strong>6.8</strong></th>
+          <th><strong>8.2</strong></th>
+          <th><strong>10</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>实际范围</strong></td>
+          <td><strong>1.08-1.32</strong></td>
+          <td><strong>1.62-1.98</strong></td>
+          <td><strong>1.98-2.42</strong></td>
+          <td><strong>2.97-3.63</strong></td>
+          <td><strong>3.51-4.29</strong></td>
+          <td><strong>4.23-5.17</strong></td>
+          <td><strong>5.04-6.16</strong></td>
+          <td><strong>6.12-7.48</strong></td>
+          <td><strong>7.38-9.02</strong></td>
+          <td><strong>9-11</strong></td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="47-元器件数据手册">4.7. 元器件数据手册</h4>
+<p><strong>定义</strong>：由制造商提供的核心参考资料，全面记录元器件的技术规格、功能描述、应用方法及可靠性数据。</p>
+<h3 id="5-电容器">5. 电容器</h3>
+<h4 id="51-电容">5.1. 电容</h4>
+<p><strong>概念</strong>：&ldquo;储电荷的容器&rdquo;，由两个彼此绝缘的极板组成，中间夹电介质（绝缘材料）；核心功能是<strong>充电、放电</strong>。</p>
+<p><strong>与电池的区别</strong>：</p>
+<ul>
+<li><strong>电容可瞬间放电</strong>，靠极板电荷存储能量</li>
+<li><strong>电池靠化学能缓慢释放能量</strong></li>
+</ul>
+<p><strong>充电过程</strong>：充电速度逐渐变慢，最终两极板电压与外部电压一致时停止充电。</p>
+<p><strong>决定式</strong>：<strong>C=ε.A/D</strong></p>
+<p><strong>其中</strong>：</p>
+<ul>
+<li><strong>C</strong>：电容值</li>
+<li><strong>ε</strong>：电介质的介电常数（单位：F/m）</li>
+<li><strong>A</strong>：极板有效面积（单位：m²）</li>
+<li><strong>D</strong>：极板间距离（单位：m）</li>
+</ul>
+<h4 id="52-单位换算参数">5.2. 单位、换算、参数</h4>
+<p><strong>标准单位</strong>：法拉（F），衡量单位电压下的储电能力。</p>
+<p><strong>1F 的含义</strong>：电容器两端加 1V 电压时，可存储 1 库伦（C）电荷，则容值为 1F。</p>
+<p><strong>单位换算</strong>：进位为 1000，即 <strong>1F=1000mF=10⁶μF=10⁹nF=10¹²pF</strong>。</p>
+<ul>
+<li><strong>吉法（GF）-&gt;兆法（MF）-&gt;千法（KF）-&gt;法（F）-&gt;毫法（mF）-&gt;微法（UF）-&gt;纳法（NF）-&gt;皮法（PF）</strong></li>
+</ul>
+<p><strong>特别注意</strong>：<strong>1F 容量极大</strong>！</p>
+<ul>
+<li><strong>手机中电容</strong>：约 10μF（0.00001F）</li>
+<li><strong>电脑主板电容</strong>：几十到几百 μF（约 0.0001F）</li>
+</ul>
+<h4 id="53-电容的特点">5.3. 电容的特点</h4>
+<p><strong>电容核心特点</strong>：<strong>充电、放电、隔直流、通交流、滤波、全波整流</strong>。</p>
+<h5 id="1-充电与放电">1. 充电与放电</h5>
+<ul>
+<li><strong>电容充电仿真电路</strong>
+<a href="#R-image-64455c5b878a5bde816b6390f94eb2c7" class="lightbox-link"><img alt="电容充电仿真电路" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E5%85%85%E7%94%B5%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-64455c5b878a5bde816b6390f94eb2c7"><img alt="电容充电仿真电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E5%85%85%E7%94%B5%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png"></a></li>
+</ul>
+<p><strong>伏安特性</strong>：</p>
+<ul>
+<li><strong>刚充电时</strong>：电容两端电压接近 0，对电流阻碍极小（近似导线），电流大</li>
+<li><strong>快充满时</strong>：极板电子堆积，电压接近电源电压，阻碍变大，电流小</li>
+<li><strong>完全充满时</strong>：电压等于电源电压，无电子进入，呈开路状态，电流为 0</li>
+</ul>
+<h5 id="2-隔直流通交流">2. 隔直流、通交流</h5>
+<ul>
+<li><strong>电容通交隔直仿真电路</strong>
+<a href="#R-image-00239b035a731ad12a6f71964b08fc03" class="lightbox-link"><img alt="电容通交隔直仿真电路" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E9%80%9A%E4%BA%A4%E9%9A%94%E7%9B%B4%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-00239b035a731ad12a6f71964b08fc03"><img alt="电容通交隔直仿真电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E9%80%9A%E4%BA%A4%E9%9A%94%E7%9B%B4%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png"></a></li>
+</ul>
+<p><strong>原理</strong>：直流电流无法通过（电容充满后无持续电流），交流电流可通过（电压周期性变化，电容反复充放电）。</p>
+<h5 id="3-阻抗的概念">3. 阻抗的概念</h5>
+<p><strong>阻抗</strong>：电阻、容抗、感抗在交流电路中的综合阻碍（类比：电阻是固定减速带，容抗/感抗是可变坡道，共同决定电流速度）。</p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>类别</strong></th>
+          <th><strong>说明</strong></th>
+          <th><strong>单位</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>电阻</td>
+          <td>材料对电流的固定阻碍，能量耗散（发热）</td>
+          <td>欧姆（Ω）</td>
+      </tr>
+      <tr>
+          <td>容抗</td>
+          <td>电容产生的动态阻碍，随频率增加而减小</td>
+          <td>欧姆（Ω）</td>
+      </tr>
+      <tr>
+          <td>感抗</td>
+          <td>电感产生的动态阻碍，随频率增加而增加</td>
+          <td>欧姆（Ω）</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li>虽然电容器能“通交”，但交流电穿过电容时，会有损失（因为随着电⼦被不断推⼊极板，电⼦会产⽣堆积，会对后续的电⼦有阻碍），且交流电的频率越慢，电容对电流的阻碍越⼤.</li>
+</ul>
+<p><strong>与电阻的区别</strong>：电阻阻碍电流时发热，电容不发热（交流电常用电容限流，例：交流风扇用电容调电流控转速）。</p>
+<p><strong>容抗</strong>：交流电通过电容时的 &ldquo;动态阻碍&rdquo;，<strong>公式</strong>：<strong>XC = 1/(2πfC)</strong></p>
+<p><strong>其中参数</strong>：</p>
+<ul>
+<li><strong>XC</strong>：容抗，单位为欧姆（Ω）。</li>
+<li><strong>f</strong>：交流信号的频率，单位为赫兹（Hz）。</li>
+<li><strong>C</strong>：电容值，单位为法拉（F）。</li>
+<li><strong>圆周率（π）</strong>：约为 3.14159。</li>
+</ul>
+<p><strong>规律</strong>：</p>
+<ul>
+<li>
+<p>频率不变时，容值越小，容抗越大；</p>
+</li>
+<li>
+<p>容值不变时，频率越小，容抗越大。</p>
+</li>
+<li>
+<p><strong>电容阻抗规律</strong>
+<a href="#R-image-5404e9f8475f235e826ae00cbb256e99" class="lightbox-link"><img alt="电容阻抗规律仿真电路" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E9%98%BB%E6%8A%97%E8%A7%84%E5%BE%8B%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-5404e9f8475f235e826ae00cbb256e99"><img alt="电容阻抗规律仿真电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E9%98%BB%E6%8A%97%E8%A7%84%E5%BE%8B%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png"></a></p>
+</li>
+</ul>
+<h5 id="4-滤波作用">4. 滤波作用</h5>
+<p><strong>原理</strong>：电容并联在电源两端，交流电负半周时电容放电，补充电流，使负载（如小灯）持续工作（常亮）。</p>
+<ul>
+<li><strong>电容阻滤波作用仿真电路</strong>
+<a href="#R-image-abd9c776274aea81af9c72fe9c1707ef" class="lightbox-link"><img alt="电容阻滤波作用仿真电路" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E9%98%BB%E6%BB%A4%E6%B3%A2%E4%BD%9C%E7%94%A8%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-abd9c776274aea81af9c72fe9c1707ef"><img alt="电容阻滤波作用仿真电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E9%98%BB%E6%BB%A4%E6%B3%A2%E4%BD%9C%E7%94%A8%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF1.png"></a></li>
+</ul>
+<h5 id="5-全波整流">5. 全波整流</h5>
+<p><strong>定义</strong>：将交流电（双向电流）转换为直流电（单向电流），效率高于半波整流（仅利用正半周）。</p>
+<p><strong>类比</strong>：将双向车道（交流）改为单行道（直流），全波整流像 &ldquo;立交桥&rdquo;，让双向电流均向同一方向流动。</p>
+<ul>
+<li><strong>全波整流仿真电路</strong>
+<a href="#R-image-9d871b2d73ce89aa50b0251dc920ac76" class="lightbox-link"><img alt="全波整流仿真电路" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%85%A8%E6%B3%A2%E6%95%B4%E6%B5%81%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-9d871b2d73ce89aa50b0251dc920ac76"><img alt="全波整流仿真电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%85%A8%E6%B3%A2%E6%95%B4%E6%B5%81%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png"></a></li>
+</ul>
+<h4 id="54-常见电容器">5.4. 常见电容器</h4>
+<h5 id="1-陶瓷电容">1. 陶瓷电容</h5>
+<ul>
+<li><strong>陶瓷电容</strong>
+<a href="#R-image-4f8e400d390cffa8d0e67181eb3a147d" class="lightbox-link"><img alt="陶瓷电容" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E9%99%B6%E7%93%B7%E7%94%B5%E5%AE%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-4f8e400d390cffa8d0e67181eb3a147d"><img alt="陶瓷电容" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E9%99%B6%E7%93%B7%E7%94%B5%E5%AE%B9.png"></a></li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th><strong>类别</strong></th>
+          <th><strong>说明</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>简介</strong></td>
+          <td>以陶瓷为电介质，无极性，是电子设备中使用最多的电容器</td>
+      </tr>
+      <tr>
+          <td><strong>工艺</strong></td>
+          <td>陶瓷基板上涂覆金属层（银、镍）形成电极，分圆片状（插件，带引脚）、贴片式（带焊盘）</td>
+      </tr>
+      <tr>
+          <td><strong>适用场景</strong></td>
+          <td>高频电路、噪声去除、过滤杂波</td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>瓷片电容与MLCC对比</strong></p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>特点</strong></th>
+          <th><strong>瓷片电容</strong></th>
+          <th><strong>MLCC</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>体积</strong></td>
+          <td>大（和MLCC相比）</td>
+          <td>小</td>
+      </tr>
+      <tr>
+          <td><strong>额定电压</strong></td>
+          <td>高（可达到几百伏、几千伏）</td>
+          <td>低（通常都是100伏以下）</td>
+      </tr>
+      <tr>
+          <td><strong>容值</strong></td>
+          <td>较小（0.5pF ~ 1uF）</td>
+          <td>较大（0.5pF ~ 100uF）</td>
+      </tr>
+  </tbody>
+</table>
+<h5 id="2-电解电容">2. 电解电容</h5>
+<ul>
+<li>
+<p><strong>电解电容</strong>
+<a href="#R-image-326e51fdc0581b026b11b42336027c09" class="lightbox-link"><img alt="电解电容" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E8%A7%A3%E7%94%B5%E5%AE%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-326e51fdc0581b026b11b42336027c09"><img alt="电解电容" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E8%A7%A3%E7%94%B5%E5%AE%B9.png"></a></p>
+</li>
+<li>
+<p><strong>简介</strong>：内部填充电解质（导电，固体/液体），有极性的电容器。</p>
+</li>
+<li>
+<p><strong>工艺</strong>：铝或钽制成极板，通过电化学反应在表面形成氧化膜作为电介质。</p>
+</li>
+<li>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>容值大：0.5μF~10000μF</li>
+<li>额定电压：2.5V~500V</li>
+<li>储能密度高：同体积下存储能量更多</li>
+<li>寿命有限：电解质随时间蒸发</li>
+<li>不可用于交流电：因有极性</li>
+</ul>
+</li>
+<li>
+<p><strong>适用场景</strong>：低频直流滤波、闪光灯、汽车安全气囊、电机启动。</p>
+</li>
+</ul>
+<h5 id="3-空气电容">3. 空气电容</h5>
+<ul>
+<li>
+<p><strong>空气电容</strong>
+<a href="#R-image-84022d1f665fbda788d8424e25704359" class="lightbox-link"><img alt="空气电容" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%A9%BA%E6%B0%94%E7%94%B5%E5%AE%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-84022d1f665fbda788d8424e25704359"><img alt="空气电容" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%A9%BA%E6%B0%94%E7%94%B5%E5%AE%B9.png"></a></p>
+</li>
+<li>
+<p><strong>简介</strong>：以空气为电介质，多为可调式，通过调节极板相对面积改变容值。</p>
+</li>
+<li>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>容值小：100pF~1nF</li>
+<li>介电强度低：不用于高压电路</li>
+<li>抗磁性好</li>
+</ul>
+</li>
+<li>
+<p><strong>适用场景</strong>：高频电路（无线电调谐、广播设备）、医疗设备（核磁）。</p>
+</li>
+</ul>
+<h5 id="4-超级电容">4. 超级电容</h5>
+<ul>
+<li>
+<p><strong>超级电容</strong>
+<a href="#R-image-9109bfef13048534ef1756f7e5330365" class="lightbox-link"><img alt="超级电容" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E8%B6%85%E7%BA%A7%E7%94%B5%E5%AE%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-9109bfef13048534ef1756f7e5330365"><img alt="超级电容" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E8%B6%85%E7%BA%A7%E7%94%B5%E5%AE%B9.png"></a></p>
+</li>
+<li>
+<p><strong>简介</strong>：容量极大的电容器，储能密度远高于普通电容，充放电速度极快。</p>
+</li>
+<li>
+<p><strong>常见分类</strong>：静电双层电容器、电化学赝电容器、混合电容器（以静电双层电容为例，结构特点：活性炭多孔电极增面积、双电层结构、极板间距纳米级）。</p>
+</li>
+<li>
+<p><strong>与锂电池对比</strong>：</p>
+</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th><strong>指标</strong></th>
+          <th><strong>超级电容</strong></th>
+          <th><strong>锂电池</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>储能密度</td>
+          <td>低 (10 Wh/kg ~ 20 Wh/kg)</td>
+          <td>高 (100 Wh/kg ~ 265 Wh/kg)</span></td>
+      </tr>
+      <tr>
+          <td>比功率</td>
+          <td>2 W/g ~ 10 W/g</span></td>
+          <td>0.3 W/g ~ 1.5 W/g</td>
+      </tr>
+      <tr>
+          <td>充电循环</td>
+          <td>10万次 ~ 100万次</span></td>
+          <td>500次 ~ 1万次</td>
+      </tr>
+      <tr>
+          <td>寿命</td>
+          <td>5年 ~ 10年</span></td>
+          <td>3年 ~ 5年</td>
+      </tr>
+  </tbody>
+</table>
+<p>适用场景：短时高功率、频繁充放电场景（例：UPS 电源、新能源汽车动能回收）。</p>
+<h4 id="55-容值识别">5.5. 容值识别</h4>
+<h5 id="1-直接标注法">1. 直接标注法</h5>
+<ul>
+<li>
+<p>适用场景：常用于电解电容。</p>
+</li>
+<li>
+<p>规则：表面直接标注容值、电压等参数。</p>
+</li>
+<li>
+<p><strong>电容直接标注法示例</strong>
+<a href="#R-image-5baf8b5d07590e51f866568dc426c2d5" class="lightbox-link"><img alt="电容直接标注法" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E7%9B%B4%E6%8E%A5%E6%A0%87%E6%B3%A8%E6%B3%95.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-5baf8b5d07590e51f866568dc426c2d5"><img alt="电容直接标注法" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E7%9B%B4%E6%8E%A5%E6%A0%87%E6%B3%A8%E6%B3%95.png"></a></p>
+</li>
+</ul>
+<h5 id="2-乘方数表示法">2. 乘方数表示法</h5>
+<ul>
+<li>
+<p>适用场景：常用于陶瓷电容。</p>
+</li>
+<li>
+<p>规则：三位数字表示，前两位为有效数字，第三位为有效数字后加 &ldquo;0&rdquo; 的个数，单位为 pF。</p>
+</li>
+<li>
+<p><strong>电容乘方数表示法示例</strong>
+<a href="#R-image-594df4dfbeb516659ede9214d6b71f13" class="lightbox-link"><img alt="电容乘方数表示法" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E4%B9%98%E6%96%B9%E6%95%B0%E8%A1%A8%E7%A4%BA%E6%B3%95.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-594df4dfbeb516659ede9214d6b71f13"><img alt="电容乘方数表示法" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E4%B9%98%E6%96%B9%E6%95%B0%E8%A1%A8%E7%A4%BA%E6%B3%95.png"></a></p>
+</li>
+</ul>
+<h5 id="3-字母表示法">3. 字母表示法</h5>
+<ul>
+<li>
+<p>规则：国际电工会推荐，用 p（pF）、n（nF）、μ（μF）、m（mF）为单位，字母前为整数，字母后为小数。</p>
+</li>
+<li>
+<p><strong>电容字母表示法示例</strong>
+<a href="#R-image-74580d54ca4531443fe5774edc887cb4" class="lightbox-link"><img alt="电容字母表示法" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E5%AD%97%E6%AF%8D%E8%A1%A8%E7%A4%BA%E6%B3%95.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-74580d54ca4531443fe5774edc887cb4"><img alt="电容字母表示法" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E5%AD%97%E6%AF%8D%E8%A1%A8%E7%A4%BA%E6%B3%95.png"></a></p>
+</li>
+<li>
+<p>示例：4/7J63=4.7μF。</p>
+</li>
+</ul>
+<h3 id="6-电感器">6. 电感器</h3>
+<h4 id="61-回顾物理定律">6.1. 回顾物理定律</h4>
+<h5 id="1-安培定则">1. 安培定则</h5>
+<ul>
+<li>
+<p><strong>安培定则</strong>
+<a href="#R-image-cdf25f418ccf35f776f8fa2a4ec78eed" class="lightbox-link"><img alt="安培定则" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%AE%89%E5%9F%B9%E5%AE%9A%E5%88%99.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-cdf25f418ccf35f776f8fa2a4ec78eed"><img alt="安培定则" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%AE%89%E5%9F%B9%E5%AE%9A%E5%88%99.png"></a>
+<strong>定则一</strong>：右手握住通电直导线，大拇指指向电流方向，四指指向为导线周围磁场方向。</p>
+</li>
+<li>
+<p><strong>右手螺旋定则</strong>
+<a href="#R-image-68d4cd82b7e34bbf120a29e2e561799b" class="lightbox-link"><img alt="右手螺旋定则" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%8F%B3%E6%89%8B%E8%9E%BA%E6%97%8B%E5%AE%9A%E5%88%99.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-68d4cd82b7e34bbf120a29e2e561799b"><img alt="右手螺旋定则" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%8F%B3%E6%89%8B%E8%9E%BA%E6%97%8B%E5%AE%9A%E5%88%99.png"></a>
+<strong>定则二</strong>：右手握住通电螺线管，四指指向电流方向，大拇指指向为螺线管 N 极。</p>
+</li>
+</ul>
+<h5 id="2-法拉第电磁感应定律">2. 法拉第电磁感应定律</h5>
+<ul>
+<li><strong>法拉第电磁感应定律</strong>
+<a href="#R-image-7dc227887f64054c893ca493db64d019" class="lightbox-link"><img alt="法拉第电磁感应定律" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%AE%89%E5%9F%B9%E5%AE%9A%E5%88%99.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-7dc227887f64054c893ca493db64d019"><img alt="法拉第电磁感应定律" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%AE%89%E5%9F%B9%E5%AE%9A%E5%88%99.png"></a>
+<strong>内容</strong>：只要闭合电路的磁通量发生变化，闭合电路中就会产生电流。</li>
+</ul>
+<h5 id="3-楞次定律">3. 楞次定律</h5>
+<ul>
+<li><strong>楞次定律</strong>
+<a href="#R-image-739439bb88bd21fba163f885a9d4e2d1" class="lightbox-link"><img alt="楞次定律" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E6%A5%9E%E6%AC%A1%E5%AE%9A%E5%BE%8B.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-739439bb88bd21fba163f885a9d4e2d1"><img alt="楞次定律" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E6%A5%9E%E6%AC%A1%E5%AE%9A%E5%BE%8B.png"></a>
+<strong>内容</strong>：感应电流所形成的磁场，总要阻碍引起感应电流的磁通量变化。</li>
+</ul>
+<h4 id="62-概述">6.2. 概述</h4>
+<p><strong>概念</strong>：将电能转换为磁能并存储的元器件，是 &ldquo;磁能的暂存器&rdquo;。</p>
+<p><strong>核心作用</strong>：&ldquo;来拒去留&rdquo;—— 电流突然出现/变大时，抑制其突变（平缓增大）；电流突然消失/变小时，同样抑制（平缓减小）。</p>
+<h4 id="63-单位与换算">6.3. 单位与换算</h4>
+<p><strong>标准单位</strong>：亨利（H），衡量单位电流变化率下产生反向电压的能力。</p>
+<p><strong>1H 的含义</strong>：电流变化速率为 1A/s 时，电感器产生 1V 反向电压，则电感值为 1H。</p>
+<p><strong>单位换算</strong>：进位为 1000，即 <strong>1H=1000mH=10⁶μH=10⁹nH</strong>。</p>
+<ul>
+<li><strong>吉亨（GH）-&gt;兆亨（MH）-&gt;千亨（KH）-&gt;亨（H）-&gt;毫亨（mH）-&gt;微亨（μH）-&gt;纳亨（nH）</strong></li>
+</ul>
+<p><strong>决定式（了解）</strong>：<strong>L=μN²A/l</strong></p>
+<p><strong>其中</strong>：</p>
+<ul>
+<li><strong>L</strong>：电感值（H）</li>
+<li><strong>μ</strong>：导磁材料的磁导率（H/m，反映材料导磁能力）</li>
+<li><strong>N</strong>：线圈匝数</li>
+<li><strong>A</strong>：线圈截面积（m²）</li>
+<li><strong>l</strong>：磁路长度（线圈长度，m）</li>
+</ul>
+<h4 id="64-核心特点">6.4. 核心特点</h4>
+<h5 id="1-电感储能以磁场形式存储电能">1. 电感储能：以磁场形式存储电能。</h5>
+<h5 id="2-隔交通直">2. 隔交通直：</h5>
+<ul>
+<li>
+<p><strong>对直流</strong>：无阻碍作用，几乎无感抗</p>
+</li>
+<li>
+<p><strong>对交流</strong>：有阻碍作用（感抗），且频率越高、电感值越大，阻碍越强</p>
+</li>
+<li>
+<p><strong>电感器隔交通直仿真电路</strong>
+<a href="#R-image-9449c5571b220071d47bee55b4ddce61" class="lightbox-link"><img alt="电感器隔交通直仿真电路" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E6%84%9F%E5%99%A8%E9%9A%94%E4%BA%A4%E9%80%9A%E7%9B%B4%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-9449c5571b220071d47bee55b4ddce61"><img alt="电感器隔交通直仿真电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E6%84%9F%E5%99%A8%E9%9A%94%E4%BA%A4%E9%80%9A%E7%9B%B4%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png"></a></p>
+</li>
+</ul>
+<h4 id="65-常见电感器">6.5. 常见电感器</h4>
+<ul>
+<li><strong>常见电感器图片</strong>
+<a href="#R-image-2a6b3512fecc9fa5ff40248366903be2" class="lightbox-link"><img alt="常见电感器图片" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%B8%B8%E8%A7%81%E7%94%B5%E6%84%9F%E5%99%A8%E5%9B%BE%E7%89%87.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-2a6b3512fecc9fa5ff40248366903be2"><img alt="常见电感器图片" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%B8%B8%E8%A7%81%E7%94%B5%E6%84%9F%E5%99%A8%E5%9B%BE%E7%89%87.png"></a></li>
+</ul>
+<p><strong>工艺</strong>：</p>
+<ul>
+<li><strong>磁环电感</strong>：以磁环为核心，绕制导线形成线圈，利用磁环高磁导率增电感值</li>
+<li><strong>贴片电感</strong>：内部结构与磁环电感类似，核心为线圈</li>
+</ul>
+<p><strong>核心参数</strong>：</p>
+<ul>
+<li><strong>电感值</strong>：衡量储磁能、抑制电流变化的能力</li>
+<li><strong>直流电阻（DCR）</strong>：线圈金属导体的固有电阻，需尽可能小</li>
+<li><strong>精度</strong>：实际值与标称值的误差，精度越高越接近标称值</li>
+<li><strong>饱和电流</strong>：电感器达到磁饱和的临界电流（超饱和电流后电感值骤降）</li>
+</ul>
+<h4 id="66-电感的大小识别">6.6. 电感的大小识别</h4>
+<p><strong>方法</strong>：数字和字母混合标注法。</p>
+<p><a href="#R-image-433ab15e951d4b915121931d79ff98d7" class="lightbox-link"><img alt="电感的大小识别" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E6%84%9F%E7%9A%84%E5%A4%A7%E5%B0%8F%E8%AF%86%E5%88%AB1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-433ab15e951d4b915121931d79ff98d7"><img alt="电感的大小识别" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E6%84%9F%E7%9A%84%E5%A4%A7%E5%B0%8F%E8%AF%86%E5%88%AB1.png"></a>
+<strong>三位数字 + 一位字母</strong>：前两位为有效数字，第三位为有效数字后加 &ldquo;0&rdquo; 的个数（倍乘数），单位为 uH（例：101=10×10¹uH=100uH）。</p>
+<p><a href="#R-image-5dfc1d35b46e3728901a017bc9d36afd" class="lightbox-link"><img alt="电感的大小识别" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E6%84%9F%E7%9A%84%E5%A4%A7%E5%B0%8F%E8%AF%86%E5%88%AB2.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-5dfc1d35b46e3728901a017bc9d36afd"><img alt="电感的大小识别" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E6%84%9F%E7%9A%84%E5%A4%A7%E5%B0%8F%E8%AF%86%E5%88%AB2.png"></a>
+<strong>数字 +&ldquo;R&rdquo;/&ldquo;N&rdquo;</strong>：&ldquo;R&rdquo; 表小数点（单位 uH），&ldquo;N&rdquo; 表小数点（单位 nH）（例：3R3=3.3uH、82R=82uH±10%、4N7=4.7nH±10%）。</p>
+<h3 id="7-蜂鸣器">7. 蜂鸣器</h3>
+<h4 id="71-概述">7.1. 概述</h4>
+<ul>
+<li><strong>有源蜂鸣器</strong>
+<a href="#R-image-243389f5e5da85fc25c4f2cc0418fd27" class="lightbox-link"><img alt="有源蜂鸣器图片" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E6%9C%89%E6%BA%90%E8%9C%82%E9%B8%A3%E5%99%A8.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-243389f5e5da85fc25c4f2cc0418fd27"><img alt="有源蜂鸣器图片" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E6%9C%89%E6%BA%90%E8%9C%82%E9%B8%A3%E5%99%A8.png"></a></li>
+</ul>
+<p><strong>概念</strong>：能发出声音的电子元器件，用于报警音、提示音、音频信号输出等场景。</p>
+<h4 id="72-分类">7.2. 分类</h4>
+<p><strong>按驱动方式</strong>分为有源蜂鸣器和无源蜂鸣器（&ldquo;源&rdquo; 指音频振荡源，非电源）：</p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>类别</strong></th>
+          <th><strong>概述</strong></th>
+          <th><strong>外观</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>有源蜂鸣器</strong></td>
+          <td>内含驱动电路（自激式），接外部电源即可发声，声调固定</td>
+          <td>有贴纸，背部黑胶封闭，体积较大，阻值较大（因含振荡电路）</td>
+      </tr>
+      <tr>
+          <td><strong>无源蜂鸣器</strong></td>
+          <td>无振荡电路（他激式），需外部振荡电路驱动才能发声，声调可调节</td>
+          <td>无贴纸，背部无黑胶封闭，体积较小（因无振荡电路）</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="73-关键参数">7.3. 关键参数</h4>
+<table>
+  <thead>
+      <tr>
+          <th><strong>参数</strong></th>
+          <th><strong>说明</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>工作电压</strong></td>
+          <td>蜂鸣器正常发声的电压，过高会损坏</td>
+      </tr>
+      <tr>
+          <td><strong>外观大小</strong></td>
+          <td>需匹配电路板尺寸选择</td>
+      </tr>
+      <tr>
+          <td><strong>驱动方式</strong></td>
+          <td>区分有源/无源（避免电路不匹配）</td>
+      </tr>
+      <tr>
+          <td><strong>声压</strong></td>
+          <td>声音强度，声压越高，声音越大</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="8-电磁继电器">8. 电磁继电器</h3>
+<ul>
+<li><strong>电磁继电器</strong>
+<a href="#R-image-d7f5531131cac970f9d4ee9252ec507a" class="lightbox-link"><img alt="电磁继电器图片" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E7%A3%81%E7%BB%A7%E7%94%B5%E5%99%A8.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-d7f5531131cac970f9d4ee9252ec507a"><img alt="电磁继电器图片" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E7%A3%81%E7%BB%A7%E7%94%B5%E5%99%A8.png"></a>
+<strong>概述</strong>：利用电磁感应原理制成的电磁开关，可通过低电压、低电流电路控制高电压、高电流电路。</li>
+</ul>
+<p><strong>关键参数</strong>：</p>
+<ol>
+<li><strong>线圈电压</strong>:电磁继电器线圈⼯作时所需的电压，常⻅的有： 5V、12V、24V。</li>
+<li><strong>最⼤切换电压</strong>：继电器能够安全切换的最⼤电压，继电器的触点必须能承受此电压，超出此电压可能会导致触点烧蚀、导致接触不良，或形成电弧。</li>
+<li><strong>最⼤切换电流</strong>：继电器能够安全切换的最⼤电流。</li>
+<li><strong>动作时间</strong>：给线圈施加电压后，线圈从开始动作，到触点完成接触所需要的时
+间。</li>
+<li><strong>触点形式</strong>：常开触点、常闭触点、转换触点。</li>
+</ol>
+<h2 id="三半导体器件">三、半导体器件</h2>
+<h3 id="1-什么是半导体">1. 什么是半导体</h3>
+<p>半导体是一种介于导体和绝缘体之间的材料，其导电性能并非固定，具体表现取决于外部条件（如温度、光照、电压等），<strong>核心特性</strong>是 &ldquo;<strong>导电性能可控</strong>&quot;。</p>
+<h4 id="导体绝缘体与半导体的对比">导体、绝缘体与半导体的对比</h4>
+<table>
+  <thead>
+      <tr>
+          <th><strong>类别</strong></th>
+          <th><strong>导电能力</strong></th>
+          <th><strong>举例</strong></th>
+          <th><strong>类比描述</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>导体</td>
+          <td>电流极易通过</td>
+          <td>铜、铝</td>
+          <td>像畅通的高速公路，车（电流）可自由通行。</td>
+      </tr>
+      <tr>
+          <td>绝缘体</td>
+          <td>电流几乎无法通过</td>
+          <td>橡胶、塑料</td>
+          <td>像一堵墙，车（电流）根本过不去。</td>
+      </tr>
+      <tr>
+          <td>半导体</td>
+          <td>导电性能可控</td>
+          <td>硅、锗</td>
+          <td>像收费公路，可通过 &ldquo;操作收费站&rdquo;（控制外部条件）决定是否允许电流通过。</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="核心意义">核心意义</h4>
+<p><strong>硅</strong>是 &ldquo;<strong>芯片</strong>&rdquo; 的核心材料，正是硅的可控导电特性奠定了半导体产业的基础，没有半导体就没有现代科技（如计算机、智能手机、集成电路等）。</p>
+<h3 id="2-三种半导体">2. 三种半导体</h3>
+<p>半导体根据掺杂情况和内部<strong>载流子</strong>（可自由移动的带电粒子）类型，分为<strong>本征半导体</strong>、<strong>N 型半导体</strong>、<strong>P 型半导体</strong>，三者均呈<strong>电中性</strong>。</p>
+<h4 id="21-本征半导体">2.1. 本征半导体</h4>
+<h5 id="核心构成纯净硅晶体">核心构成：纯净硅晶体</h5>
+<ul>
+<li><strong>硅原子结构</strong>：硅原子有 14 个质子、14 个电子，共 3 个电子层，最外层有 4 个电子</li>
+<li><strong>原子结合方式</strong>：每个硅原子与周围 4 个硅原子通过 &ldquo;<strong>共价键</strong>&rdquo; 结合，形成稳定的晶体结构</li>
+</ul>
+<h5 id="导电原理共价键断裂产生载流子">导电原理：共价键断裂产生载流子</h5>
+<p>常温或光照下，部分共价键会不稳定并断裂，共价键中的电子会 &ldquo;逃出&rdquo; 成为<strong>自由电子</strong>；同时，电子离开的位置会留下一个 &ldquo;空位&rdquo;，称为<strong>空穴</strong>。此时硅晶体从绝缘体变为导体，这类未掺杂的纯净半导体称为 &ldquo;<strong>本征半导体</strong>&quot;，其载流子为自由电子和空穴（数量相等）。</p>
+<h4 id="22-n-型半导体">2.2. N 型半导体</h4>
+<h5 id="形成方式向硅晶体掺杂少量磷原子">形成方式：向硅晶体掺杂少量磷原子</h5>
+<ul>
+<li><strong>磷原子特性</strong>：磷原子最外层有 5 个电子，与周围 4 个硅原子形成 4 个共价键后，会剩余 1 个自由电子</li>
+</ul>
+<h5 id="核心特性">核心特性</h5>
+<ul>
+<li><strong>载流子</strong>：自由电子（数量远多于空穴，称为 &ldquo;<strong>多子</strong>&quot;）；空穴为 &ldquo;<strong>少子</strong>&quot;。</li>
+<li><strong>电中性</strong>：磷原子提供自由电子后，自身带正电，但晶体整体正、负电荷平衡，仍呈电中性</li>
+</ul>
+<h4 id="23-p-型半导体">2.3. P 型半导体</h4>
+<h5 id="形成方式向硅晶体掺杂少量硼原子">形成方式：向硅晶体掺杂少量硼原子</h5>
+<ul>
+<li><strong>硼原子特性</strong>：硼原子最外层只有 3 个电子，与周围 4 个硅原子形成共价键时，会缺少 1 个电子，形成一个 &ldquo;空穴&rdquo;</li>
+</ul>
+<h5 id="核心特性-1">核心特性</h5>
+<ul>
+<li><strong>载流子</strong>：空穴（数量远多于自由电子，称为 &ldquo;<strong>多子</strong>&quot;）；自由电子为 &ldquo;<strong>少子</strong>&quot;。</li>
+<li><strong>电中性</strong>：硼原子的空穴期待获得电子，相当于带正电，但晶体整体电荷平衡，仍呈电中性</li>
+</ul>
+<h5 id="重要注意事项">重要注意事项</h5>
+<p><strong>本征半导体</strong>、<strong>N 型半导体</strong>、<strong>P 型半导体</strong>均为电中性，其导电差异仅源于载流子类型和数量，而非整体带电。</p>
+<h3 id="3-pn-结">3. PN 结</h3>
+<p><strong>PN 结</strong>是半导体器件（如二极管、三极管）的基础结构，由<strong>P 型半导体</strong>和<strong>N 型半导体</strong>通过特殊工艺紧密结合而成。</p>
+<h4 id="31-概述">3.1. 概述</h4>
+<h5 id="结构图示">结构图示</h5>
+<ul>
+<li>
+<p><strong>微观图示</strong>：P 型半导体（含硼原子和空穴）与 N 型半导体（含磷原子和自由电子）的微观排列对比
+<a href="#R-image-510fa90c09a873355a07c732988ffba4" class="lightbox-link"><img alt="PN结微观图示" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/PN%E7%BB%93%E5%BE%AE%E8%A7%82%E5%9B%BE%E7%A4%BA.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-510fa90c09a873355a07c732988ffba4"><img alt="PN结微观图示" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/PN%E7%BB%93%E5%BE%AE%E8%A7%82%E5%9B%BE%E7%A4%BA.png"></a></p>
+</li>
+<li>
+<p><strong>简略图示</strong>：P 型半导体用 &ldquo;P&rdquo; 标注，N 型用 &ldquo;N&rdquo; 标注，明确 &ldquo;P 型多子为空穴，N 型多子为电子&rdquo;
+<a href="#R-image-be207be5b251db60398a9c127a37c1e3" class="lightbox-link"><img alt="PN结简略图示" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/PN%E7%BB%93%E7%AE%80%E7%95%A5%E5%9B%BE%E7%A4%BA.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-be207be5b251db60398a9c127a37c1e3"><img alt="PN结简略图示" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/PN%E7%BB%93%E7%AE%80%E7%95%A5%E5%9B%BE%E7%A4%BA.png"></a></p>
+</li>
+</ul>
+<h5 id="核心作用">核心作用</h5>
+<p><strong>PN 结的单向导电性</strong>是二极管、三极管等器件工作的核心原理，决定了电流的导通方向。</p>
+<h4 id="32-内建电场的形成">3.2. 内建电场的形成</h4>
+<h5 id="形成过程">形成过程</h5>
+<ul>
+<li><strong>PN结内建电场的形成</strong>
+<a href="#R-image-28a60f8b41eb6dcd915a094efc13fd35" class="lightbox-link"><img alt="PN结内建电场的形成" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/PN%E7%BB%93%E5%86%85%E5%BB%BA%E7%94%B5%E5%9C%BA%E7%9A%84%E5%BD%A2%E6%88%90.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-28a60f8b41eb6dcd915a094efc13fd35"><img alt="PN结内建电场的形成" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/PN%E7%BB%93%E5%86%85%E5%BB%BA%E7%94%B5%E5%9C%BA%E7%9A%84%E5%BD%A2%E6%88%90.png"></a></li>
+</ul>
+<ol>
+<li>
+<p><strong>载流子扩散</strong>：当 P 型与 N 型半导体结合时，N 区的自由电子（多子）会向 P 区扩散（因 P 区空穴多），与 P 区的空穴结合；同时，P 区的空穴（多子）会向 N 区漂移（因 N 区电子少）。</p>
+</li>
+<li>
+<p><strong>空间电荷区形成</strong>：N 区因失去电子带正电，P 区因获得电子带负电，在两区域交界处形成 &ldquo;<strong>空间电荷区</strong>&quot;（又称<strong>耗尽区</strong>、<strong>势垒区</strong>）。</p>
+</li>
+<li>
+<p><strong>内建电场产生</strong>：空间电荷区的正负电荷会形成一个 &ldquo;<strong>内建电场</strong>&quot;，方向从 N 区指向 P 区，该电场会阻止更多载流子扩散（平衡扩散运动）。</p>
+</li>
+</ol>
+<ul>
+<li><strong>关键备注</strong></li>
+<li><strong>载流子定义</strong>：导体中可自由移动并携带电荷的微小粒子（金属中载流子为电子，半导体中可为电子或空穴）。</li>
+</ul>
+<h4 id="33-pn-结的导通原理">3.3. PN 结的导通原理</h4>
+<p><strong>PN 结的导通与否</strong>取决于外部电压的连接方式，具有<strong>单向导电性</strong>。</p>
+<h5 id="1-正向偏置导通">1. 正向偏置（导通）</h5>
+<ul>
+<li>
+<p><strong>PN结正向偏置</strong>
+<a href="#R-image-6ab9e82f5a762c2630cba4bfa5f6416f" class="lightbox-link"><img alt="PN结正向偏置" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/PN%E7%BB%93%E6%AD%A3%E5%90%91%E5%81%8F%E7%BD%AE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6ab9e82f5a762c2630cba4bfa5f6416f"><img alt="PN结正向偏置" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/PN%E7%BB%93%E6%AD%A3%E5%90%91%E5%81%8F%E7%BD%AE.png"></a></p>
+</li>
+<li>
+<p><strong>连接方式</strong>：P 区接电源正极，N 区接电源负极</p>
+</li>
+<li>
+<p><strong>导通过程</strong>：外部电场会削弱内建电场，使耗尽区变薄；当外部电压足够大（如硅材料约 0.7V），可完全抵消内建电场，N 区的自由电子成为 &ldquo;自由状态&rdquo;；继续增大外部电压，电流从 P 区流向 N 区，PN 结导通。</p>
+</li>
+</ul>
+<h5 id="2-反向偏置截止">2. 反向偏置（截止）</h5>
+<ul>
+<li><strong>PN结反向偏置</strong>
+<a href="#R-image-42ed36fa170dd177e6dea3dbbd4f5f0f" class="lightbox-link"><img alt="PN结反向偏置" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/PN%E7%BB%93%E5%8F%8D%E5%90%91%E5%81%8F%E7%BD%AE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-42ed36fa170dd177e6dea3dbbd4f5f0f"><img alt="PN结反向偏置" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/PN%E7%BB%93%E5%8F%8D%E5%90%91%E5%81%8F%E7%BD%AE.png"></a></li>
+<li><strong>连接方式</strong>：P 区接电源负极，N 区接电源正极</li>
+<li><strong>截止过程</strong>：外部电场与内建电场叠加，耗尽区变厚，阻止载流子移动，几乎无电流通过（仅极微弱的反向漏电流）。</li>
+</ul>
+<h3 id="4-二极管">4. 二极管</h3>
+<p><strong>二极管</strong>是由单个 <strong>PN 结</strong>构成的半导体器件，<strong>核心特性</strong>是<strong>单向导电性</strong>（仅允许电流从 P 区流向 N 区）。</p>
+<h4 id="41-概述-1">4.1. 概述</h4>
+<ul>
+<li><strong>二极管电路符号</strong>
+<a href="#R-image-96fd7cab2081ee14435ccf2e17e36b36" class="lightbox-link"><img alt="二极管电路符号" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E4%BA%8C%E6%9E%81%E7%AE%A1%E7%94%B5%E8%B7%AF%E7%AC%A6%E5%8F%B7.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-96fd7cab2081ee14435ccf2e17e36b36"><img alt="二极管电路符号" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E4%BA%8C%E6%9E%81%E7%AE%A1%E7%94%B5%E8%B7%AF%E7%AC%A6%E5%8F%B7.png"></a></li>
+<li><strong>电路符号</strong>：箭头方向从 P 区指向 N 区（表示电流导通方向）</li>
+<li><strong>核心功能</strong>：控制电流方向，用于整流、稳压、发光等场景</li>
+</ul>
+<h4 id="42-整流二极管">4.2. 整流二极管</h4>
+<ul>
+<li><strong>整流二极管</strong>
+<a href="#R-image-98a46ece31dfa179869e96e0d7c4e7e3" class="lightbox-link"><img alt="整流二极管" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E6%95%B4%E6%B5%81%E4%BA%8C%E6%9E%81%E7%AE%A1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-98a46ece31dfa179869e96e0d7c4e7e3"><img alt="整流二极管" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E6%95%B4%E6%B5%81%E4%BA%8C%E6%9E%81%E7%AE%A1.png"></a></li>
+</ul>
+<h5 id="核心功能将交流电ac转换为脉动直流电dc">核心功能：<strong>将交流电（AC）转换为脉动直流电（DC）</strong></h5>
+<ul>
+<li><strong>本质</strong>：利用 PN 结的单向导电性，只允许正向电流通过</li>
+</ul>
+<h5 id="整流类型">整流类型</h5>
+<ul>
+<li>
+<p><strong>半波整流</strong>：仅利用交流电正半周，输出脉动 DC</p>
+</li>
+<li>
+<p><strong>全波整流</strong>：利用交流电正、负半周（通过整流桥），输出更平稳的脉动 DC，效率高于半波整流</p>
+</li>
+<li>
+<p><strong>半波整流仿真电路</strong>
+<a href="#R-image-8a7b587031d82a4a4a92d1a58fedb8fd" class="lightbox-link"><img alt="电容阻滤波作用仿真电路" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E9%98%BB%E6%BB%A4%E6%B3%A2%E4%BD%9C%E7%94%A8%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-8a7b587031d82a4a4a92d1a58fedb8fd"><img alt="电容阻滤波作用仿真电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%94%B5%E5%AE%B9%E9%98%BB%E6%BB%A4%E6%B3%A2%E4%BD%9C%E7%94%A8%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF1.png"></a></p>
+</li>
+<li>
+<p><strong>全波整流仿真电路</strong>
+<a href="#R-image-025222b259773b7fd0d3ce468ea519d1" class="lightbox-link"><img alt="全波整流仿真电路" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%85%A8%E6%B3%A2%E6%95%B4%E6%B5%81%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-025222b259773b7fd0d3ce468ea519d1"><img alt="全波整流仿真电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%85%A8%E6%B3%A2%E6%95%B4%E6%B5%81%E4%BB%BF%E7%9C%9F%E7%94%B5%E8%B7%AF.png"></a></p>
+</li>
+</ul>
+<h5 id="关键参数">关键参数</h5>
+<table>
+  <thead>
+      <tr>
+          <th>参数名称</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>正向压降V_F</td>
+          <td>二极管正向偏置时，导通所需的最小电压（硅管约 0.7V，锗管约 0.2V）。</td>
+      </tr>
+      <tr>
+          <td>反向漏电流I_R</td>
+          <td>反向偏置时流过的微小电流（纳安 / 微安级，高温下会增大）。</td>
+      </tr>
+      <tr>
+          <td>最大重复反向电压V_RRM</td>
+          <td>反向偏置下可重复承受的最大电压，超此值可能损坏二极管。</td>
+      </tr>
+      <tr>
+          <td>最大平均整流电流I_AV</td>
+          <td>可持续承受的最大正向电流，超此值会因过热损坏。</td>
+      </tr>
+      <tr>
+          <td>最大峰值正向浪涌电流I_FSM</td>
+          <td>短时间内可承受的瞬时大电流（如开机浪涌）。</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="43-稳压二极管">4.3. 稳压二极管</h4>
+<ul>
+<li><strong>稳压二极管</strong>
+<a href="#R-image-ac7095874f0081f497c6e18588469f4e" class="lightbox-link"><img alt="稳压二极管" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E7%A8%B3%E5%8E%8B%E4%BA%8C%E6%9E%81%E7%AE%A1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-ac7095874f0081f497c6e18588469f4e"><img alt="稳压二极管" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E7%A8%B3%E5%8E%8B%E4%BA%8C%E6%9E%81%E7%AE%A1.png"></a></li>
+</ul>
+<h5 id="核心功能利用反向击穿特性稳定电压防止电路过压损坏">核心功能：<strong>利用反向击穿特性稳定电压，防止电路过压损坏</strong></h5>
+<ul>
+<li><strong>工作原理</strong>：反向偏置时，当电压达到 &ldquo;击穿电压&rdquo; 后，二极管两端电压基本保持恒定</li>
+</ul>
+<h5 id="关键参数-1">关键参数</h5>
+<table>
+  <thead>
+      <tr>
+          <th>参数名称</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>稳压值V_Z</td>
+          <td>反向击穿区时两端维持的稳定电压，受电流和温度影响。</td>
+      </tr>
+      <tr>
+          <td>耗散功率P_d</td>
+          <td>可承受的最大功率，实际应用需留≥30% 余量（避免过热损坏）。</td>
+      </tr>
+      <tr>
+          <td>最大工作电流I_Zmax</td>
+          <td>允许长期通过的最大反向电流。</td>
+      </tr>
+      <tr>
+          <td>最小稳压电流I_Zmin</td>
+          <td>达到稳压效果所需的最小反向电流（低于此值无法稳定电压）。</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="44-发光二极管led">4.4. 发光二极管（LED）</h4>
+<h5 id="核心特性正向导通时发光兼具单向导电性与发光功能">核心特性：<strong>正向导通时发光</strong>（兼具单向导电性与发光功能）</h5>
+<ul>
+<li>
+<p><strong>电路符号</strong>：在普通二极管符号基础上，箭头处添加 &ldquo;光效&rdquo; 标记
+<a href="#R-image-d872997c88851df02ea1a9e2288c07b9" class="lightbox-link"><img alt="发光⼆极管电路符号" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%8F%91%E5%85%89%E2%BC%86%E6%9E%81%E7%AE%A1%E7%94%B5%E8%B7%AF%E7%AC%A6%E5%8F%B7.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-d872997c88851df02ea1a9e2288c07b9"><img alt="发光⼆极管电路符号" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%8F%91%E5%85%89%E2%BC%86%E6%9E%81%E7%AE%A1%E7%94%B5%E8%B7%AF%E7%AC%A6%E5%8F%B7.png"></a></p>
+</li>
+<li>
+<p><strong>应用场景</strong>：照明灯、指示灯、验钞机、遥控器等</p>
+</li>
+<li>
+<p><strong>独特优势</strong>：相比传统白炽灯，具有<strong>低功耗</strong>（节能）、<strong>长寿命</strong>（数万小时）、<strong>高亮度</strong>的特点</p>
+</li>
+</ul>
+<h5 id="发光原理">发光原理</h5>
+<p><strong>电子 - 空穴复合发光</strong>：正向导通时，N 区自由电子与 P 区空穴在 PN 结处复合，电子从高能态跃迁到低能态，能量以光子形式释放（普通二极管能量以热能释放）。</p>
+<h5 id="颜色与材料的关系">颜色与材料的关系</h5>
+<table>
+  <thead>
+      <tr>
+          <th><strong>发光颜色</strong></th>
+          <th><strong>核心材料</strong></th>
+          <th><strong>发光颜色</strong></th>
+          <th><strong>核心材料</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>红色</td>
+          <td>砷化镓、磷砷化镓</td>
+          <td>绿色</td>
+          <td>磷化镓、铝磷化镓</td>
+      </tr>
+      <tr>
+          <td>橙色</td>
+          <td>磷砷化镓</td>
+          <td>蓝色</td>
+          <td>氮化镓</td>
+      </tr>
+      <tr>
+          <td>黄色</td>
+          <td>磷砷化镓</td>
+          <td>其他</td>
+          <td>碳化硅、硒化锌</td>
+      </tr>
+  </tbody>
+</table>
+<h5 id="扩展知识白色-led-的实现方式">扩展知识：<strong>白色 LED 的实现方式</strong></h5>
+<ul>
+<li><strong>三原色组合</strong>：通过红、绿、蓝三色 LED 混合产生白光</li>
+<li><strong>蓝色 LED + 荧光粉</strong>：蓝色光激发荧光粉产生黄、绿、红光，混合为白光</li>
+<li><strong>注意</strong>：劣质 LED 可能因蓝光过强损伤眼睛</li>
+</ul>
+<h5 id="电致发光效应-vs-光伏特性效应"><strong>电致发光效应</strong> vs <strong>光伏特性效应</strong></h5>
+<table>
+  <thead>
+      <tr>
+          <th><strong>效应类型</strong></th>
+          <th><strong>原理</strong></th>
+          <th><strong>应用举例</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>电致发光效应</td>
+          <td>电流通过半导体，电子 - 空穴复合释放光能（发光）。</td>
+          <td>LED 灯</td>
+      </tr>
+      <tr>
+          <td>光伏特性效应</td>
+          <td>光照射半导体，光子激发电子产生电流（发电）。</td>
+          <td>光伏发电板</td>
+      </tr>
+  </tbody>
+</table>
+<h5 id="led-限流电阻的选取"><strong>LED 限流电阻的选取</strong></h5>
+<p><strong>为什么需要限流电阻？</strong></p>
+<ul>
+<li>LED 正向导通后，电压微小增加会导致电流急剧升高，若不加电阻，过大电流会烧毁 LED。</li>
+</ul>
+<p><strong>电阻作用</strong>：限制电流 + 分压，确保 LED 工作在安全电流范围（如 20-30mA）。</p>
+<p><strong>计算方式</strong>：公式：R=(V_source-V_diode)/I_diode</p>
+<ul>
+<li><strong>其中参数</strong>
+<ul>
+<li><strong>V_source</strong>：电源电压（如 5V）</li>
+<li><strong>V_diode</strong>：LED 正向压降（如红色 LED 约 1.8-2.2V）</li>
+<li><strong>I_diode</strong>：LED 额定正向电流（如 20mA=0.02A）</li>
+</ul>
+</li>
+</ul>
+<h4 id="45-数码管">4.5. 数码管</h4>
+<h5 id="概述">概述</h5>
+<ul>
+<li>
+<p><strong>数码管实物图</strong>
+<a href="#R-image-00c2f72d832df0564bbad15b91794d81" class="lightbox-link"><img alt="数码管实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E6%95%B0%E7%A0%81%E7%AE%A1%E5%AE%9E%E7%89%A9%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-00c2f72d832df0564bbad15b91794d81"><img alt="数码管实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E6%95%B0%E7%A0%81%E7%AE%A1%E5%AE%9E%E7%89%A9%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>用于显示数字、字母的常见设备，由 <strong>7 个 LED</strong>（排列成数字 &ldquo;8&rdquo; 字形，分别标注 <strong>a、b、c、d、e、f、g</strong>）和 **1 个小数点 LED（dp）**组成。</p>
+</li>
+</ul>
+<h5 id="分类">分类</h5>
+<ul>
+<li>
+<p><strong>共阴/阳数码管</strong>
+<a href="#R-image-ed1f709a50178251d209cc689ebfdd24" class="lightbox-link"><img alt="共阴/阳数码管" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%85%B1%E9%98%B4%E9%98%B3%E6%95%B0%E7%A0%81%E7%AE%A1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-ed1f709a50178251d209cc689ebfdd24"><img alt="共阴/阳数码管" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%85%B1%E9%98%B4%E9%98%B3%E6%95%B0%E7%A0%81%E7%AE%A1.png"></a></p>
+</li>
+<li>
+<p><strong>共阴数码管</strong>：所有 LED 的<strong>阴极</strong>连接在一起，阳极单独控制（点亮时对应阳极接高电平）</p>
+</li>
+<li>
+<p><strong>共阳数码管</strong>：所有 LED 的<strong>阳极</strong>连接在一起，阴极单独控制（点亮时对应阴极接低电平）</p>
+</li>
+</ul>
+<h5 id="显示示例">显示示例</h5>
+<ul>
+<li>
+<p><strong>数码管显示数字3</strong>
+<a href="#R-image-52dfea586438f2ffac4dfdef718a257a" class="lightbox-link"><img alt="数码管显示数字" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E6%95%B0%E7%A0%81%E7%AE%A1%E6%98%BE%E7%A4%BA%E6%95%B0%E5%AD%973.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-52dfea586438f2ffac4dfdef718a257a"><img alt="数码管显示数字" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E6%95%B0%E7%A0%81%E7%AE%A1%E6%98%BE%E7%A4%BA%E6%95%B0%E5%AD%973.png"></a></p>
+</li>
+<li>
+<p>显示数字 &ldquo;3&rdquo; 需点亮 LED 的 <strong>a、b、c、d、g</strong> 引脚。</p>
+</li>
+<li>
+<p><strong>控制方式</strong></p>
+<ul>
+<li>通过<strong>单片机</strong>或<strong>微控制器</strong>控制每个 LED 的开关状态（实现数字 / 字母显示）。</li>
+</ul>
+</li>
+</ul>
+<h4 id="46-led-点阵屏">4.6. LED 点阵屏</h4>
+<h5 id="概述-1">概述</h5>
+<ul>
+<li>
+<p><strong>LED 点阵屏实物图</strong>
+<a href="#R-image-900b1d9bef64d78652227953aed8af17" class="lightbox-link"><img alt="LED 点阵屏实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/LED%E7%82%B9%E9%98%B5%E5%B1%8F%E5%AE%9E%E7%89%A9%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-900b1d9bef64d78652227953aed8af17"><img alt="LED 点阵屏实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/LED%E7%82%B9%E9%98%B5%E5%B1%8F%E5%AE%9E%E7%89%A9%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>LED点阵屏是⼀种由多个LED组成的矩阵，⽤于显示图形、⽂字或数字等信息，⼴泛⽤于电⼦产品中，特别是在显示板、⼴告屏和电⼦标牌中。</p>
+</li>
+</ul>
+<h5 id="结构">结构</h5>
+<ul>
+<li><strong>LED 点阵屏结构</strong>
+<a href="#R-image-1aa973d099a74051671789403132b1eb" class="lightbox-link"><img alt="LED 点阵屏结构" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/LED%E7%82%B9%E9%98%B5%E5%B1%8F%E7%BB%93%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-1aa973d099a74051671789403132b1eb"><img alt="LED 点阵屏结构" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/LED%E7%82%B9%E9%98%B5%E5%B1%8F%E7%BB%93%E6%9E%84.png"></a></li>
+</ul>
+<p>以<strong>8x8 点阵屏</strong>为例：共<strong>64 个 LED</strong>，按**8 行（ROW）、8 列（COL）**排列，通过控制 &ldquo;行 - 列&rdquo; 交叉点的 LED 开关实现显示。</p>
+<h5 id="应用场景">应用场景</h5>
+<ul>
+<li>电子显示板、广告屏、公交站牌、商场信息屏等。</li>
+</ul>
+<h3 id="5-三极管晶体管">5. 三极管（晶体管）</h3>
+<ul>
+<li>三极管是基于<strong>两个 PN 结</strong>的半导体器件，核心功能是<strong>放大电流</strong>和<strong>控制开关</strong>，可通过<strong>小电流控制大电流</strong>。</li>
+</ul>
+<h4 id="51-概述">5.1. 概述</h4>
+<ul>
+<li><strong>核心特性</strong>：<strong>电流控制</strong>（输入微小电流，输出较大电流）</li>
+<li><strong>应用</strong>：<strong>放大电路</strong>（如音频放大）、<strong>开关电路</strong>（如单片机控制负载）、信号调节电路</li>
+</ul>
+<h4 id="52-分类">5.2. 分类</h4>
+<p><strong>NPN 型</strong>：</p>
+<ul>
+<li><strong>结构</strong>：三层半导体材料，结构为 N-P-N（N型- P型- N型）</li>
+<li><strong>电流方向</strong>：集电极(C) → 发射极(E)，基极电流从基极流入</li>
+<li><strong>电压极性</strong>：集电极接正电压，发射极接负电压</li>
+<li><strong>符号</strong>：箭头从基极指向发射极</li>
+<li><strong>特点</strong>：最常用的类型，电流放大倍数较大</li>
+</ul>
+<p><strong>PNP 型</strong>：</p>
+<ul>
+<li><strong>结构</strong>：三层半导体材料，结构为 P-N-P（P型- N型- P型）</li>
+<li><strong>电流方向</strong>：发射极(E) → 集电极(C)，基极电流从基极流出</li>
+<li><strong>电压极性</strong>：集电极接负电压，发射极接正电压</li>
+<li><strong>符号</strong>：箭头从发射极指向基极</li>
+<li><strong>特点</strong>：常用于特定电路设计，与NPN型互补使用</li>
+</ul>
+<h4 id="53-基本结构">5.3. 基本结构</h4>
+<h5 id="npn-型三极管结构">NPN 型三极管结构</h5>
+<ul>
+<li><strong>NPN 型三极管结构</strong>
+<a href="#R-image-9034cfcecf5a8335be8c7f74d073191d" class="lightbox-link"><img alt="NPN 型三极管结构" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/NPN%E5%9E%8B%E4%B8%89%E6%9E%81%E7%AE%A1%E7%BB%93%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-9034cfcecf5a8335be8c7f74d073191d"><img alt="NPN 型三极管结构" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/NPN%E5%9E%8B%E4%B8%89%E6%9E%81%E7%AE%A1%E7%BB%93%E6%9E%84.png"></a></li>
+</ul>
+<p><strong>本质</strong>：两个共用 &ldquo;<strong>P 区</strong>&rdquo; 的 PN 结，形成 &ldquo;<strong>N-P-N</strong>&rdquo; 三层结构，三个引脚分别为：</p>
+<ul>
+<li><strong>集电极（Collector，简称 C）</strong>：收集<strong>载流子</strong></li>
+<li><strong>基极（Base，简称 B）</strong>：控制电流（输入小电流）</li>
+<li><strong>发射极（Emitter，简称 E）</strong>：发射<strong>载流子</strong></li>
+</ul>
+<p><strong>等价图</strong>：可看作两个反向串联的二极管（<strong>C-P 结</strong>和 <strong>P-E 结</strong>）。</p>
+<h4 id="54-导通原理npn-型">5.4. 导通原理（NPN 型）</h4>
+<ul>
+<li><strong>NPN 型导通原理</strong>
+<a href="#R-image-e9a9035b9f315fdb3a2ba9d4d86ca006" class="lightbox-link"><img alt="NPN 型导通原理" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/NPN%E5%9E%8B%E5%AF%BC%E9%80%9A%E5%8E%9F%E7%90%86.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-e9a9035b9f315fdb3a2ba9d4d86ca006"><img alt="NPN 型导通原理" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/NPN%E5%9E%8B%E5%AF%BC%E9%80%9A%E5%8E%9F%E7%90%86.png"></a></li>
+</ul>
+<p><strong>核心逻辑</strong>：小电流（<strong>基极电流</strong>）控制大电流（<strong>集电极 - 发射极电流</strong>）</p>
+<ul>
+<li><strong>基极（B）输入小电流</strong>：此电流用于 &ldquo;导通&rdquo; 三极管的 PN 结</li>
+<li><strong>集电极（C）接高电压，发射极（E）接低电压</strong>：当基极有小电流时，<strong>C-E 间</strong>形成通路</li>
+<li><strong>大电流从 C 流向 E</strong>：基极小电流的微小变化，会导致集电极大电流的显著变化（<strong>放大作用</strong>）</li>
+</ul>
+<p><strong>类比</strong>：像一个 &ldquo;<strong>电子开关</strong>&quot;，基极小电流相当于 &ldquo;开关按钮&rdquo;，控制 C-E 间大电流的通断。</p>
+<h4 id="55-npn-与-pnp-型三极管的区别">5.5. NPN 与 PNP 型三极管的区别</h4>
+<ul>
+<li><strong>NPN 与 PNP 型三极管的区别</strong>
+<a href="#R-image-48b443500407a2356d1288cccfffd691" class="lightbox-link"><img alt="NPN 与 PNP 型三极管的区别" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/NPN%E4%B8%8EPNP%E5%9E%8B%E4%B8%89%E6%9E%81%E7%AE%A1%E7%9A%84%E5%8C%BA%E5%88%AB.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-48b443500407a2356d1288cccfffd691"><img alt="NPN 与 PNP 型三极管的区别" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/NPN%E4%B8%8EPNP%E5%9E%8B%E4%B8%89%E6%9E%81%E7%AE%A1%E7%9A%84%E5%8C%BA%E5%88%AB.png"></a></li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th><strong>类型</strong></th>
+          <th><strong>导通条件</strong></th>
+          <th><strong>电流方向（外部）</strong></th>
+          <th><strong>载流子（发射极）</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>NPN 型</strong></td>
+          <td>基极（B）→发射极（E）有电流</td>
+          <td>集电极（C）→发射极（E）</td>
+          <td><strong>电子</strong></td>
+      </tr>
+      <tr>
+          <td><strong>PNP 型</strong></td>
+          <td>发射极（E）→基极（B）有电流</td>
+          <td>发射极（E）→集电极（C）</td>
+          <td><strong>空穴</strong></td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="56-快速分辨三极管类型与引脚">5.6. 快速分辨三极管（类型与引脚）</h4>
+<ul>
+<li><strong>快速分辨三极管</strong>
+<a href="#R-image-8d73c7d009a2ee4e120a5b598000d3b4" class="lightbox-link"><img alt="快速分辨三极管" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%BF%AB%E9%80%9F%E5%88%86%E8%BE%A8%E4%B8%89%E6%9E%81%E7%AE%A1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-8d73c7d009a2ee4e120a5b598000d3b4"><img alt="快速分辨三极管" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%BF%AB%E9%80%9F%E5%88%86%E8%BE%A8%E4%B8%89%E6%9E%81%E7%AE%A1.png"></a></li>
+</ul>
+<p><strong>核心规律</strong>：电路符号中 &ldquo;<strong>箭头方向由 P 指向 N</strong>&rdquo;</p>
+<ul>
+<li><strong>引脚判断</strong>：
+<ul>
+<li>中间的引脚为基极（B）</li>
+<li>箭头所在的引脚为发射极（E）</li>
+<li>剩余引脚为集电极（C）</li>
+</ul>
+</li>
+<li><strong>类型判断</strong>：
+<ul>
+<li>箭头向里（指向基极 B）：<strong>NPN 型</strong></li>
+<li>箭头向外（背离基极 B）：<strong>PNP 型</strong></li>
+</ul>
+</li>
+</ul>
+<h4 id="6-场效应管之mos-管">6. 场效应管之：MOS 管</h4>
+<ul>
+<li><strong>MOS 管</strong>（<strong>Metal Oxide Semiconductor Field Effect Transistor</strong>，简称 <strong>MOSFET</strong>）是通过<strong>电场控制电流</strong>的半导体器件，是芯片的底层组成单位。</li>
+</ul>
+<h5 id="61-概述">6.1. 概述</h5>
+<ul>
+<li>
+<p><strong>核心区别</strong>：MOS 管通过 &ldquo;<strong>电场</strong>&rdquo; 控制电流，传统三极管通过 &ldquo;<strong>电流</strong>&rdquo; 控制电流；</p>
+</li>
+<li>
+<p><strong>优势</strong>：<strong>输入电阻极高</strong>（几乎无输入电流）、<strong>功耗低</strong>、<strong>集成度高</strong>（适合制作芯片）；</p>
+</li>
+<li>
+<p><strong>应用</strong>：<strong>放大电路</strong>、<strong>开关电路</strong>、<strong>电压控制电路</strong>（如电源管理芯片）。</p>
+</li>
+</ul>
+<h5 id="62-分类">6.2. 分类</h5>
+<ul>
+<li><strong>按 &ldquo;<strong>沟道类型</strong>&rdquo; 和 &ldquo;<strong>导通方式</strong>&rdquo; 分为四类（重点讲解</strong>N 沟道增强型**，其他类型可类比）：</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th><strong>沟道类型</strong></th>
+          <th><strong>导通方式</strong></th>
+          <th><strong>简称</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>N 沟道</td>
+          <td>增强型</td>
+          <td><strong>N 沟道增强型</strong></td>
+      </tr>
+      <tr>
+          <td>N 沟道</td>
+          <td>耗尽型</td>
+          <td><strong>N 沟道耗尽型</strong></td>
+      </tr>
+      <tr>
+          <td>P 沟道</td>
+          <td>增强型</td>
+          <td><strong>P 沟道增强型</strong></td>
+      </tr>
+      <tr>
+          <td>P 沟道</td>
+          <td>耗尽型</td>
+          <td><strong>P 沟道耗尽型</strong></td>
+      </tr>
+  </tbody>
+</table>
+<h5 id="63-基本结构n-沟道增强型-mos-管">6.3. 基本结构（N 沟道增强型 MOS 管）</h5>
+<ul>
+<li>
+<p><strong>N 沟道增强型 MOS 管核心结构</strong>
+<a href="#R-image-e9344cbb3701a0794b89abb54cef833e" class="lightbox-link"><img alt="N 沟道增强型 MOS 管结构图" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/N%E6%B2%9F%E9%81%93%E5%A2%9E%E5%BC%BA%E5%9E%8BMOS%E7%AE%A1%E7%BB%93%E6%9E%84%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-e9344cbb3701a0794b89abb54cef833e"><img alt="N 沟道增强型 MOS 管结构图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/N%E6%B2%9F%E9%81%93%E5%A2%9E%E5%BC%BA%E5%9E%8BMOS%E7%AE%A1%E7%BB%93%E6%9E%84%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>衬底</strong>：<strong>P 型半导体</strong>（底层）；</p>
+</li>
+<li>
+<p><strong>源极</strong>（<strong>Source</strong>，<strong>S</strong>）和<strong>漏极</strong>（<strong>Drain</strong>，<strong>D</strong>）：两个 <strong>N 型半导体区域</strong>（嵌入 P 型衬底），源极与衬底在内部相连（黄色线标注，外部不可见）；</p>
+</li>
+<li>
+<p><strong>栅极</strong>（<strong>Gate</strong>，<strong>G</strong>）：<strong>金属电极</strong>，通过<strong>氧化层</strong>（绝缘）与衬底隔离（无直接电流）。</p>
+</li>
+</ul>
+<h5 id="64-导通原理n-沟道增强型">6.4. 导通原理（N 沟道增强型）</h5>
+<ul>
+<li><strong>N 沟道增强型 MOS 管导通原理</strong>
+<a href="#R-image-9b6f56e05652adec1a86e903148c416a" class="lightbox-link"><img alt="N 沟道增强型 MOS 管导通原理" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/N%E6%B2%9F%E9%81%93%E5%A2%9E%E5%BC%BA%E5%9E%8BMOS%E7%AE%A1%E5%AF%BC%E9%80%9A%E5%8E%9F%E7%90%86.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-9b6f56e05652adec1a86e903148c416a"><img alt="N 沟道增强型 MOS 管导通原理" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/N%E6%B2%9F%E9%81%93%E5%A2%9E%E5%BC%BA%E5%9E%8BMOS%E7%AE%A1%E5%AF%BC%E9%80%9A%E5%8E%9F%E7%90%86.png"></a></li>
+</ul>
+<ol>
+<li>
+<p>错误接法（图示：两种错误接法的示意图）</p>
+<ul>
+<li>图 1：仅接漏极（D）和源极（S）：P 型衬底隔离两个 N 区，无法形成通路，电流无法导通；</li>
+<li>图 2：漏极接高电压、源极接低电压：仍无电场控制，虽可能导通但无法实现开关控制，失去 MOS 管意义。</li>
+</ul>
+</li>
+<li>
+<p>正确接法</p>
+<ul>
+<li>条件：<strong>栅极电压</strong>（<strong>V<sub>GS</sub></strong>）大于<strong>源极电压</strong>（<strong>V<sub>S</sub></strong>）（即 <strong>V<sub>GS</sub> &gt;0</strong>）；</li>
+<li>导通过程：
+<ul>
+<li>栅极加正电压，形成电场，吸引 P 型衬底中的自由电子到栅极下方；</li>
+<li>电子聚集形成 &ldquo;<strong>N 型沟道</strong>&quot;，连接源极和漏极；</li>
+<li>电流从漏极（D）流向源极（S），MOS 管处于 &ldquo;<strong>打开</strong>&rdquo; 状态。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>关键技巧</strong>：MOS 管使用时，需确保<strong>寄生二极管反偏</strong>（避免二极管导通导致 MOS 管失控）。</li>
+</ul>
+<h5 id="65-快速分辨-mos-管引脚沟道类型">6.5. 快速分辨 MOS 管（引脚、沟道、类型）</h5>
+<ul>
+<li><strong>快速分辨 MOS 管</strong>
+<a href="#R-image-9ba029cc0e2eddfd3121480bb9a2b13d" class="lightbox-link"><img alt="快速分辨 MOS 管" class="lazy lightbox figure-image" loading="lazy" src="/images/hardwarebasics/%E5%BF%AB%E9%80%9F%E5%88%86%E8%BE%A8MOS%E7%AE%A1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-9ba029cc0e2eddfd3121480bb9a2b13d"><img alt="快速分辨 MOS 管" class="lazy lightbox lightbox-image" loading="lazy" src="/images/hardwarebasics/%E5%BF%AB%E9%80%9F%E5%88%86%E8%BE%A8MOS%E7%AE%A1.png"></a></li>
+</ul>
+<ol>
+<li>
+<p>引脚判断（基于电路符号）</p>
+<ul>
+<li>中间的引脚：<strong>栅极</strong>（<strong>G</strong>）；</li>
+<li>连线最多的引脚：<strong>源极</strong>（<strong>S</strong>）（通常与衬底相连，符号中连线更复杂）；</li>
+<li>剩余引脚：<strong>漏极</strong>（<strong>D</strong>）。</li>
+</ul>
+</li>
+<li>
+<p>沟道判断（箭头方向）</p>
+<ul>
+<li>栅极（G）对面的箭头指向 G：<strong>N 沟道</strong>；</li>
+<li>箭头背离 G：<strong>P 沟道</strong>（图示：N 沟道与 P 沟道 MOS 管符号对比）。</li>
+</ul>
+</li>
+<li>
+<p>类型判断（栅极旁的线）</p>
+<ul>
+<li>三段虚线：<strong>增强型</strong>；</li>
+<li>一条实线：<strong>耗尽型</strong>（图示：增强型与耗尽型符号对比）。</li>
+</ul>
+</li>
+<li>
+<p>导通条件</p>
+<ul>
+<li><strong>N 沟道 MOS 管</strong>：<strong>V<sub>GS</sub> &gt;0</strong>（栅极电压高于源极）；</li>
+<li><strong>P 沟道 MOS 管</strong>：<strong>V<sub>GS</sub> &lt;0</strong>（栅极电压低于源极）。</li>
+</ul>
+</li>
+<li>
+<p>电流方向</p>
+<ul>
+<li>核心原则：让<strong>寄生二极管反偏</strong>（避免正向导通），<strong>N 沟道电流</strong>从 <strong>D→S</strong>，<strong>P 沟道</strong>从 <strong>S→D</strong>（图示：不同类型 MOS 管的电流方向标注，标注 &ldquo;高&quot;&ldquo;低&rdquo; 电压端）。</li>
+<li>示例：<strong>N 沟道增强型 MOS 管</strong>，G 接高电压、S 接低电压，<strong>V<sub>GS</sub> &gt;0</strong>导通，电流 <strong>D→S</strong>；<strong>P 沟道</strong>需<strong>V<sub>GS</sub> &lt;0</strong>导通。</li>
+</ul>
+</li>
+</ol>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="parent " data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu">
+            <li class="active " data-nav-url="/hardwarebasics/01_basic-components/index.html"><a class="padding" href="/hardwarebasics/01_basic-components/index.html">01. 基础电子元件（核心基础）</a></li>
+            <li class="" data-nav-url="/hardwarebasics/02_core-circuits/index.html"><a class="padding" href="/hardwarebasics/02_core-circuits/index.html">02. 核心电路原理（基础应用）</a></li>
+            <li class="" data-nav-url="/hardwarebasics/03_application-circuits/index.html"><a class="padding" href="/hardwarebasics/03_application-circuits/index.html">03. 实用应用电路（进阶应用）</a></li>
+            <li class="" data-nav-url="/hardwarebasics/04_circuit-safety/index.html"><a class="padding" href="/hardwarebasics/04_circuit-safety/index.html">04. 电路设计安全</a></li>
+            <li class="" data-nav-url="/hardwarebasics/05_pcb-design/index.html"><a class="padding" href="/hardwarebasics/05_pcb-design/index.html">05. PCB设计与立创EDA专业版</a></li></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

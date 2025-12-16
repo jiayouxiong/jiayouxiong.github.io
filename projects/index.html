@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="从简单到复杂的实战项目，展示嵌入式开发的完整应用">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="实战项目 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="从简单到复杂的实战项目，展示嵌入式开发的完整应用">
+    <meta property="og:url" content="https://jiayouxiong.github.io/projects/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="实战项目 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="从简单到复杂的实战项目，展示嵌入式开发的完整应用">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="website">
+    <meta itemprop="name" content="实战项目 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="从简单到复杂的实战项目，展示嵌入式开发的完整应用">
+    <meta itemprop="wordCount" content="98">
+    <title>实战项目 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/projects/index.xml" rel="alternate" type="application/rss+xml" title="实战项目 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/projects\/index.html';
+      window.relearn.relBasePath='..';
+      window.relearn.relBaseUri='..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/projects/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#-项目目标">🎯 项目目标</a></li>
+    <li><a href="#-项目列表">📚 项目列表</a>
+      <ul>
+        <li><a href="#1-stm32项目">1. STM32项目</a></li>
+      </ul>
+    </li>
+    <li><a href="#-项目特点">💡 项目特点</a>
+      <ul>
+        <li><a href="#1-循序渐进">1. 循序渐进</a></li>
+        <li><a href="#2-技术覆盖">2. 技术覆盖</a></li>
+        <li><a href="#3-实用性强">3. 实用性强</a></li>
+      </ul>
+    </li>
+    <li><a href="#-项目难度">🛠️ 项目难度</a>
+      <ul>
+        <li><a href="#高级级1-2个月">高级级（1-2个月）</a></li>
+        <li><a href="#专家级2-3个月">专家级（2-3个月）</a></li>
+      </ul>
+    </li>
+    <li><a href="#-技术栈">📊 技术栈</a></li>
+    <li><a href="#-项目收获">🎉 项目收获</a>
+      <ul>
+        <li><a href="#1-技术能力">1. 技术能力</a></li>
+        <li><a href="#2-项目经验">2. 项目经验</a></li>
+        <li><a href="#3-职业发展">3. 职业发展</a></li>
+      </ul>
+    </li>
+    <li><a href="#-学习建议">💡 学习建议</a>
+      <ul>
+        <li><a href="#1-项目选择">1. 项目选择</a></li>
+        <li><a href="#2-学习方法">2. 学习方法</a></li>
+        <li><a href="#3-持续改进">3. 持续改进</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">实战项目</span><meta itemprop="position" content="2"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/fifthphase/cross-compile/index.html" title="交叉编译环境 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/projects/stm32-multifunctional-watch/index.html" title="多功能手表项目 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable projects" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="实战项目">实战项目</h1>
+
+<h2 id="-项目目标">🎯 项目目标</h2>
+<p>通过完整的实战项目，展示嵌入式开发的完整应用，从基础到高级，从硬件到软件。</p>
+<h2 id="-项目列表">📚 项目列表</h2>
+<h3 id="1-stm32项目">1. STM32项目</h3>
+<ul>
+<li><a href="/projects/stm32-multifunctional-watch/index.html">STM32可编程多功能手表</a> - 基于STM32F103C8T6的多功能手表原型，集成OLED显示、MPU6050传感器、秒表、游戏等功能</li>
+<li><a href="/projects/stm32-smart-pickle-jars/index.html">STM32智能泡菜坛</a> - 智能发酵监控系统，实时监测和控制发酵过程，确保泡菜品质</li>
+</ul>
+<h2 id="-项目特点">💡 项目特点</h2>
+<h3 id="1-循序渐进">1. 循序渐进</h3>
+<ul>
+<li><strong>从简单到复杂</strong>：从点亮LED到完整系统</li>
+<li><strong>从硬件到软件</strong>：从寄存器操作到Web界面</li>
+<li><strong>从单任务到多任务</strong>：从裸机到RTOS到Linux</li>
+</ul>
+<h3 id="2-技术覆盖">2. 技术覆盖</h3>
+<ul>
+<li><strong>硬件控制</strong>：GPIO、ADC、PWM、UART、I2C</li>
+<li><strong>软件设计</strong>：C语言、HAL库、FreeRTOS、Linux</li>
+<li><strong>网络通信</strong>：串口、蓝牙、WiFi、HTTP</li>
+<li><strong>用户界面</strong>：LCD显示、Web界面</li>
+</ul>
+<h3 id="3-实用性强">3. 实用性强</h3>
+<ul>
+<li><strong>贴近实际</strong>：每个项目都有实际应用价值</li>
+<li><strong>完整代码</strong>：所有代码都可以直接运行</li>
+<li><strong>详细说明</strong>：硬件连接、代码实现、调试过程</li>
+</ul>
+<h2 id="-项目难度">🛠️ 项目难度</h2>
+<h3 id="高级级1-2个月">高级级（1-2个月）</h3>
+<ul>
+<li><strong>STM32可编程多功能手表</strong> - 掌握复杂系统集成和用户交互</li>
+</ul>
+<h3 id="专家级2-3个月">专家级（2-3个月）</h3>
+<ul>
+<li><strong>STM32智能泡菜坛</strong> - 掌握复杂环境监测、算法分析和智能化控制</li>
+</ul>
+<h2 id="-技术栈">📊 技术栈</h2>
+<table>
+  <thead>
+      <tr>
+          <th>项目</th>
+          <th>硬件</th>
+          <th>软件</th>
+          <th>通信</th>
+          <th>界面</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>STM32可编程多功能手表</td>
+          <td>STM32F103C8T6+MPU6050+OLED显示屏</td>
+          <td>C语言+传感器算法</td>
+          <td>I2C</td>
+          <td>128x64 OLED显示屏</td>
+      </tr>
+      <tr>
+          <td>STM32智能泡菜坛</td>
+          <td>STM32L4系列+多参数传感器+执行器</td>
+          <td>智能算法+FreeRTOS</td>
+          <td>WiFi/Bluetooth</td>
+          <td>手机APP+LCD</td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="-项目收获">🎉 项目收获</h2>
+<h3 id="1-技术能力">1. 技术能力</h3>
+<ul>
+<li><strong>硬件理解</strong>：从不懂硬件到能独立设计硬件方案</li>
+<li><strong>编程能力</strong>：从只会基础C语言到能写复杂嵌入式程序</li>
+<li><strong>系统设计</strong>：从单个功能到完整系统架构</li>
+<li><strong>问题解决</strong>：从遇到问题就放弃到能独立分析和解决问题</li>
+</ul>
+<h3 id="2-项目经验">2. 项目经验</h3>
+<ul>
+<li><strong>完整流程</strong>：从需求分析到系统设计到实现测试</li>
+<li><strong>团队协作</strong>：多人协作开发大型项目</li>
+<li><strong>版本控制</strong>：使用Git管理代码版本</li>
+<li><strong>文档编写</strong>：编写技术文档和用户手册</li>
+</ul>
+<h3 id="3-职业发展">3. 职业发展</h3>
+<ul>
+<li><strong>技术深度</strong>：深入理解嵌入式系统原理</li>
+<li><strong>技术广度</strong>：掌握多种技术栈</li>
+<li><strong>项目经验</strong>：丰富的实战项目经验</li>
+<li><strong>学习能力</strong>：快速学习新技术的能力</li>
+</ul>
+<h2 id="-学习建议">💡 学习建议</h2>
+<h3 id="1-项目选择">1. 项目选择</h3>
+<ul>
+<li><strong>根据水平选择</strong>：选择适合自己水平的项目</li>
+<li><strong>循序渐进</strong>：从简单项目开始，逐步提高难度</li>
+<li><strong>兴趣驱动</strong>：选择自己感兴趣的项目</li>
+</ul>
+<h3 id="2-学习方法">2. 学习方法</h3>
+<ul>
+<li><strong>动手实践</strong>：每个项目都要动手做</li>
+<li><strong>记录过程</strong>：记录学习过程和踩坑经验</li>
+<li><strong>分享交流</strong>：与其他人分享项目经验</li>
+</ul>
+<h3 id="3-持续改进">3. 持续改进</h3>
+<ul>
+<li><strong>功能扩展</strong>：在原有基础上添加新功能</li>
+<li><strong>性能优化</strong>：优化代码性能和系统效率</li>
+<li><strong>技术升级</strong>：使用新技术重构项目</li>
+</ul>
+<hr>
+<p><strong>下一步</strong>：<a href="/troubleshooting/index.html">问题库</a> →</p>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="active parent " data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu">
+            <li class="" data-nav-url="/projects/stm32-multifunctional-watch/index.html"><a class="padding" href="/projects/stm32-multifunctional-watch/index.html">多功能手表项目</a></li>
+            <li class="" data-nav-url="/projects/stm32-smart-pickle-jars/index.html"><a class="padding" href="/projects/stm32-smart-pickle-jars/index.html">STM32智能泡菜坛</a></li></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

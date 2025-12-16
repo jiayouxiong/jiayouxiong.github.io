@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="从零开始掌握51单片机，建立嵌入式硬件开发的完整认知体系">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="第二阶段：51单片机 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="从零开始掌握51单片机，建立嵌入式硬件开发的完整认知体系">
+    <meta property="og:url" content="https://jiayouxiong.github.io/secondphase/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="第二阶段：51单片机 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="从零开始掌握51单片机，建立嵌入式硬件开发的完整认知体系">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="website">
+    <meta itemprop="name" content="第二阶段：51单片机 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="从零开始掌握51单片机，建立嵌入式硬件开发的完整认知体系">
+    <meta itemprop="wordCount" content="614">
+    <title>第二阶段：51单片机 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/secondphase/index.xml" rel="alternate" type="application/rss+xml" title="第二阶段：51单片机 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/secondphase\/index.html';
+      window.relearn.relBasePath='..';
+      window.relearn.relBaseUri='..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/secondphase/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#一51单片机简介">一、51单片机简介</a>
+      <ul>
+        <li><a href="#11-什么是51单片机">1.1 什么是51单片机</a></li>
+        <li><a href="#12-为什么学习51单片机">1.2 为什么学习51单片机</a></li>
+        <li><a href="#13-主流型号对比">1.3 主流型号对比</a></li>
+      </ul>
+    </li>
+    <li><a href="#二核心架构与资源">二、核心架构与资源</a>
+      <ul>
+        <li><a href="#21-stc89c52关键参数">2.1 STC89C52关键参数</a></li>
+        <li><a href="#22-存储结构">2.2 存储结构</a></li>
+        <li><a href="#23-核心外设资源">2.3 核心外设资源</a></li>
+      </ul>
+    </li>
+    <li><a href="#三学习路线">三、学习路线</a>
+      <ul>
+        <li><a href="#31-完整学习体系">3.1 完整学习体系</a></li>
+        <li><a href="#32-学习时间估算">3.2 学习时间估算</a></li>
+      </ul>
+    </li>
+    <li><a href="#四核心知识点">四、核心知识点</a>
+      <ul>
+        <li><a href="#41-必须掌握">4.1 必须掌握（⭐⭐⭐）</a></li>
+        <li><a href="#42-重要掌握">4.2 重要掌握（⭐⭐）</a></li>
+        <li><a href="#43-了解即可">4.3 了解即可（⭐）</a></li>
+      </ul>
+    </li>
+    <li><a href="#四补充常见通信协议">四补充、常见通信协议</a>
+      <ul>
+        <li><a href="#44-uart串口通信">4.4 UART串口通信（⭐⭐⭐）</a></li>
+        <li><a href="#45-i2c通信协议">4.5 I2C通信协议（⭐⭐）</a></li>
+        <li><a href="#46-spi通信协议">4.6 SPI通信协议（⭐⭐）</a></li>
+        <li><a href="#47-can总线通信">4.7 CAN总线通信（⭐）</a></li>
+        <li><a href="#通信协议选择">通信协议选择</a></li>
+      </ul>
+    </li>
+    <li><a href="#五实战项目">五、实战项目</a>
+      <ul>
+        <li><a href="#51-基础项目1-2天">5.1 基础项目（1-2天）</a></li>
+        <li><a href="#52-进阶项目3-5天">5.2 进阶项目（3-5天）</a></li>
+        <li><a href="#53-综合项目5-7天">5.3 综合项目（5-7天）</a></li>
+      </ul>
+    </li>
+    <li><a href="#六开发工具">六、开发工具</a>
+      <ul>
+        <li><a href="#61-硬件工具">6.1 硬件工具</a></li>
+        <li><a href="#62-软件工具">6.2 软件工具</a></li>
+      </ul>
+    </li>
+    <li><a href="#七学习建议">七、学习建议</a>
+      <ul>
+        <li><a href="#71-学习方法">7.1 学习方法</a></li>
+        <li><a href="#72-常见问题">7.2 常见问题</a></li>
+        <li><a href="#73-学习资源">7.3 学习资源</a></li>
+      </ul>
+    </li>
+    <li><a href="#八学习成果检验">八、学习成果检验</a>
+      <ul>
+        <li><a href="#81-基础能力">8.1 基础能力</a></li>
+        <li><a href="#82-进阶能力">8.2 进阶能力</a></li>
+      </ul>
+    </li>
+    <li><a href="#九完整教程">九、完整教程</a>
+      <ul>
+        <li><a href="#91-硬件基础与电路设计">9.1 硬件基础与电路设计</a></li>
+        <li><a href="#92-51单片机编程">9.2 51单片机编程</a></li>
+        <li><a href="#第一部分入门基础篇">第一部分：入门基础篇</a></li>
+        <li><a href="#第二部分核心外设篇">第二部分：核心外设篇</a></li>
+        <li><a href="#第三部分外设扩展篇">第三部分：外设扩展篇</a></li>
+        <li><a href="#第四部分综合实战篇">第四部分：综合实战篇</a></li>
+        <li><a href="#第五部分进阶与调试篇">第五部分：进阶与调试篇</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">第二阶段：51单片机</span><meta itemprop="position" content="2"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/firstphase/c-language/common-mistakes/index.html" title="C语言易错点 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/secondphase/51-basics/index.html" title="51单片机全面学习笔记 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable secondphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="第二阶段51单片机">第二阶段：51单片机</h1>
+
+<h2 id="一51单片机简介">一、51单片机简介</h2>
+<h3 id="11-什么是51单片机">1.1 什么是51单片机</h3>
+<ul>
+<li><strong>定义</strong>：基于Intel 8051内核的8位微控制器（MCU），是嵌入式入门的首选平台</li>
+<li><strong>应用场景</strong>：工业控制、智能家居、数据采集、简单机器人、教学实验等</li>
+<li><strong>核心优势</strong>：结构简单、成本低廉、资料丰富、易于上手，适合建立嵌入式开发的基础认知</li>
+</ul>
+<h3 id="12-为什么学习51单片机">1.2 为什么学习51单片机</h3>
+<table>
+  <thead>
+      <tr>
+          <th>特点</th>
+          <th>说明</th>
+          <th>学习价值</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>结构简单</strong></td>
+          <td>8位MCU，资源有限</td>
+          <td>容易理解硬件架构</td>
+      </tr>
+      <tr>
+          <td><strong>寄存器直观</strong></td>
+          <td>直接操作硬件寄存器</td>
+          <td>建立底层操作认知</td>
+      </tr>
+      <tr>
+          <td><strong>资料丰富</strong></td>
+          <td>30年历史，教程众多</td>
+          <td>学习资源充足</td>
+      </tr>
+      <tr>
+          <td><strong>成本低廉</strong></td>
+          <td>开发板10-50元</td>
+          <td>适合初学者实践</td>
+      </tr>
+      <tr>
+          <td><strong>过渡性强</strong></td>
+          <td>为STM32打基础</td>
+          <td>平滑过渡到32位MCU</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="13-主流型号对比">1.3 主流型号对比</h3>
+<table>
+  <thead>
+      <tr>
+          <th>型号</th>
+          <th>Flash</th>
+          <th>RAM</th>
+          <th>特点</th>
+          <th>适用场景</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>STC89C52</strong></td>
+          <td>8KB</td>
+          <td>512B</td>
+          <td>经典型号，入门首选</td>
+          <td>教学、简单控制</td>
+      </tr>
+      <tr>
+          <td><strong>AT89C51</strong></td>
+          <td>4KB</td>
+          <td>128B</td>
+          <td>Intel原版，资料最多</td>
+          <td>学习基础</td>
+      </tr>
+      <tr>
+          <td><strong>STC12C5A60S2</strong></td>
+          <td>60KB</td>
+          <td>1280B</td>
+          <td>增强型，1T高速</td>
+          <td>复杂项目</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="二核心架构与资源">二、核心架构与资源</h2>
+<h3 id="21-stc89c52关键参数">2.1 STC89C52关键参数</h3>
+<table>
+  <thead>
+      <tr>
+          <th>参数</th>
+          <th>规格</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>内核</td>
+          <td>Intel 8051</td>
+      </tr>
+      <tr>
+          <td>位数</td>
+          <td>8位</td>
+      </tr>
+      <tr>
+          <td>主频</td>
+          <td>12MHz（标准晶振11.0592MHz）</td>
+      </tr>
+      <tr>
+          <td>程序存储器</td>
+          <td>8KB Flash</td>
+      </tr>
+      <tr>
+          <td>数据存储器</td>
+          <td>512B RAM（256B内部+256B扩展）</td>
+      </tr>
+      <tr>
+          <td>I/O口</td>
+          <td>32个（P0~P3，每组8个）</td>
+      </tr>
+      <tr>
+          <td>定时器</td>
+          <td>3个（T0、T1、T2）</td>
+      </tr>
+      <tr>
+          <td>中断源</td>
+          <td>5个（外部中断×2、定时器×3、串口×1）</td>
+      </tr>
+      <tr>
+          <td>串口</td>
+          <td>1个全双工UART</td>
+      </tr>
+      <tr>
+          <td>工作电压</td>
+          <td>5V（3.3V兼容型号可选）</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="22-存储结构">2.2 存储结构</h3>
+<ul>
+<li>程序存储器（ROM）-&gt;8KB Flash -&gt;存储：程序代码、常量数据</li>
+<li>数据存储器（RAM）-&gt;低128字节：通用寄存器、位寻址区;高128字节：特殊功能寄存器（SFR）</li>
+</ul>
+<h3 id="23-核心外设资源">2.3 核心外设资源</h3>
+<table>
+  <thead>
+      <tr>
+          <th>外设</th>
+          <th>数量</th>
+          <th>功能</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>GPIO</strong></td>
+          <td>4组32个</td>
+          <td>通用输入输出，控制LED、读取按键</td>
+      </tr>
+      <tr>
+          <td><strong>定时器</strong></td>
+          <td>3个</td>
+          <td>精确延时、PWM输出、计数功能</td>
+      </tr>
+      <tr>
+          <td><strong>中断</strong></td>
+          <td>5个</td>
+          <td>外部中断、定时器中断、串口中断</td>
+      </tr>
+      <tr>
+          <td><strong>串口</strong></td>
+          <td>1个</td>
+          <td>UART通信，与PC或其他设备通信</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="三学习路线">三、学习路线</h2>
+<h3 id="31-完整学习体系">3.1 完整学习体系</h3>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>第1-2周：入门基础
+├── 硬件平台搭建（最小系统）
+├── 开发环境配置（Keil + STC-ISP）
+├── 第一个程序（LED闪烁）
+└── 核心架构理解
+
+第3-4周：核心外设
+├── I/O口与按键输入
+├── 中断系统（外部中断）
+├── 定时/计数器
+└── 串口通信
+
+第5-6周：外设扩展
+├── 数码管显示
+├── LCD1602液晶
+├── ADC模数转换
+├── PWM与电机控制
+└── 看门狗
+
+第7-8周：综合实战
+├── 智能电子钟
+├── 环境监测系统
+└── 项目优化与调试</code></pre></div>
+<h3 id="32-学习时间估算">3.2 学习时间估算</h3>
+<table>
+  <thead>
+      <tr>
+          <th>阶段</th>
+          <th>内容</th>
+          <th>时间</th>
+          <th>重要程度</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>入门基础</strong></td>
+          <td>硬件搭建、第一个程序</td>
+          <td>10-14天</td>
+          <td>⭐⭐⭐</td>
+      </tr>
+      <tr>
+          <td><strong>核心外设</strong></td>
+          <td>GPIO、中断、定时器、串口</td>
+          <td>14-21天</td>
+          <td>⭐⭐⭐</td>
+      </tr>
+      <tr>
+          <td><strong>外设扩展</strong></td>
+          <td>显示、ADC、PWM、看门狗</td>
+          <td>10-14天</td>
+          <td>⭐⭐</td>
+      </tr>
+      <tr>
+          <td><strong>综合实战</strong></td>
+          <td>完整项目开发</td>
+          <td>10-14天</td>
+          <td>⭐⭐⭐</td>
+      </tr>
+      <tr>
+          <td><strong>总计</strong></td>
+          <td>完整学习周期</td>
+          <td>6-8周</td>
+          <td>-</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="四核心知识点">四、核心知识点</h2>
+<h3 id="41-必须掌握">4.1 必须掌握（⭐⭐⭐）</h3>
+<h4 id="411-最小系统电路">4.1.1 最小系统电路</h4>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>最小系统三要素：
+1. 电源电路：VCC（5V）+ GND + 0.1μF去耦电容
+2. 复位电路：10μF电容 + 10KΩ电阻（上电复位）
+3. 时钟电路：11.0592MHz晶振 + 2×22pF电容</code></pre></div>
+<h4 id="412-寄存器操作">4.1.2 寄存器操作</h4>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 直接操作硬件寄存器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>P1 <span style="color:#f92672">=</span> <span style="color:#ae81ff">0xFE</span>;              <span style="color:#75715e">// P1.0输出低电平，LED亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>TMOD <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x01</span>;            <span style="color:#75715e">// 定时器0，模式1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>IE <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x82</span>;              <span style="color:#75715e">// 开启总中断和定时器0中断
+</span></span></span></code></pre></div>
+<h4 id="413-中断系统">4.1.3 中断系统</h4>
+<table>
+  <thead>
+      <tr>
+          <th>中断源</th>
+          <th>中断号</th>
+          <th>优先级</th>
+          <th>应用场景</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>外部中断0</td>
+          <td>0</td>
+          <td>高/低</td>
+          <td>按键、传感器信号</td>
+      </tr>
+      <tr>
+          <td>定时器0</td>
+          <td>1</td>
+          <td>高/低</td>
+          <td>精确延时、PWM</td>
+      </tr>
+      <tr>
+          <td>外部中断1</td>
+          <td>2</td>
+          <td>高/低</td>
+          <td>按键、传感器信号</td>
+      </tr>
+      <tr>
+          <td>定时器1</td>
+          <td>3</td>
+          <td>高/低</td>
+          <td>串口波特率、计数</td>
+      </tr>
+      <tr>
+          <td>串口中断</td>
+          <td>4</td>
+          <td>高/低</td>
+          <td>数据收发</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="414-定时器应用">4.1.4 定时器应用</h4>
+<p><strong>定时器初值计算</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>初值 = 65536 - （定时时间 × 晶振频率）/ 12
+
+示例：11.0592MHz晶振，定时50ms
+初值 = 65536 - (50000 × 11.0592 / 12) = 19456 = 0x4C00
+TH0 = 0x4C, TL0 = 0x00</code></pre></div>
+<h4 id="415-串口通信">4.1.5 串口通信</h4>
+<p><strong>波特率配置</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>波特率 = (2^SMOD × 晶振频率) / (32 × 12 × (256 - TH1))
+
+常用配置（11.0592MHz）：
+- 9600bps: TH1 = 0xFD, SMOD = 0
+- 19200bps: TH1 = 0xFD, SMOD = 1</code></pre></div>
+<h3 id="42-重要掌握">4.2 重要掌握（⭐⭐）</h3>
+<h4 id="421-pwm控制">4.2.1 PWM控制</h4>
+<ul>
+<li><strong>原理</strong>：通过改变脉冲宽度控制输出功率</li>
+<li><strong>应用</strong>：LED调光、电机调速、舵机控制</li>
+<li><strong>实现</strong>：定时器中断 + I/O口翻转</li>
+</ul>
+<h4 id="422-adc采集">4.2.2 ADC采集</h4>
+<ul>
+<li><strong>芯片</strong>：ADC0832（8位分辨率）</li>
+<li><strong>接口</strong>：SPI串行接口</li>
+<li><strong>应用</strong>：电压测量、温度采集、光照检测</li>
+</ul>
+<h4 id="423-看门狗">4.2.3 看门狗</h4>
+<ul>
+<li><strong>作用</strong>：检测程序异常，自动复位恢复</li>
+<li><strong>配置</strong>：STC单片机通过ISP软件配置</li>
+<li><strong>喂狗</strong>：定期写入特定序列（0x1E, 0xE1）</li>
+</ul>
+<h3 id="43-了解即可">4.3 了解即可（⭐）</h3>
+<ul>
+<li>汇编语言基础</li>
+<li>高级算法（PID控制）</li>
+<li>复杂的滤波算法</li>
+</ul>
+<hr>
+<h2 id="四补充常见通信协议">四补充、常见通信协议</h2>
+<h3 id="44-uart串口通信">4.4 UART串口通信（⭐⭐⭐）</h3>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>2根线（TX、RX）</li>
+<li>异步通信</li>
+<li>点对点连接</li>
+<li>速率：9600~115200bps</li>
+</ul>
+<p><strong>应用</strong>：</p>
+<ul>
+<li>与PC通信</li>
+<li>模块通信（蓝牙、WiFi）</li>
+<li>调试输出</li>
+</ul>
+<h3 id="45-i2c通信协议">4.5 I2C通信协议（⭐⭐）</h3>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>2根线（SDA、SCL）</li>
+<li>同步通信</li>
+<li>多主多从</li>
+<li>速率：100K~400Kbps</li>
+</ul>
+<p><strong>应用</strong>：</p>
+<ul>
+<li>EEPROM存储（AT24C02）</li>
+<li>实时时钟（PCF8563）</li>
+<li>传感器（MPU6050）</li>
+<li>OLED显示屏</li>
+</ul>
+<p><strong>时序要点</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>起始信号：SCL高时，SDA由高变低
+停止信号：SCL高时，SDA由低变高
+数据传输：SCL高时读取，SCL低时写入
+应答信号：第9个时钟周期，SDA拉低</code></pre></div>
+<h3 id="46-spi通信协议">4.6 SPI通信协议（⭐⭐）</h3>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>4根线（MOSI、MISO、SCK、CS）</li>
+<li>同步通信</li>
+<li>全双工</li>
+<li>速率：数十Mbps</li>
+</ul>
+<p><strong>应用</strong>：</p>
+<ul>
+<li>无线模块（NRF24L01）</li>
+<li>Flash存储</li>
+<li>SD卡</li>
+<li>TFT显示屏</li>
+</ul>
+<p><strong>工作模式</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>模式0：CPOL=0, CPHA=0（最常用）
+模式1：CPOL=0, CPHA=1
+模式2：CPOL=1, CPHA=0
+模式3：CPOL=1, CPHA=1</code></pre></div>
+<h3 id="47-can总线通信">4.7 CAN总线通信（⭐）</h3>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>2根线（CAN_H、CAN_L）差分信号</li>
+<li>多主广播</li>
+<li>高可靠性</li>
+<li>速率：最高1Mbps</li>
+</ul>
+<p><strong>应用</strong>：</p>
+<ul>
+<li>汽车电子</li>
+<li>工业控制</li>
+<li>医疗设备</li>
+</ul>
+<p><strong>优势</strong>：</p>
+<ul>
+<li>抗干扰能力强</li>
+<li>错误检测和重发</li>
+<li>长距离通信（最远10km）</li>
+</ul>
+<h3 id="通信协议选择">通信协议选择</h3>
+<table>
+  <thead>
+      <tr>
+          <th>需求</th>
+          <th>推荐协议</th>
+          <th>原因</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>PC通信</strong></td>
+          <td>UART</td>
+          <td>简单、直接</td>
+      </tr>
+      <tr>
+          <td><strong>多传感器</strong></td>
+          <td>I2C</td>
+          <td>节省I/O口</td>
+      </tr>
+      <tr>
+          <td><strong>高速传输</strong></td>
+          <td>SPI</td>
+          <td>速度快</td>
+      </tr>
+      <tr>
+          <td><strong>工业控制</strong></td>
+          <td>CAN</td>
+          <td>可靠性高</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="五实战项目">五、实战项目</h2>
+<h3 id="51-基础项目1-2天">5.1 基础项目（1-2天）</h3>
+<table>
+  <thead>
+      <tr>
+          <th>项目</th>
+          <th>技能点</th>
+          <th>难度</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>LED闪烁</strong></td>
+          <td>GPIO、延时</td>
+          <td>⭐</td>
+      </tr>
+      <tr>
+          <td><strong>按键控制LED</strong></td>
+          <td>GPIO、消抖</td>
+          <td>⭐</td>
+      </tr>
+      <tr>
+          <td><strong>流水灯</strong></td>
+          <td>数组、循环</td>
+          <td>⭐</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="52-进阶项目3-5天">5.2 进阶项目（3-5天）</h3>
+<table>
+  <thead>
+      <tr>
+          <th>项目</th>
+          <th>技能点</th>
+          <th>难度</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>定时器中断</strong></td>
+          <td>定时器、中断</td>
+          <td>⭐⭐</td>
+      </tr>
+      <tr>
+          <td><strong>串口通信</strong></td>
+          <td>UART、协议</td>
+          <td>⭐⭐</td>
+      </tr>
+      <tr>
+          <td><strong>数码管显示</strong></td>
+          <td>动态扫描</td>
+          <td>⭐⭐</td>
+      </tr>
+      <tr>
+          <td><strong>PWM调光</strong></td>
+          <td>定时器、PWM</td>
+          <td>⭐⭐</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="53-综合项目5-7天">5.3 综合项目（5-7天）</h3>
+<table>
+  <thead>
+      <tr>
+          <th>项目</th>
+          <th>技能点</th>
+          <th>难度</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>智能电子钟</strong></td>
+          <td>LCD、按键、定时器、闹钟</td>
+          <td>⭐⭐⭐</td>
+      </tr>
+      <tr>
+          <td><strong>环境监测</strong></td>
+          <td>传感器、ADC、串口、显示</td>
+          <td>⭐⭐⭐</td>
+      </tr>
+      <tr>
+          <td><strong>电机控制</strong></td>
+          <td>PWM、按键、速度显示</td>
+          <td>⭐⭐⭐</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="六开发工具">六、开发工具</h2>
+<h3 id="61-硬件工具">6.1 硬件工具</h3>
+<table>
+  <thead>
+      <tr>
+          <th>工具</th>
+          <th>用途</th>
+          <th>价格</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>最小系统板</strong></td>
+          <td>核心开发板</td>
+          <td>10-30元</td>
+      </tr>
+      <tr>
+          <td><strong>USB转TTL</strong></td>
+          <td>程序下载、串口通信</td>
+          <td>5-15元</td>
+      </tr>
+      <tr>
+          <td><strong>杜邦线</strong></td>
+          <td>硬件连接</td>
+          <td>5-10元</td>
+      </tr>
+      <tr>
+          <td><strong>面包板</strong></td>
+          <td>电路搭建</td>
+          <td>5-10元</td>
+      </tr>
+      <tr>
+          <td><strong>万用表</strong></td>
+          <td>电压测量、故障排查</td>
+          <td>20-50元</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="62-软件工具">6.2 软件工具</h3>
+<table>
+  <thead>
+      <tr>
+          <th>工具</th>
+          <th>用途</th>
+          <th>获取方式</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>Keil C51</strong></td>
+          <td>代码编写、编译</td>
+          <td>官网下载</td>
+      </tr>
+      <tr>
+          <td><strong>STC-ISP</strong></td>
+          <td>程序下载</td>
+          <td>STC官网</td>
+      </tr>
+      <tr>
+          <td><strong>串口助手</strong></td>
+          <td>串口调试</td>
+          <td>免费下载</td>
+      </tr>
+      <tr>
+          <td><strong>Proteus</strong></td>
+          <td>电路仿真（可选）</td>
+          <td>商业软件</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="七学习建议">七、学习建议</h2>
+<h3 id="71-学习方法">7.1 学习方法</h3>
+<ol>
+<li><strong>先硬件后软件</strong>：理解电路原理再编写代码</li>
+<li><strong>逐模块突破</strong>：先掌握基础外设，再学扩展模块</li>
+<li><strong>多动手实践</strong>：每个知识点都要亲自验证</li>
+<li><strong>封装复用代码</strong>：建立自己的驱动库</li>
+<li><strong>记录调试过程</strong>：积累排错经验</li>
+</ol>
+<h3 id="72-常见问题">7.2 常见问题</h3>
+<p><strong>Q1：为什么LED不亮？</strong></p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>检查清单：
+✓ LED极性是否正确（长脚为阳极）
+✓ 限流电阻是否连接（220Ω~1KΩ）
+✓ I/O口电平是否正确（万用表测量）
+✓ 程序是否正确下载</code></pre></div>
+<p><strong>Q2：串口无法通信？</strong></p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>检查清单：
+✓ TX和RX是否交叉连接
+✓ 波特率是否匹配（9600/115200）
+✓ 晶振频率是否正确（11.0592MHz）
+✓ 串口助手设置是否正确</code></pre></div>
+<p><strong>Q3：定时不准确？</strong></p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>原因分析：
+✓ 晶振频率不准确
+✓ 初值计算错误
+✓ 中断服务函数执行时间过长
+✓ 使用软件延时（不精确）</code></pre></div>
+<h3 id="73-学习资源">7.3 学习资源</h3>
+<p><strong>书籍推荐</strong>：</p>
+<ul>
+<li>《51单片机C语言教程》- 入门经典</li>
+<li>《单片机原理及应用》- 理论基础</li>
+<li>《51单片机应用从零开始》- 实战导向</li>
+</ul>
+<p><strong>在线资源</strong>：</p>
+<ul>
+<li>STC官方网站 - 芯片手册、开发工具</li>
+<li>Keil官方文档 - 开发环境使用</li>
+<li>B站教程视频 - 实战演示</li>
+</ul>
+<hr>
+<h2 id="八学习成果检验">八、学习成果检验</h2>
+<h3 id="81-基础能力">8.1 基础能力</h3>
+<ul>
+<li><input disabled="" type="checkbox"> 能够独立搭建51单片机最小系统</li>
+<li><input disabled="" type="checkbox"> 能够使用Keil编写、编译、下载程序</li>
+<li><input disabled="" type="checkbox"> 能够控制LED闪烁（软件延时）</li>
+<li><input disabled="" type="checkbox"> 能够实现按键控制LED（带消抖）</li>
+<li><input disabled="" type="checkbox"> 能够配置定时器中断（精确延时）</li>
+<li><input disabled="" type="checkbox"> 能够配置外部中断（按键中断）</li>
+<li><input disabled="" type="checkbox"> 能够实现串口收发数据</li>
+<li><input disabled="" type="checkbox"> 能够驱动数码管显示数字</li>
+<li><input disabled="" type="checkbox"> 能够驱动LCD1602显示字符</li>
+<li><input disabled="" type="checkbox"> 能够读取ADC数据</li>
+</ul>
+<h3 id="82-进阶能力">8.2 进阶能力</h3>
+<ul>
+<li><input disabled="" type="checkbox"> 能够实现PWM调光/调速</li>
+<li><input disabled="" type="checkbox"> 能够控制直流电机正反转和调速</li>
+<li><input disabled="" type="checkbox"> 能够配置和使用看门狗</li>
+<li><input disabled="" type="checkbox"> 能够实现多任务调度</li>
+<li><input disabled="" type="checkbox"> 能够设计简单的通信协议</li>
+<li><input disabled="" type="checkbox"> 能够完成综合项目（电子钟、环境监测等）</li>
+</ul>
+<hr>
+<h2 id="九完整教程">九、完整教程</h2>
+<h3 id="91-硬件基础与电路设计">9.1 硬件基础与电路设计</h3>
+<p><strong><a href="/SecondPhase/hardware-basics/">📖 硬件基础与电路设计</a></strong></p>
+<p>系统学习电子元件和电路设计：</p>
+<p><strong>第一部分：基础电子元件</strong></p>
+<ul>
+<li>电阻、电容、电感</li>
+<li>二极管、三极管、MOS管</li>
+<li>比较器、运算放大器</li>
+</ul>
+<p><strong>第二部分：核心电路原理</strong></p>
+<ul>
+<li>滤波电路（RC、LC、高通、低通）</li>
+<li>整流与稳压电路</li>
+<li>开关电源电路（BUCK、BOOST）</li>
+</ul>
+<p><strong>第三部分：实用应用电路</strong></p>
+<ul>
+<li>电流检测电路</li>
+<li>恒流源电路</li>
+<li>智能控制电路</li>
+</ul>
+<p><strong>第四部分：实操项目</strong></p>
+<ul>
+<li>纯硬件循迹小车</li>
+<li>电路设计安全要点</li>
+</ul>
+<h3 id="92-51单片机编程">9.2 51单片机编程</h3>
+<p><strong><a href="/secondphase/51-basics/index.html">📖 51单片机全面学习笔记</a></strong></p>
+<p>包含以下完整内容：</p>
+<h3 id="第一部分入门基础篇">第一部分：入门基础篇</h3>
+<ul>
+<li>第1章：51单片机简介与学习准备</li>
+<li>第2章：核心架构与C语言基础</li>
+</ul>
+<h3 id="第二部分核心外设篇">第二部分：核心外设篇</h3>
+<ul>
+<li>第3章：I/O口与按键输入</li>
+<li>第4章：中断系统</li>
+<li>第5章：定时/计数器</li>
+<li>第6章：串口通信</li>
+</ul>
+<h3 id="第三部分外设扩展篇">第三部分：外设扩展篇</h3>
+<ul>
+<li>第7章：显示模块（数码管、LCD1602）</li>
+<li>第8章：模拟信号处理（ADC）</li>
+<li>第9章：I2C与SPI外设</li>
+</ul>
+<h3 id="第四部分综合实战篇">第四部分：综合实战篇</h3>
+<ul>
+<li>第10章：智能电子钟</li>
+<li>第11章：环境监测系统</li>
+</ul>
+<h3 id="第五部分进阶与调试篇">第五部分：进阶与调试篇</h3>
+<ul>
+<li>第12章：代码优化技巧</li>
+<li>第13章：常见问题排查</li>
+<li>第14章：进阶方向</li>
+</ul>
+<p><strong>总计</strong>：14个章节，完整覆盖51单片机学习全流程</p>
+<hr>
+<p><strong>下一步</strong>：<a href="/thirdphase/index.html">第三阶段：STM32开发</a> →</p>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="active parent " data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu">
+            <li class="" data-nav-url="/secondphase/51-basics/index.html"><a class="padding" href="/secondphase/51-basics/index.html">51单片机全面学习笔记</a></li></ul></li>
+            <li class="" data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

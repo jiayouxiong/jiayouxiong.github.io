@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="学习PCB设计基础知识和立创EDA专业版的使用">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="05. PCB设计与立创EDA专业版 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="学习PCB设计基础知识和立创EDA专业版的使用">
+    <meta property="og:url" content="https://jiayouxiong.github.io/hardwarebasics/05_pcb-design/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="05. PCB设计与立创EDA专业版 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="学习PCB设计基础知识和立创EDA专业版的使用">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="硬件基础">
+    <meta itemprop="name" content="05. PCB设计与立创EDA专业版 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="学习PCB设计基础知识和立创EDA专业版的使用">
+    <meta itemprop="wordCount" content="267">
+    <title>05. PCB设计与立创EDA专业版 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/hardwarebasics\/05_pcb-design\/index.html';
+      window.relearn.relBasePath='..\/..';
+      window.relearn.relBaseUri='..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/hardwarebasics/05_pcb-design/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#第一课课程介绍">第一课：课程介绍</a>
+      <ul>
+        <li><a href="#课程结构">课程结构</a></li>
+        <li><a href="#立创eda核心优势">立创EDA核心优势</a></li>
+      </ul>
+    </li>
+    <li><a href="#第二课pcb印刷电路板技术发展史">第二课：PCB（印刷电路板）技术发展史</a>
+      <ul>
+        <li><a href="#1-开端电磁学基础">1. 开端：电磁学基础</a></li>
+        <li><a href="#2-萌芽电子管发明">2. 萌芽：电子管发明</a></li>
+        <li><a href="#3-发展pcb概念与工艺突破">3. 发展：PCB概念与工艺突破</a></li>
+        <li><a href="#4-爆发大规模普及">4. 爆发：大规模普及</a></li>
+        <li><a href="#5-技术升级cad软件出现">5. 技术升级：CAD软件出现</a></li>
+        <li><a href="#6-现代pcb技术">6. 现代PCB技术</a></li>
+        <li><a href="#7-eda软件与立创eda">7. EDA软件与立创EDA</a></li>
+      </ul>
+    </li>
+    <li><a href="#第三课电路分析基础上基本元件电阻电容电感">第三课：电路分析基础（上）——基本元件（电阻、电容、电感）</a>
+      <ul>
+        <li><a href="#1-电路图核心概念">1. 电路图核心概念</a></li>
+        <li><a href="#2-电阻元件">2. 电阻元件</a></li>
+        <li><a href="#3-电容元件">3. 电容元件</a></li>
+        <li><a href="#4-电感元件">4. 电感元件</a></li>
+      </ul>
+    </li>
+    <li><a href="#第四课电路分析基础中基本元件二极管三极管场效应管芯片">第四课：电路分析基础（中）——基本元件（二极管、三极管、场效应管、芯片）</a>
+      <ul>
+        <li><a href="#1-二极管">1. 二极管</a></li>
+        <li><a href="#2-三极管">2. 三极管</a></li>
+        <li><a href="#3-场效应管fet">3. 场效应管（FET）</a></li>
+        <li><a href="#4-芯片ic示例ch343p">4. 芯片/IC示例（CH343P）</a></li>
+      </ul>
+    </li>
+    <li><a href="#第五课电路分析基础元件数据手册">第五课：电路分析基础——元件数据手册</a>
+      <ul>
+        <li><a href="#1-数据手册核心组成">1. 数据手册核心组成</a></li>
+        <li><a href="#2-数据手册查找与使用">2. 数据手册查找与使用</a></li>
+      </ul>
+    </li>
+    <li><a href="#第六课电路分析基础电路定理">第六课：电路分析基础——电路定理</a>
+      <ul>
+        <li><a href="#1-原理图关键要素补充">1. 原理图关键要素补充</a></li>
+        <li><a href="#2-电路核心名词">2. 电路核心名词</a></li>
+        <li><a href="#3-基尔霍夫定律">3. 基尔霍夫定律</a></li>
+      </ul>
+    </li>
+    <li><a href="#第七课电路分析基础读懂原理图">第七课：电路分析基础——读懂原理图</a>
+      <ul>
+        <li><a href="#1-原理图设计基本要求">1. 原理图设计基本要求</a></li>
+        <li><a href="#2-原理图优化技巧">2. 原理图优化技巧</a></li>
+        <li><a href="#3-成功原理图核心">3. 成功原理图核心</a></li>
+      </ul>
+    </li>
+    <li><a href="#第八课pcb设计基础pcb结构与组成">第八课：PCB设计基础——PCB结构与组成</a>
+      <ul>
+        <li><a href="#1-pcb定义与作用">1. PCB定义与作用</a></li>
+        <li><a href="#2-核心组成部分">2. 核心组成部分</a></li>
+      </ul>
+    </li>
+    <li><a href="#第九课pcb设计基础pcb叠层结构">第九课：PCB设计基础——PCB叠层结构</a>
+      <ul>
+        <li><a href="#1-pcb材料组成">1. PCB材料组成</a></li>
+        <li><a href="#2-叠层类型">2. 叠层类型</a></li>
+        <li><a href="#3-各层功能说明">3. 各层功能说明</a></li>
+      </ul>
+    </li>
+    <li><a href="#第十课pcb设计基础元件符号与封装">第十课：PCB设计基础——元件符号与封装</a>
+      <ul>
+        <li><a href="#1-核心概念区分">1. 核心概念区分</a></li>
+        <li><a href="#2-常见封装类型">2. 常见封装类型</a></li>
+        <li><a href="#3-封装选型要点">3. 封装选型要点</a></li>
+      </ul>
+    </li>
+    <li><a href="#第十一课pcb设计基础pcb设计流程">第十一课：PCB设计基础——PCB设计流程</a>
+      <ul>
+        <li><a href="#1-完整设计步骤">1. 完整设计步骤</a></li>
+        <li><a href="#2-关键注意事项">2. 关键注意事项</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/hardwarebasics/index.html"><span itemprop="name">硬件基础</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">05. PCB设计与立创EDA专业版</span><meta itemprop="position" content="3"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/hardwarebasics/04_circuit-safety/index.html" title="04. 电路设计安全 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/firstphase/index.html" title="第一阶段：C语言基础 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable hardwarebasics" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="05-pcb设计与立创eda专业版">05. PCB设计与立创EDA专业版</h1>
+
+<h2 id="第一课课程介绍">第一课：课程介绍</h2>
+<h3 id="课程结构">课程结构</h3>
+<ul>
+<li><strong>入门篇</strong>：PCB技术发展历程、电路分析基础、PCB设计基础知识及技巧</li>
+<li><strong>强化篇</strong>：立创EDA专业版操作指南、简单电路设计、简单电子系统原理图与PCB设计</li>
+<li><strong>大师篇</strong>：复杂电路PCB设计、高速电路初步</li>
+</ul>
+<h3 id="立创eda核心优势">立创EDA核心优势</h3>
+<ul>
+<li>国产自主研发，适配国内用户需求</li>
+<li>操作易用，上手门槛低</li>
+<li>完全免费，降低学习与开发成本</li>
+<li>轻量高效，运行流畅无负担</li>
+</ul>
+<h2 id="第二课pcb印刷电路板技术发展史">第二课：PCB（印刷电路板）技术发展史</h2>
+<h3 id="1-开端电磁学基础">1. 开端：电磁学基础</h3>
+<ul>
+<li>1831年麦克斯韦诞生，1864年发表《电磁场的动力学理论》，奠定电磁学基础</li>
+<li>推动人类进入电气时代和信息时代</li>
+</ul>
+<h3 id="2-萌芽电子管发明">2. 萌芽：电子管发明</h3>
+<ul>
+<li>1887年赫兹证实电磁波存在，1897年布朗制造出第一个真空管</li>
+<li>后续弗莱明发明真空二极管、德佛雷斯特发明三极真空管</li>
+<li>电子管的发明为PCB诞生奠定了器件基础</li>
+</ul>
+<h3 id="3-发展pcb概念与工艺突破">3. 发展：PCB概念与工艺突破</h3>
+<ul>
+<li>1903年阿尔伯特·汉森申请英国专利，首创&quot;线路&quot;观念用于电话交换机系统</li>
+<li>1907年贝克兰改进酚醛树脂生产技术，为PCB提供关键材料</li>
+<li>1925年Charles Ducas实现绝缘基板上印刷线路+电镀导体，&ldquo;PCB&quot;名词诞生</li>
+<li>1936年Paul Eisler博士采用印刷电路技术，被称为&quot;印刷电路之父&rdquo;，初期主要应用于军工领域</li>
+</ul>
+<h3 id="4-爆发大规模普及">4. 爆发：大规模普及</h3>
+<ul>
+<li>1950年代晶体管实用化，单面PCB通过金属箔腐蚀法开发成功并工业化</li>
+<li>1951年聚酰亚胺材料诞生，1958年集成电路发明，推动PCB技术快速发展</li>
+<li>1960年代多层PCB（4+层数）出现，电镀贯穿孔金属化双面PCB大规模生产</li>
+<li>1971年Intel推出微处理器4004，多层PCB向高精度、高密度方向发展</li>
+</ul>
+<h3 id="5-技术升级cad软件出现">5. 技术升级：CAD软件出现</h3>
+<ul>
+<li>1980年代个人计算机普及，基于DOS的CAD软件诞生，提升PCB设计效率与复用率</li>
+<li>1990年代至今，PCB产业走向成熟，快板厂出现，交付周期大幅缩短</li>
+</ul>
+<h3 id="6-现代pcb技术">6. 现代PCB技术</h3>
+<ul>
+<li>2000年代：PCB向小型化、复杂化发展，5-6密耳线宽/线距成为常规，柔性PCB普及</li>
+<li>2006年ELIC工艺开发，2010年代广泛应用，实现任意两层间堆叠连接</li>
+<li>21世纪初第二代HDI诞生，线宽/线距达40μm，2017年HDI工艺从减成法转向图形电镀法</li>
+</ul>
+<h3 id="7-eda软件与立创eda">7. EDA软件与立创EDA</h3>
+<ul>
+<li>EDA（电子设计自动化）核心是CAD技术，板级EDA软件是PCB设计的关键工具</li>
+<li><strong>立创EDA标准版</strong>：适用于300器件以下简单设计，支持导入导出Altium格式、3D预览、团队协作，拥有30W+商城库和100W+用户贡献库</li>
+<li><strong>立创EDA专业版</strong>：面向专业用户，支持层次图、多页原理图、3D step导出、多板设计等复杂功能，兼容Protel、AD、Kicad等格式</li>
+</ul>
+<h2 id="第三课电路分析基础上基本元件电阻电容电感">第三课：电路分析基础（上）——基本元件（电阻、电容、电感）</h2>
+<h3 id="1-电路图核心概念">1. 电路图核心概念</h3>
+<ul>
+<li><strong>原理图（schematic diagram）</strong>：反映电路元件连接关系的图形化表达</li>
+<li><strong>四要素</strong>：元件符号、连接线、结点、注释</li>
+</ul>
+<h3 id="2-电阻元件">2. 电阻元件</h3>
+<ul>
+<li><strong>定义</strong>：限流元件，阻值固定的为固定电阻，可变的为电位器/可变电阻，用字母R表示，单位欧姆（Ω）</li>
+<li><strong>核心公式</strong>：u = Ri（欧姆定律）</li>
+<li><strong>标注方法</strong>：
+<ul>
+<li>3位读数：前2位为有效数字，第3位为10的幂次，精度±5%</li>
+<li>4位读数：前3位为有效数字，第4位为10的幂次，精度±1%</li>
+<li>小于10的阻值：用R代替小数点（如R002=0.002Ω）</li>
+</ul>
+</li>
+<li><strong>色环读数</strong>：通过颜色对应数字（黑=0、棕=1…白=9），前两位为有效数字，第三位为倍率，第四位为误差（金=±5%、银=±10%）</li>
+</ul>
+<h3 id="3-电容元件">3. 电容元件</h3>
+<ul>
+<li><strong>定义</strong>：容纳电荷的物理量，用字母C表示，单位法拉（F），常用单位mF、μF、nF、pF（1μF=1000nF，1nF=1000pF）</li>
+<li><strong>特性</strong>：通交流、隔直流，核心作用是储能与滤波</li>
+<li><strong>类型</strong>：贴片电容、插件电容、铝电解电容、CBB电容、钽电容、高压陶瓷电容等</li>
+<li><strong>标注方法</strong>：数码标注（如104=10×10⁴pF=0.1μF，226=22×10⁶pF=22μF），部分标注耐压值与误差</li>
+</ul>
+<h3 id="4-电感元件">4. 电感元件</h3>
+<ul>
+<li><strong>定义</strong>：存储磁能的元件，用字母L表示，单位亨利（H），常用单位mH、μH（1H=1000mH，1mH=1000μH）</li>
+<li><strong>特性</strong>：通直流、隔交流，作用包括滤波、扼流、谐振、储能</li>
+<li><strong>类型</strong>：贴片电感、插件电感、工字电感、磁棒电感、环形电感、共模电感等</li>
+<li><strong>标注方法</strong>：
+<ul>
+<li>数码标注：前两位有效数字，第三位为倍率（单位μH，如331=330μH）</li>
+<li>文字符号标注：R表示小数点（如1R5=1.5μH）</li>
+<li>色码标注：前两位为有效数字，第三位为倍率，第四位为误差</li>
+</ul>
+</li>
+</ul>
+<h2 id="第四课电路分析基础中基本元件二极管三极管场效应管芯片">第四课：电路分析基础（中）——基本元件（二极管、三极管、场效应管、芯片）</h2>
+<h3 id="1-二极管">1. 二极管</h3>
+<ul>
+<li><strong>结构</strong>：半导体材料制成，有阳极（正极）和阴极（负极），具有单向导电特性</li>
+<li><strong>导通特性</strong>：正向电压硅管0.6-0.8V、锗管0.2-0.3V，死区电压硅管0.5V、锗管0.1V</li>
+<li><strong>类型与应用</strong>：
+<ul>
+<li>肖特基二极管：反向恢复时间短，用于高频整流、续流</li>
+<li>变容二极管：结电容随反偏电压变化，用于调谐、调频</li>
+<li>稳压二极管：反向击穿时电压稳定，用作稳压器</li>
+<li>普通二极管：用于整流、检波、稳压</li>
+<li>TVS二极管：抑制高压尖峰</li>
+<li>发光二极管（LED）：用于照明、显示</li>
+</ul>
+</li>
+<li><strong>引脚识别</strong>：引脚长为正极，内部芯片大的为负极</li>
+</ul>
+<h3 id="2-三极管">2. 三极管</h3>
+<ul>
+<li><strong>结构</strong>：半导体基片上的两个PN结，分为发射区、基区、集电区，引脚为发射极（e）、基极（b）、集电极（c），类型有NPN和PNP</li>
+<li><strong>功能</strong>：电流放大、无触点开关</li>
+<li><strong>工作状态</strong>：
+<ul>
+<li>截止区：发射结反偏、集电结反偏，无放大作用，相当于开关断开</li>
+<li>放大区：发射结正偏、集电结反偏，集电极电流与基极电流成正比（ic=βib）</li>
+<li>饱和区：发射结正偏、集电结正偏，电流不再随基极电流增大，相当于开关闭合</li>
+</ul>
+</li>
+<li><strong>常见封装</strong>：TO封装、SOT封装，功率管集电极引脚通常较大</li>
+</ul>
+<h3 id="3-场效应管fet">3. 场效应管（FET）</h3>
+<ul>
+<li><strong>定义</strong>：电压控制型半导体器件，仅靠多数载流子导电，又称单极型晶体管</li>
+<li><strong>优势</strong>：输入电阻高、噪声小、功耗低、动态范围大、无二次击穿</li>
+<li><strong>类型</strong>：
+<ul>
+<li>结型场效应管（JFET）</li>
+<li>金属-氧化物半导体场效应管（MOS-FET）：分P沟道/ N沟道，增强型/耗尽型（共4类）</li>
+</ul>
+</li>
+<li><strong>与三极管对比</strong>：控制方式（电压vs电流）、导电载流子（仅多子vs多子+少子）、输入电阻（更高）、噪声（更小）等</li>
+<li><strong>常见封装</strong>：SOT-23、SOT-223、TO-252、TO-220/220F</li>
+</ul>
+<h3 id="4-芯片ic示例ch343p">4. 芯片/IC示例（CH343P）</h3>
+<ul>
+<li><strong>功能</strong>：USB转高速异步串口芯片，支持115200bps及以下波特率自动识别</li>
+<li><strong>特点</strong>：兼容USB V2.0，内置固件，支持CDC类驱动，硬件全双工，内置收发缓冲区，支持多种电源电压</li>
+</ul>
+<h2 id="第五课电路分析基础元件数据手册">第五课：电路分析基础——元件数据手册</h2>
+<h3 id="1-数据手册核心组成">1. 数据手册核心组成</h3>
+<ul>
+<li><strong>主要模块</strong>：Revision History（版本历史）、Features（特性）、Applications（应用场景）、Description（描述）、Pin Configuration and Functions（引脚配置与功能）、Absolute Maximum Ratings（绝对最大额定值）、Electrical Characteristics（电气特性）、Typical Applications（典型应用）、Detailed Description（详细描述）、Package Outline（封装外形）</li>
+</ul>
+<h3 id="2-数据手册查找与使用">2. 数据手册查找与使用</h3>
+<ul>
+<li><strong>核心原则</strong>：&ldquo;无他，惟手熟尔&rdquo;，需熟练掌握关键参数查询（如额定电压、电流、功耗、引脚定义、典型应用电路）</li>
+<li><strong>示例器件</strong>：
+<ul>
+<li>TPS5450：电源管理芯片，需关注输入输出电压范围、输出电流、效率等</li>
+<li>BTN8982TA：高电流半桥电机驱动芯片，特点是低导通电阻、高PWM频率支持、过温/过流保护</li>
+</ul>
+</li>
+</ul>
+<h2 id="第六课电路分析基础电路定理">第六课：电路分析基础——电路定理</h2>
+<h3 id="1-原理图关键要素补充">1. 原理图关键要素补充</h3>
+<ul>
+<li><strong>连接线</strong>：对应实际电路的导线，PCB中为铜箔条/块</li>
+<li><strong>结点</strong>：元件引脚或导线的连接点，所有相连部分导通</li>
+<li><strong>网络标签（Net Label）</strong>：相同标签表示电气连接，简化布线、便于理解，常用电源标签（VCC+3.3V、GND、模拟地等）</li>
+</ul>
+<h3 id="2-电路核心名词">2. 电路核心名词</h3>
+<ul>
+<li><strong>支路</strong>：通过同一电流的通路，由一个或多个串联元件构成</li>
+<li><strong>回路</strong>：任意闭合路径，含新支路的为独立回路</li>
+<li><strong>网孔</strong>：不可再分的回路（平面电路中内部无支路），网孔数=独立回路数</li>
+</ul>
+<h3 id="3-基尔霍夫定律">3. 基尔霍夫定律</h3>
+<ul>
+<li><strong>基尔霍夫电流定律（KCL）</strong>：任意时刻，任意结点流出/流入电流的代数和为零（电荷守恒），可推广至闭合面</li>
+<li><strong>基尔霍夫电压定律（KVL）</strong>：任意时刻，任意回路所有支路电压的代数和为零（能量守恒），与元件性质无关</li>
+<li><strong>适用范围</strong>：仅适用于集总参数电路（电路尺寸远小于工作波长，电磁过程集中在元件内部）</li>
+</ul>
+<h2 id="第七课电路分析基础读懂原理图">第七课：电路分析基础——读懂原理图</h2>
+<h3 id="1-原理图设计基本要求">1. 原理图设计基本要求</h3>
+<ul>
+<li><strong>核心准则</strong>：规范、清晰、准确、易读，便于自身查阅与他人协作</li>
+</ul>
+<h3 id="2-原理图优化技巧">2. 原理图优化技巧</h3>
+<ul>
+<li><strong>分模块、分图页</strong>：按功能划分（如电源模块、主控模块、接口模块），降低复杂度</li>
+<li><strong>标注重要参数</strong>：补充元件符号无法体现的参数（如AMS1117最大输出1A）</li>
+<li><strong>标注元件功能</strong>：说明特殊元件作用（如NC=空脚、0Ω电阻用途）</li>
+<li><strong>标注注意事项</strong>：如单片机IO口启动设置、WiFi开启时ADC2不可用等</li>
+<li><strong>合理命名网络标签</strong>：避免重复，直观反映功能（如MPU6050_SCL、TFT_DC）</li>
+<li><strong>标注LOGO/版本号</strong>：包含设计人、日期、版本等信息，便于追溯</li>
+</ul>
+<h3 id="3-成功原理图核心">3. 成功原理图核心</h3>
+<ul>
+<li>合理的元件选型 + 正确的电路设计，两者缺一不可</li>
+<li><strong>关联流程</strong>：原理图设计→PCB设计→布局布线→焊接组装→生产加工</li>
+</ul>
+<h2 id="第八课pcb设计基础pcb结构与组成">第八课：PCB设计基础——PCB结构与组成</h2>
+<h3 id="1-pcb定义与作用">1. PCB定义与作用</h3>
+<ul>
+<li><strong>印制电路板（Printed Circuit Board）</strong>，是电子元器件电气连接的载体，按基板材料分为高频微波板、金属基板（铝/铁/铜）等</li>
+</ul>
+<h3 id="2-核心组成部分">2. 核心组成部分</h3>
+<ul>
+<li><strong>导线（Track）</strong>：对应原理图网络，用于信号传输，可自动推挤、环绕</li>
+<li><strong>铺铜（Polygon）</strong>：一整块铜皮，常用于GND和电源网络，增强导电性与散热</li>
+<li><strong>过孔（Via）</strong>：
+<ul>
+<li><strong>功能</strong>：连接不同层面电路，固定器件</li>
+<li><strong>类型</strong>：通孔（贯穿上下层）、盲孔（表层到内层）、埋孔（内层之间）</li>
+</ul>
+</li>
+<li><strong>焊盘（Pad）</strong>：
+<ul>
+<li><strong>功能</strong>：元件焊接固定的载体，连接元件与PCB导线</li>
+<li><strong>类型</strong>：通孔式焊盘（直插元件）、表贴式焊盘（SMD元件）、隔热盘（Thermal PAD）</li>
+</ul>
+</li>
+<li><strong>丝印（Overlay）</strong>：印刷文字、标志、图形，标识元件位置、型号、方向</li>
+<li><strong>阻焊（Solder Mask）</strong>：覆盖铜层不需要焊接的部分，防止短路，露出焊接所需的焊盘/IC引脚</li>
+</ul>
+<h2 id="第九课pcb设计基础pcb叠层结构">第九课：PCB设计基础——PCB叠层结构</h2>
+<h3 id="1-pcb材料组成">1. PCB材料组成</h3>
+<ul>
+<li><strong>核心材料</strong>：PP半固态片（Prepreg）和Core芯板，配合铜箔构成多层结构</li>
+</ul>
+<h3 id="2-叠层类型">2. 叠层类型</h3>
+<ul>
+<li><strong>双层/四层电路板</strong>：顶层（信号线）、电源层、地层、底层（信号线）</li>
+<li><strong>六层电路板</strong>：含更多信号层与电源/地层，通过盲孔、埋孔实现层间连接</li>
+</ul>
+<h3 id="3-各层功能说明">3. 各层功能说明</h3>
+<ul>
+<li><strong>导电层</strong>：
+<ul>
+<li>信号层（Signal Layer）：顶层、底层、中间层，传输信号</li>
+<li>电源层（Power Plane）：提供稳定电源</li>
+<li>地层（Ground Plane）：接地、屏蔽干扰</li>
+</ul>
+</li>
+<li><strong>掩模（Mask）层</strong>：
+<ul>
+<li>丝印层（Overlay）：顶层/底层丝印，标注信息</li>
+<li>阻焊层（Solder）：顶层/底层阻焊，绝缘保护</li>
+<li>锡膏层（Paste）：顶层/底层锡膏，用于SMT刷锡</li>
+</ul>
+</li>
+<li><strong>辅助层</strong>：
+<ul>
+<li>禁布层（Keep-out Layer）：限制布线区域</li>
+<li>多层（Multi-Layer）：用于直插焊盘、过孔（穿透所有层）</li>
+<li>机械层（Mechanical Layer）：定义PCB外形、机械信息</li>
+<li>板框层：确定PCB边界</li>
+<li>钻孔层（Drill Layer）：标注钻孔位置与尺寸</li>
+<li>3D外壳层：对应3D外壳设计</li>
+</ul>
+</li>
+</ul>
+<h2 id="第十课pcb设计基础元件符号与封装">第十课：PCB设计基础——元件符号与封装</h2>
+<h3 id="1-核心概念区分">1. 核心概念区分</h3>
+<ul>
+<li><strong>元件符号（Part）</strong>：原理图中表示元件的图形符号，反映电气功能</li>
+<li><strong>PCB封装（FootPrint/Package）</strong>：元件在PCB上的物理安装形式，包括焊盘位置、尺寸、外形等，直接影响焊接与装配</li>
+</ul>
+<h3 id="2-常见封装类型">2. 常见封装类型</h3>
+<ul>
+<li><strong>电阻/电容</strong>：0402、0603、0805等贴片封装，插件封装（如AXIAL-0.4）</li>
+<li><strong>三极管/场效应管</strong>：SOT-23、SOT-223、TO-220、TO-252</li>
+<li><strong>芯片</strong>：SOT-23、LQFP48（7x7mm）、QFP、BGA等</li>
+<li><strong>示例</strong>：AMS1117的封装包括SOT-223-3、TO-263-3等</li>
+</ul>
+<h3 id="3-封装选型要点">3. 封装选型要点</h3>
+<ul>
+<li>匹配元件实际尺寸与引脚间距，确保焊接可行性</li>
+<li>结合PCB空间、散热需求选择（如功率器件选大封装）</li>
+<li>优先选用立创EDA库中已有的标准封装，避免自定义封装错误</li>
+<li>考虑生产工艺限制，确保所选封装符合PCB制造商的工艺能力</li>
+<li>注意封装的可用性和采购难度，避免选用特殊或停产的封装类型</li>
+</ul>
+<h2 id="第十一课pcb设计基础pcb设计流程">第十一课：PCB设计基础——PCB设计流程</h2>
+<h3 id="1-完整设计步骤">1. 完整设计步骤</h3>
+<ul>
+<li><strong>新建工程</strong>：创建立创EDA工程文件</li>
+<li><strong>新建原理图</strong>：绘制电路原理图，放置器件</li>
+<li><strong>绑定符号与属性</strong>：为器件分配正确的电气符号，添加元件参数（型号、值）</li>
+<li><strong>新建PCB</strong>：在工程中创建PCB文件</li>
+<li><strong>转为PCB</strong>：将原理图导入PCB，建立电气连接关联</li>
+<li><strong>放置板框</strong>：根据实际需求绘制PCB边界（机械层/板框层）</li>
+<li><strong>布局</strong>：合理摆放器件，优化信号路径，考虑散热、装配空间</li>
+<li><strong>布线</strong>：按设计规则连接导线，优先电源线、高频信号线，避免绕线过长</li>
+<li><strong>检查DRC</strong>：执行设计规则检查（Design Rule Check），修正短路、线宽不足等问题</li>
+<li><strong>导出文件</strong>：
+<ul>
+<li>BOM（物料清单）：用于采购元件</li>
+<li>Gerber文件：用于PCB打样（嘉立创打板核心文件）</li>
+</ul>
+</li>
+<li><strong>打样生产</strong>：提交Gerber文件至嘉立创等厂家进行PCB制作</li>
+</ul>
+<h3 id="2-关键注意事项">2. 关键注意事项</h3>
+<ul>
+<li>DRC检查是核心质量控制环节，需确保所有规则错误修正完毕</li>
+<li>布局布线需结合电磁兼容（EMC）要求，减少干扰</li>
+<li>首次打样建议先制作样板，测试无误后再批量生产</li>
+<li>保持良好的设计习惯，包括文件命名规范、版本管理和设计文档记录</li>
+<li>重视元器件的可替代性，避免选用单一来源或难以采购的特殊元件</li>
+</ul>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="parent " data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/01_basic-components/index.html"><a class="padding" href="/hardwarebasics/01_basic-components/index.html">01. 基础电子元件（核心基础）</a></li>
+            <li class="" data-nav-url="/hardwarebasics/02_core-circuits/index.html"><a class="padding" href="/hardwarebasics/02_core-circuits/index.html">02. 核心电路原理（基础应用）</a></li>
+            <li class="" data-nav-url="/hardwarebasics/03_application-circuits/index.html"><a class="padding" href="/hardwarebasics/03_application-circuits/index.html">03. 实用应用电路（进阶应用）</a></li>
+            <li class="" data-nav-url="/hardwarebasics/04_circuit-safety/index.html"><a class="padding" href="/hardwarebasics/04_circuit-safety/index.html">04. 电路设计安全</a></li>
+            <li class="active " data-nav-url="/hardwarebasics/05_pcb-design/index.html"><a class="padding" href="/hardwarebasics/05_pcb-design/index.html">05. PCB设计与立创EDA专业版</a></li></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

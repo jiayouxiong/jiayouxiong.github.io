@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="三、软件开发基础 3.1 软件安装步骤 安装Keil5 MDK：选择对应系统版本（Windows），按向导完成安装。 安装STM32器件支持包：通过Keil的Pack Installer下载&#34;STM32F1xx_DFP&#34;包。 软件注册：获取并输入注册码（需对应Keil版本）。 安装驱动： STLINK调试器驱动：连接调试器后自动识别或手动安装。 USB转串口驱动：如CH340芯片驱动，用于串口通信。 学习资料：百度网盘下载链接（包含课程讲义、代码示例、工具软件等）。 视频教学：软件安装视频教学（包含Keil5安装、STM32支持包安装、软件注册、驱动安装等步骤）。 3.2 STM32型号分类及缩写 缩写 释义 Flash容量 对应型号 LD_VL 小容量产品超值系列 16~32K STM32F100 MD_VL 中容量产品超值系列 64~128K STM32F100 HD_VL 大容量产品超值系列 256~512K STM32F100 LD 小容量产品 16~32K STM32F101/102/103 MD 中容量产品 64~128K STM32F101/102/103 HD 大容量产品 256~512K STM32F101/102/103 XL 加大容量产品 &gt;512K STM32F101/102/103 CL 互联型产品 - STM32F105/107 3.3 Keil新建STM32寄存器基础工程步骤 3.3.1 工程创建 1.1 建立文件夹 “1-1 STM32寄存器基础工程”。
+1.2 打开Keil，新建工程。">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="三、软件开发基础 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="三、软件开发基础 3.1 软件安装步骤 安装Keil5 MDK：选择对应系统版本（Windows），按向导完成安装。 安装STM32器件支持包：通过Keil的Pack Installer下载&#34;STM32F1xx_DFP&#34;包。 软件注册：获取并输入注册码（需对应Keil版本）。 安装驱动： STLINK调试器驱动：连接调试器后自动识别或手动安装。 USB转串口驱动：如CH340芯片驱动，用于串口通信。 学习资料：百度网盘下载链接（包含课程讲义、代码示例、工具软件等）。 视频教学：软件安装视频教学（包含Keil5安装、STM32支持包安装、软件注册、驱动安装等步骤）。 3.2 STM32型号分类及缩写 缩写 释义 Flash容量 对应型号 LD_VL 小容量产品超值系列 16~32K STM32F100 MD_VL 中容量产品超值系列 64~128K STM32F100 HD_VL 大容量产品超值系列 256~512K STM32F100 LD 小容量产品 16~32K STM32F101/102/103 MD 中容量产品 64~128K STM32F101/102/103 HD 大容量产品 256~512K STM32F101/102/103 XL 加大容量产品 &gt;512K STM32F101/102/103 CL 互联型产品 - STM32F105/107 3.3 Keil新建STM32寄存器基础工程步骤 3.3.1 工程创建 1.1 建立文件夹 “1-1 STM32寄存器基础工程”。
+1.2 打开Keil，新建工程。">
+    <meta property="og:url" content="https://jiayouxiong.github.io/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="三、软件开发基础 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="三、软件开发基础 3.1 软件安装步骤 安装Keil5 MDK：选择对应系统版本（Windows），按向导完成安装。 安装STM32器件支持包：通过Keil的Pack Installer下载&#34;STM32F1xx_DFP&#34;包。 软件注册：获取并输入注册码（需对应Keil版本）。 安装驱动： STLINK调试器驱动：连接调试器后自动识别或手动安装。 USB转串口驱动：如CH340芯片驱动，用于串口通信。 学习资料：百度网盘下载链接（包含课程讲义、代码示例、工具软件等）。 视频教学：软件安装视频教学（包含Keil5安装、STM32支持包安装、软件注册、驱动安装等步骤）。 3.2 STM32型号分类及缩写 缩写 释义 Flash容量 对应型号 LD_VL 小容量产品超值系列 16~32K STM32F100 MD_VL 中容量产品超值系列 64~128K STM32F100 HD_VL 大容量产品超值系列 256~512K STM32F100 LD 小容量产品 16~32K STM32F101/102/103 MD 中容量产品 64~128K STM32F101/102/103 HD 大容量产品 256~512K STM32F101/102/103 XL 加大容量产品 &gt;512K STM32F101/102/103 CL 互联型产品 - STM32F105/107 3.3 Keil新建STM32寄存器基础工程步骤 3.3.1 工程创建 1.1 建立文件夹 “1-1 STM32寄存器基础工程”。
+1.2 打开Keil，新建工程。">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="第三阶段：STM32">
+    <meta itemprop="name" content="三、软件开发基础 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="三、软件开发基础 3.1 软件安装步骤 安装Keil5 MDK：选择对应系统版本（Windows），按向导完成安装。 安装STM32器件支持包：通过Keil的Pack Installer下载&#34;STM32F1xx_DFP&#34;包。 软件注册：获取并输入注册码（需对应Keil版本）。 安装驱动： STLINK调试器驱动：连接调试器后自动识别或手动安装。 USB转串口驱动：如CH340芯片驱动，用于串口通信。 学习资料：百度网盘下载链接（包含课程讲义、代码示例、工具软件等）。 视频教学：软件安装视频教学（包含Keil5安装、STM32支持包安装、软件注册、驱动安装等步骤）。 3.2 STM32型号分类及缩写 缩写 释义 Flash容量 对应型号 LD_VL 小容量产品超值系列 16~32K STM32F100 MD_VL 中容量产品超值系列 64~128K STM32F100 HD_VL 大容量产品超值系列 256~512K STM32F100 LD 小容量产品 16~32K STM32F101/102/103 MD 中容量产品 64~128K STM32F101/102/103 HD 大容量产品 256~512K STM32F101/102/103 XL 加大容量产品 &gt;512K STM32F101/102/103 CL 互联型产品 - STM32F105/107 3.3 Keil新建STM32寄存器基础工程步骤 3.3.1 工程创建 1.1 建立文件夹 “1-1 STM32寄存器基础工程”。
+1.2 打开Keil，新建工程。">
+    <meta itemprop="wordCount" content="286">
+    <title>三、软件开发基础 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/thirdphase\/stm32basics\/stm32basicstiered\/s3sdb\/index.html';
+      window.relearn.relBasePath='..\/..\/..\/..';
+      window.relearn.relBaseUri='..\/..\/..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#三软件开发基础">三、软件开发基础</a>
+      <ul>
+        <li><a href="#31-软件安装步骤">3.1 软件安装步骤</a></li>
+        <li><a href="#32-stm32型号分类及缩写">3.2 STM32型号分类及缩写</a></li>
+        <li><a href="#33-keil新建stm32寄存器基础工程步骤">3.3 Keil新建STM32寄存器基础工程步骤</a></li>
+        <li><a href="#34-keil新建stm32标准库基础工程步骤">3.4 Keil新建STM32标准库基础工程步骤</a></li>
+        <li><a href="#35-工程架构">3.5 工程架构</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/index.html"><span itemprop="name">第三阶段：STM32</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/stm32basics/index.html"><span itemprop="name">STM32基础入门</span></a><meta itemprop="position" content="3">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">三、软件开发基础</span><meta itemprop="position" content="4"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html" title="二、STM32核心基础 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html" title="四、GPIO通用输入输出口 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable thirdphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="三软件开发基础">三、软件开发基础</h1>
+
+<h2 id="三软件开发基础">三、软件开发基础</h2>
+<h3 id="31-软件安装步骤">3.1 软件安装步骤</h3>
+<ol>
+<li><strong>安装Keil5 MDK</strong>：选择对应系统版本（Windows），按向导完成安装。</li>
+<li><strong>安装STM32器件支持包</strong>：通过Keil的Pack Installer下载&quot;STM32F1xx_DFP&quot;包。</li>
+<li><strong>软件注册</strong>：获取并输入注册码（需对应Keil版本）。</li>
+<li><strong>安装驱动</strong>：
+<ul>
+<li><strong>STLINK调试器驱动</strong>：连接调试器后自动识别或手动安装。</li>
+<li><strong>USB转串口驱动</strong>：如CH340芯片驱动，用于串口通信。</li>
+<li><strong>学习资料</strong>：<a href="https://pan.baidu.com/s/1h_UjuQKDX9IpP-U1Effbsw?pwd=dspb#list/path=%2F" rel="external">百度网盘下载链接</a>（包含课程讲义、代码示例、工具软件等）。</li>
+<li><strong>视频教学</strong>：<a href="https://www.bilibili.com/video/BV1th411z7sn?spm_id_from=333.788.videopod.episodes&vd_source=a1cf4afd39c7ed76f675345ce27c6c53&p=3" rel="external">软件安装视频教学</a>（包含Keil5安装、STM32支持包安装、软件注册、驱动安装等步骤）。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="32-stm32型号分类及缩写">3.2 STM32型号分类及缩写</h3>
+<table>
+  <thead>
+      <tr>
+          <th>缩写</th>
+          <th>释义</th>
+          <th>Flash容量</th>
+          <th>对应型号</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>LD_VL</td>
+          <td>小容量产品超值系列</td>
+          <td>16~32K</td>
+          <td>STM32F100</td>
+      </tr>
+      <tr>
+          <td>MD_VL</td>
+          <td>中容量产品超值系列</td>
+          <td>64~128K</td>
+          <td>STM32F100</td>
+      </tr>
+      <tr>
+          <td>HD_VL</td>
+          <td>大容量产品超值系列</td>
+          <td>256~512K</td>
+          <td>STM32F100</td>
+      </tr>
+      <tr>
+          <td>LD</td>
+          <td>小容量产品</td>
+          <td>16~32K</td>
+          <td>STM32F101/102/103</td>
+      </tr>
+      <tr>
+          <td>MD</td>
+          <td>中容量产品</td>
+          <td>64~128K</td>
+          <td>STM32F101/102/103</td>
+      </tr>
+      <tr>
+          <td>HD</td>
+          <td>大容量产品</td>
+          <td>256~512K</td>
+          <td>STM32F101/102/103</td>
+      </tr>
+      <tr>
+          <td>XL</td>
+          <td>加大容量产品</td>
+          <td>&gt;512K</td>
+          <td>STM32F101/102/103</td>
+      </tr>
+      <tr>
+          <td>CL</td>
+          <td>互联型产品</td>
+          <td>-</td>
+          <td>STM32F105/107</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h3 id="33-keil新建stm32寄存器基础工程步骤">3.3 Keil新建STM32寄存器基础工程步骤</h3>
+<h4 id="331-工程创建">3.3.1 工程创建</h4>
+<ul>
+<li>
+<p><strong>1.1</strong> 建立文件夹 <strong>&ldquo;1-1 STM32寄存器基础工程&rdquo;</strong>。</p>
+<p><a href="#R-image-86356df895ddd9131c9d7429ae96301b" class="lightbox-link"><img alt="建立文件夹STM32寄存器基础工程" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%BB%BA%E7%AB%8BSTM32%E5%AF%84%E5%AD%98%E5%99%A8%E5%9F%BA%E7%A1%80%E5%B7%A5%E7%A8%8B%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-86356df895ddd9131c9d7429ae96301b"><img alt="建立文件夹STM32寄存器基础工程" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%BB%BA%E7%AB%8BSTM32%E5%AF%84%E5%AD%98%E5%99%A8%E5%9F%BA%E7%A1%80%E5%B7%A5%E7%A8%8B%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>1.2</strong> 打开<strong>Keil</strong>，新建工程。</p>
+<p><a href="#R-image-2c6cf6b839883d0d2602612d0e63c2db" class="lightbox-link"><img alt="在Keil5中新建工程" class="lazy lightbox figure-image" loading="lazy" src="/images/Keil5%E4%B8%AD%E6%96%B0%E5%BB%BA%E5%B7%A5%E7%A8%8B.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-2c6cf6b839883d0d2602612d0e63c2db"><img alt="在Keil5中新建工程" class="lazy lightbox lightbox-image" loading="lazy" src="/images/Keil5%E4%B8%AD%E6%96%B0%E5%BB%BA%E5%B7%A5%E7%A8%8B.png"></a></p>
+</li>
+<li>
+<p><strong>1.3</strong> 选择建立的文件夹 <strong>&ldquo;1-1 STM32寄存器基础工程&rdquo;</strong>，工程取名 <strong>Project</strong>。</p>
+<p><a href="#R-image-bb119bcfde547c1e6a930cb195e7c45d" class="lightbox-link"><img alt="STM32F103C8T6新建工程命名Project" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%96%B0%E5%BB%BA%E5%B7%A5%E7%A8%8B%E5%91%BD%E5%90%8DProject.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-bb119bcfde547c1e6a930cb195e7c45d"><img alt="STM32F103C8T6新建工程命名Project" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%96%B0%E5%BB%BA%E5%B7%A5%E7%A8%8B%E5%91%BD%E5%90%8DProject.png"></a></p>
+</li>
+<li>
+<p><strong>1.4</strong> 选择工程的芯片型号 <strong>&ldquo;STM32F103C8&rdquo;</strong>，然后点击 <strong>OK</strong>，最后关掉弹出的小助手弹窗。</p>
+<p><a href="#R-image-76d3bdfe40b4b346f623315d43e8406e" class="lightbox-link"><img alt="选择工程的芯片型号&quot;STM32F103C8" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%96%B0%E5%BB%BA%E5%B7%A5%E7%A8%8B%E9%80%89%E6%8B%A9%E8%8A%AF%E7%89%87%E5%9E%8B%E5%8F%B7.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-76d3bdfe40b4b346f623315d43e8406e"><img alt="选择工程的芯片型号&quot;STM32F103C8" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%96%B0%E5%BB%BA%E5%B7%A5%E7%A8%8B%E9%80%89%E6%8B%A9%E8%8A%AF%E7%89%87%E5%9E%8B%E5%8F%B7.png"></a></p>
+<p><a href="#R-image-de87193b62328deed2a830861f779cc4" class="lightbox-link"><img alt="选择工程的芯片型号&quot;STM32F103C8" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%85%B3%E6%8E%89%E5%BC%B9%E5%87%BA%E7%9A%84%E5%B0%8F%E5%8A%A9%E6%89%8B%E5%BC%B9%E7%AA%97.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-de87193b62328deed2a830861f779cc4"><img alt="选择工程的芯片型号&quot;STM32F103C8" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%85%B3%E6%8E%89%E5%BC%B9%E5%87%BA%E7%9A%84%E5%B0%8F%E5%8A%A9%E6%89%8B%E5%BC%B9%E7%AA%97.png"></a></p>
+</li>
+</ul>
+<h4 id="332-文件夹准备">3.3.2 文件夹准备</h4>
+<ul>
+<li>
+<p><strong>2.1</strong> 在文件夹 <strong>&ldquo;1-1 STM32寄存器基础工程&rdquo;</strong> 中创建<strong>Start</strong>（启动文件）、<strong>User</strong>（用户文件）子文件夹。</p>
+<p><a href="#R-image-971ae781c30c0b317d33708734f79adf" class="lightbox-link"><img alt="在工程中新建文件夹Start-User" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%96%B0%E5%BB%BA%E6%96%87%E4%BB%B6%E5%A4%B9Start-User.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-971ae781c30c0b317d33708734f79adf"><img alt="在工程中新建文件夹Start-User" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%96%B0%E5%BB%BA%E6%96%87%E4%BB%B6%E5%A4%B9Start-User.png"></a></p>
+</li>
+<li>
+<p><strong>2.2</strong> 下载固件库<a href="https://www.st.com/en/embedded-software/stsw-stm32054.html" rel="external"><strong>STM32F10x_StdPeriph_Lib_V3.5.0</strong></a> 解压。</p>
+<p><a href="#R-image-6a91c92674cced1b241f336e68125709" class="lightbox-link"><img alt="下载固件库" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%9B%BA%E4%BB%B6%E5%BA%93STM32F10x_StdPeriph_Lib_V3.5.0.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6a91c92674cced1b241f336e68125709"><img alt="下载固件库" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%9B%BA%E4%BB%B6%E5%BA%93STM32F10x_StdPeriph_Lib_V3.5.0.png"></a></p>
+</li>
+<li>
+<p><strong>2.3</strong> 复制文件到<strong>Start</strong>文件夹。</p>
+<p><a href="#R-image-4d155d32c8c4ac4ce7bb3549011c2b56" class="lightbox-link"><img alt="复制文件到Start文件夹" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E6%96%87%E4%BB%B6%E5%88%B0Start%E6%96%87%E4%BB%B6%E5%A4%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-4d155d32c8c4ac4ce7bb3549011c2b56"><img alt="复制文件到Start文件夹" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E6%96%87%E4%BB%B6%E5%88%B0Start%E6%96%87%E4%BB%B6%E5%A4%B9.png"></a></p>
+</li>
+<li>
+<p><strong>2.3.1</strong> 从<strong>D:\STM32F103\STM32入门教程资料\固件库\STM32F10x_StdPeriph_Lib_V3.5.0\Libraries\CMSIS\CM3\DeviceSupport\ST\STM32F10x\startup\arm</strong> 文件中复制STM32的启动文件到<strong>Start</strong>文件夹。</p>
+<p><a href="#R-image-b6fb0b752cec008c5258f9291e72a6f6" class="lightbox-link"><img alt="复制启动文件到Start文件夹" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E5%90%AF%E5%8A%A8%E6%96%87%E4%BB%B6%E5%88%B0Start%E6%96%87%E4%BB%B6%E5%A4%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-b6fb0b752cec008c5258f9291e72a6f6"><img alt="复制启动文件到Start文件夹" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E5%90%AF%E5%8A%A8%E6%96%87%E4%BB%B6%E5%88%B0Start%E6%96%87%E4%BB%B6%E5%A4%B9.png"></a></p>
+</li>
+<li>
+<p><strong>2.3.2</strong> 从<strong>D:\STM32F103\STM32入门教程资料\固件库\STM32F10x_StdPeriph_Lib_V3.5.0\Libraries\CMSIS\CM3\DeviceSupport\ST\STM32F10x</strong> 文件中复制<strong>stm32f10x.h</strong>（STM32外设寄存器描述文件）/<strong>system_stm32f10x.c</strong>/<strong>system_stm32f10x.h</strong>（时钟配置文件）到<strong>Start</strong>文件夹。</p>
+<p><a href="#R-image-de07716905582110117da7b2f9003586" class="lightbox-link"><img alt="复制外设寄存器和时钟配置文件到Start文件夹" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E5%A4%96%E8%AE%BE%E5%AF%84%E5%AD%98%E5%99%A8%E5%92%8C%E6%97%B6%E9%92%9F%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E5%88%B0Start%E6%96%87%E4%BB%B6%E5%A4%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-de07716905582110117da7b2f9003586"><img alt="复制外设寄存器和时钟配置文件到Start文件夹" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E5%A4%96%E8%AE%BE%E5%AF%84%E5%AD%98%E5%99%A8%E5%92%8C%E6%97%B6%E9%92%9F%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E5%88%B0Start%E6%96%87%E4%BB%B6%E5%A4%B9.png"></a></p>
+</li>
+<li>
+<p><strong>2.3.3</strong> 从<strong>D:\STM32F103\STM32入门教程资料\固件库\STM32F10x_StdPeriph_Lib_V3.5.0\Libraries\CMSIS\CM3\CoreSupport</strong> 文件中复制<strong>core_cm3.c</strong>/<strong>core_cm3.h</strong>（内核寄存器描述文件）到<strong>Start</strong>文件夹。</p>
+<p><a href="#R-image-b1d44c24a6ce2dcf8ef3d4fdc894550e" class="lightbox-link"><img alt="复制内核寄存器描述文件到Start文件夹" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E5%86%85%E6%A0%B8%E5%AF%84%E5%AD%98%E5%99%A8%E6%8F%8F%E8%BF%B0%E6%96%87%E4%BB%B6%E5%88%B0Start%E6%96%87%E4%BB%B6%E5%A4%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-b1d44c24a6ce2dcf8ef3d4fdc894550e"><img alt="复制内核寄存器描述文件到Start文件夹" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E5%86%85%E6%A0%B8%E5%AF%84%E5%AD%98%E5%99%A8%E6%8F%8F%E8%BF%B0%E6%96%87%E4%BB%B6%E5%88%B0Start%E6%96%87%E4%BB%B6%E5%A4%B9.png"></a></p>
+</li>
+</ul>
+<h4 id="333-工程分组配置">3.3.3 工程分组配置</h4>
+<ul>
+<li>
+<p><strong>3.1</strong> 在<strong>Keil</strong>中添加工程分组首先重命名<strong>Source Group 1</strong>为<strong>Start</strong>和创建<strong>User</strong>，然后点击<strong>OK</strong>。</p>
+<p><a href="#R-image-f6d0c50afdf608abf098125a86411981" class="lightbox-link"><img alt="Keil中添加工程分组" class="lazy lightbox figure-image" loading="lazy" src="/images/Keil%E4%B8%AD%E6%B7%BB%E5%8A%A0%E5%B7%A5%E7%A8%8B%E5%88%86%E7%BB%84Start-User.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-f6d0c50afdf608abf098125a86411981"><img alt="Keil中添加工程分组" class="lazy lightbox lightbox-image" loading="lazy" src="/images/Keil%E4%B8%AD%E6%B7%BB%E5%8A%A0%E5%B7%A5%E7%A8%8B%E5%88%86%E7%BB%84Start-User.png"></a></p>
+</li>
+<li>
+<p><strong>3.2</strong> 在工程组<strong>Start</strong>中添加文件夹<strong>Start</strong>中的外设寄存器描述/时钟配置和内核寄存器描述文件，以及STM32对应型号的启动文件，然后点击<strong>OK</strong>。</p>
+<p><a href="#R-image-20844122eed5ec81351b4ab71b1e6f1a" class="lightbox-link"><img alt="在工程组Start中添加文件夹Start中的全部文件" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%90%91%E5%B7%A5%E7%A8%8B%E7%BB%84Start%E4%B8%AD%E6%B7%BB%E5%8A%A0%E6%96%87%E4%BB%B6%E5%A4%B9Start%E4%B8%AD%E7%9A%84%E5%AF%B9%E5%BA%94%E6%96%87%E4%BB%B6.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-20844122eed5ec81351b4ab71b1e6f1a"><img alt="在工程组Start中添加文件夹Start中的全部文件" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%90%91%E5%B7%A5%E7%A8%8B%E7%BB%84Start%E4%B8%AD%E6%B7%BB%E5%8A%A0%E6%96%87%E4%BB%B6%E5%A4%B9Start%E4%B8%AD%E7%9A%84%E5%AF%B9%E5%BA%94%E6%96%87%E4%BB%B6.png"></a></p>
+</li>
+<li>
+<p><strong>3.3</strong> 在<strong>Keil</strong>中创建<strong>main.c</strong>文件到<strong>User</strong>工程组。</p>
+<p><a href="#R-image-280a8350f611be6f646bfcc78cdf4201" class="lightbox-link"><img alt="在Keil中创建main.c文件到User工程组" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%88%9B%E5%BB%BAmain.c%E6%96%87%E4%BB%B6%E5%88%B0User%E5%B7%A5%E7%A8%8B%E7%BB%841.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-280a8350f611be6f646bfcc78cdf4201"><img alt="在Keil中创建main.c文件到User工程组" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%88%9B%E5%BB%BAmain.c%E6%96%87%E4%BB%B6%E5%88%B0User%E5%B7%A5%E7%A8%8B%E7%BB%841.png"></a></p>
+<p><a href="#R-image-2982809b00dda89810b2bb47e8bf782e" class="lightbox-link"><img alt="在Keil中创建main.c文件到User工程组" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%88%9B%E5%BB%BAmain.c%E6%96%87%E4%BB%B6%E5%88%B0User%E5%B7%A5%E7%A8%8B%E7%BB%842.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-2982809b00dda89810b2bb47e8bf782e"><img alt="在Keil中创建main.c文件到User工程组" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%88%9B%E5%BB%BAmain.c%E6%96%87%E4%BB%B6%E5%88%B0User%E5%B7%A5%E7%A8%8B%E7%BB%842.png"></a></p>
+</li>
+</ul>
+<h4 id="334-工程选项配置">3.3.4 工程选项配置</h4>
+<ul>
+<li>
+<p><strong>C/C++</strong>：在<strong>Include Paths</strong>中添加头文件所在文件夹路径</p>
+<p><a href="#R-image-27eb9ff44a70e4141dd4dad881a6773c" class="lightbox-link"><img alt="在IncludePaths中添加头文件所在文件夹路径" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%9C%A8IncludePaths%E4%B8%AD%E6%B7%BB%E5%8A%A0%E5%A4%B4%E6%96%87%E4%BB%B6.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-27eb9ff44a70e4141dd4dad881a6773c"><img alt="在IncludePaths中添加头文件所在文件夹路径" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%9C%A8IncludePaths%E4%B8%AD%E6%B7%BB%E5%8A%A0%E5%A4%B4%E6%96%87%E4%BB%B6.png"></a></p>
+</li>
+<li>
+<p><strong>Debug</strong>：选择调试器（如<strong>ST-Link Debugger</strong>），进入<strong>Settings→Flash Download</strong>，勾选 <strong>&ldquo;Reset and Run&rdquo;</strong>。</p>
+<p><a href="#R-image-e66ac600f45fdc0b08ce49ea5af26ca7" class="lightbox-link"><img alt="在keil中选择调试器并设置Reset and Run" class="lazy lightbox figure-image" loading="lazy" src="/images/%E9%80%89%E6%8B%A9%E8%B0%83%E8%AF%95%E5%99%A8%E5%B9%B6%E8%AE%BE%E7%BD%AE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-e66ac600f45fdc0b08ce49ea5af26ca7"><img alt="在keil中选择调试器并设置Reset and Run" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E9%80%89%E6%8B%A9%E8%B0%83%E8%AF%95%E5%99%A8%E5%B9%B6%E8%AE%BE%E7%BD%AE.png"></a></p>
+</li>
+</ul>
+<h4 id="335-连接对应硬件电路">3.3.5 连接对应硬件电路</h4>
+<p><a href="#R-image-e0b9984bb88240ae6f86e0ee2213a761" class="lightbox-link"><img alt="连接对应硬件电路" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%9F%BA%E7%A1%80%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-e0b9984bb88240ae6f86e0ee2213a761"><img alt="连接对应硬件电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%9F%BA%E7%A1%80%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png"></a></p>
+<h4 id="336-工程编译下载测试">3.3.6 工程编译下载测试</h4>
+<ul>
+<li>
+<p><strong>6.1</strong> 在<strong>main.c</strong>中使用寄存器编写代码编译下载测试。</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // Device header</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	RCC<span style="color:#f92672">-&gt;</span>APB2ENR <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x00000010</span>; <span style="color:#75715e">//打开APB2的时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIOC<span style="color:#f92672">-&gt;</span>CRH <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x00300000</span>; <span style="color:#75715e">//配置GPIOC的端口为输出模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIOC<span style="color:#f92672">-&gt;</span>ODR <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x00000000</span>; <span style="color:#75715e">//配置GPIOC的13端口输出低电平测试灯亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//	GPIOC-&gt;ODR = 0x00002000; //配置GPIOC的13端口输出高电平测试灯熄灭
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<p><a href="#R-image-30ed22417603e66330af7347fb2a8838" class="lightbox-link"><img alt="在keil中使用寄存器编写代码编译下载测试" class="lazy lightbox figure-image" loading="lazy" src="/images/%E4%BD%BF%E7%94%A8%E5%AF%84%E5%AD%98%E5%99%A8%E7%BC%96%E5%86%99%E4%BB%A3%E7%A0%81%E7%BC%96%E8%AF%91%E4%B8%8B%E8%BD%BD%E6%B5%8B%E8%AF%95.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-30ed22417603e66330af7347fb2a8838"><img alt="在keil中使用寄存器编写代码编译下载测试" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E4%BD%BF%E7%94%A8%E5%AF%84%E5%AD%98%E5%99%A8%E7%BC%96%E5%86%99%E4%BB%A3%E7%A0%81%E7%BC%96%E8%AF%91%E4%B8%8B%E8%BD%BD%E6%B5%8B%E8%AF%95.png"></a></p>
+</li>
+<li>
+<p><strong>6.2</strong> 程序下载成功，<strong>PC13</strong>引脚输出低电平，<strong>LED灯点亮</strong>。</p>
+</li>
+</ul>
+<h3 id="34-keil新建stm32标准库基础工程步骤">3.4 Keil新建STM32标准库基础工程步骤</h3>
+<h4 id="341-工程创建">3.4.1 工程创建</h4>
+<ul>
+<li>
+<p><strong>1.1</strong> 复制文件夹 <strong>&ldquo;1-1 STM32寄存器基础工程&rdquo;</strong>，改名 <strong>&ldquo;2-1 STM32库函数基础工程&rdquo;</strong>。</p>
+<p><a href="#R-image-80e59b154631bdda9b10eecb23de9d97" class="lightbox-link"><img alt="建立文件夹STM32库函数基础工程" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%BB%BA%E7%AB%8BSTM32%E5%BA%93%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E5%B7%A5%E7%A8%8B%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-80e59b154631bdda9b10eecb23de9d97"><img alt="建立文件夹STM32库函数基础工程" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%BB%BA%E7%AB%8BSTM32%E5%BA%93%E5%87%BD%E6%95%B0%E5%9F%BA%E7%A1%80%E5%B7%A5%E7%A8%8B%E5%9B%BE.png"></a></p>
+</li>
+</ul>
+<h4 id="342-文件夹准备">3.4.2 文件夹准备</h4>
+<ul>
+<li>
+<p><strong>2.1</strong> 在文件夹 <strong>&ldquo;2-1 STM32库函数基础工程&rdquo;</strong> 中创建<strong>Library</strong>(库函数文件)子文件夹。</p>
+<p><a href="#R-image-62713f37aafd76c26a105afb04dfc55d" class="lightbox-link"><img alt="在工程中新建文件夹Library" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%96%B0%E5%BB%BA%E6%96%87%E4%BB%B6%E5%A4%B9Library.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-62713f37aafd76c26a105afb04dfc55d"><img alt="在工程中新建文件夹Library" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%96%B0%E5%BB%BA%E6%96%87%E4%BB%B6%E5%A4%B9Library.png"></a></p>
+</li>
+<li>
+<p><strong>2.2</strong> 从固件库中复制文件到<strong>Library</strong>文件夹。</p>
+<p><a href="#R-image-02ec9f8125fc22709106bbc709f193b0" class="lightbox-link"><img alt="复制文件到Library文件夹" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E6%96%87%E4%BB%B6%E5%88%B0Library%E6%96%87%E4%BB%B6%E5%A4%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-02ec9f8125fc22709106bbc709f193b0"><img alt="复制文件到Library文件夹" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E6%96%87%E4%BB%B6%E5%88%B0Library%E6%96%87%E4%BB%B6%E5%A4%B9.png"></a></p>
+</li>
+<li>
+<p><strong>2.2.1</strong> 从<strong>D:\STM32F103\STM32入门教程资料\固件库\STM32F10x_StdPeriph_Lib_V3.5.0\Libraries\STM32F10x_StdPeriph_Driver\src</strong> 文件中复制STM32的内核库函数和其他内核外的库函数文件（全部文件）到<strong>Library</strong>文件夹。</p>
+<p><a href="#R-image-2755d78f0130edae5a9002762e8f25a8" class="lightbox-link"><img alt="复制文件到Library文件夹" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E5%BA%93%E5%87%BD%E6%95%B0%E6%96%87%E4%BB%B6%E5%88%B0Library%E6%96%87%E4%BB%B6%E5%A4%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-2755d78f0130edae5a9002762e8f25a8"><img alt="复制文件到Library文件夹" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E5%BA%93%E5%87%BD%E6%95%B0%E6%96%87%E4%BB%B6%E5%88%B0Library%E6%96%87%E4%BB%B6%E5%A4%B9.png"></a></p>
+</li>
+<li>
+<p><strong>2.2.2</strong> 从<strong>D:\STM32F103\STM32入门教程资料\固件库\STM32F10x_StdPeriph_Lib_V3.5.0\Libraries\STM32F10x_StdPeriph_Driver\inc</strong> 文件中复制STM32的内核库函数和其他内核外的库函数的头文件（全部文件）到<strong>Library</strong>文件夹。</p>
+<p><a href="#R-image-37a1470d58747042b5d269f2b46fc12c" class="lightbox-link"><img alt="复制文件到Library文件夹" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E5%BA%93%E5%87%BD%E6%95%B0%E5%A4%B4%E6%96%87%E4%BB%B6%E5%88%B0Library%E6%96%87%E4%BB%B6%E5%A4%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-37a1470d58747042b5d269f2b46fc12c"><img alt="复制文件到Library文件夹" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E5%BA%93%E5%87%BD%E6%95%B0%E5%A4%B4%E6%96%87%E4%BB%B6%E5%88%B0Library%E6%96%87%E4%BB%B6%E5%A4%B9.png"></a></p>
+</li>
+<li>
+<p><strong>2.3</strong> 从固件库中复制文件到<strong>User</strong>文件夹。</p>
+<p><a href="#R-image-639ea4f51ec088dc2e223e19cc556ab5" class="lightbox-link"><img alt="复制文件到User文件夹" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E6%96%87%E4%BB%B6%E5%88%B0User%E6%96%87%E4%BB%B6%E5%A4%B9%E7%BB%93%E6%9E%9C.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-639ea4f51ec088dc2e223e19cc556ab5"><img alt="复制文件到User文件夹" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E6%96%87%E4%BB%B6%E5%88%B0User%E6%96%87%E4%BB%B6%E5%A4%B9%E7%BB%93%E6%9E%9C.png"></a></p>
+</li>
+<li>
+<p><strong>2.3.1</strong> 从<strong>D:\STM32F103\STM32入门教程资料\固件库\STM32F10x_StdPeriph_Lib_V3.5.0\Project\STM32F10x_StdPeriph_Template</strong> 文件中复制<strong>stm32f10x_conf.h</strong>（配置库函数头文件包含关系）/<strong>stm32f10x_it.c</strong>/<strong>stm32f10x_it.h</strong>（中断函数）到<strong>User</strong>文件夹中。</p>
+<p><a href="#R-image-6378c06ea168ecc2868504309571a188" class="lightbox-link"><img alt="复制文件到User文件夹" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E6%96%87%E4%BB%B6%E5%88%B0User%E6%96%87%E4%BB%B6%E5%A4%B9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6378c06ea168ecc2868504309571a188"><img alt="复制文件到User文件夹" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%8D%E5%88%B6%E6%96%87%E4%BB%B6%E5%88%B0User%E6%96%87%E4%BB%B6%E5%A4%B9.png"></a></p>
+</li>
+</ul>
+<h4 id="343-工程分组配置">3.4.3 工程分组配置</h4>
+<ul>
+<li>
+<p><strong>3.1</strong> 在<strong>Keil</strong>中添加工程分组<strong>Library</strong>，然后向<strong>Library</strong>中添加文件夹<strong>Library</strong>中的全部文件，最后点击<strong>OK</strong>。</p>
+<p><a href="#R-image-72aad302eed23b857e3fd0331415c161" class="lightbox-link"><img alt="在工程组Library中添加文件夹Library中的全部文件" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%90%91%E5%B7%A5%E7%A8%8BLibrary%E4%B8%AD%E6%B7%BB%E5%8A%A0%E6%96%87%E4%BB%B6%E5%A4%B9Library%E4%B8%AD%E7%9A%84%E5%AF%B9%E5%BA%94%E6%96%87%E4%BB%B6.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-72aad302eed23b857e3fd0331415c161"><img alt="在工程组Library中添加文件夹Library中的全部文件" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%90%91%E5%B7%A5%E7%A8%8BLibrary%E4%B8%AD%E6%B7%BB%E5%8A%A0%E6%96%87%E4%BB%B6%E5%A4%B9Library%E4%B8%AD%E7%9A%84%E5%AF%B9%E5%BA%94%E6%96%87%E4%BB%B6.png"></a></p>
+</li>
+<li>
+<p><strong>3.2</strong> 在工程组<strong>User</strong>中添加文件夹<strong>User</strong>中的配置库函数头文件包含关系文件<strong>stm32f10x_conf.h</strong>，以及中断函数文件<strong>stm32f10x_it.c</strong>/<strong>stm32f10x_it.h</strong>，然后点击<strong>OK</strong>。</p>
+<p><a href="#R-image-74d0f225832c70ede87c5ac7f82bc6aa" class="lightbox-link"><img alt="在工程组User中添加文件夹User中的全部文件" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%90%91%E5%B7%A5%E7%A8%8B%E7%BB%84User%E4%B8%AD%E6%B7%BB%E5%8A%A0%E6%96%87%E4%BB%B6%E5%A4%B9User%E4%B8%AD%E7%9A%84%E5%AF%B9%E5%BA%94%E6%96%87%E4%BB%B6.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-74d0f225832c70ede87c5ac7f82bc6aa"><img alt="在工程组User中添加文件夹User中的全部文件" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%90%91%E5%B7%A5%E7%A8%8B%E7%BB%84User%E4%B8%AD%E6%B7%BB%E5%8A%A0%E6%96%87%E4%BB%B6%E5%A4%B9User%E4%B8%AD%E7%9A%84%E5%AF%B9%E5%BA%94%E6%96%87%E4%BB%B6.png"></a></p>
+</li>
+</ul>
+<h4 id="344-工程选项配置">3.4.4 工程选项配置</h4>
+<ul>
+<li>
+<p><strong>C/C++</strong>：在<strong>Include Paths</strong>中添加头文件所在文件夹路径</p>
+<p><a href="#R-image-22e1fb4f84f5a7250a5c3a68d194a574" class="lightbox-link"><img alt="在IncludePaths中添加头文件所在文件夹路径" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%9C%A8IncludePaths%E4%B8%AD%E6%B7%BB%E5%8A%A0%E5%A4%B4%E6%96%87%E4%BB%B6Library.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-22e1fb4f84f5a7250a5c3a68d194a574"><img alt="在IncludePaths中添加头文件所在文件夹路径" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%9C%A8IncludePaths%E4%B8%AD%E6%B7%BB%E5%8A%A0%E5%A4%B4%E6%96%87%E4%BB%B6Library.png"></a></p>
+</li>
+<li>
+<p><strong>C/C++</strong>：在<strong>Include Paths</strong>中添加所有头文件所在文件夹路径；在<strong>stm32f10x_conf.h</strong>找到&quot;USE_STDPERIPH_DRIVER&quot;并在 <strong>Define</strong> 中输入 <strong>USE_STDPERIPH_DRIVER</strong>
+<a href="#R-image-741bdf41810528464b9a107e6d5c454d" class="lightbox-link"><img alt="在Define中输入&quot;USE_STDPERIPH_DRIVER&quot;" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%9C%A8Define%E4%B8%AD%E8%BE%93%E5%85%A5USE_STDPERIPH_DRIVER.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-741bdf41810528464b9a107e6d5c454d"><img alt="在Define中输入&quot;USE_STDPERIPH_DRIVER&quot;" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%9C%A8Define%E4%B8%AD%E8%BE%93%E5%85%A5USE_STDPERIPH_DRIVER.png"></a></p>
+</li>
+</ul>
+<h4 id="345-连接对应硬件电路">3.4.5 连接对应硬件电路</h4>
+<p><a href="#R-image-66c378d1d34eaf34a155f33df7eba233" class="lightbox-link"><img alt="连接对应硬件电路" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%9F%BA%E7%A1%80%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-66c378d1d34eaf34a155f33df7eba233"><img alt="连接对应硬件电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%9F%BA%E7%A1%80%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png"></a></p>
+<h4 id="346-工程编译下载测试">3.4.6 工程编译下载测试</h4>
+<ul>
+<li><strong>6.1</strong> 在<strong>main.c</strong>中使用库函数编写代码编译下载测试。</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span> <span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // Device header</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/*开启时钟*/</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOC, ENABLE);	<span style="color:#75715e">//开启GPIOC的时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>															<span style="color:#75715e">//使用各个外设前必须开启时钟，否则对外设的操作无效
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/*GPIO初始化*/</span>
+</span></span><span style="display:flex;"><span>	GPIO_InitTypeDef GPIO_InitStructure;					<span style="color:#75715e">//定义结构体变量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_Out_PP;		<span style="color:#75715e">//GPIO模式，赋值为推挽输出模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_13;				<span style="color:#75715e">//GPIO引脚，赋值为第13号引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;		<span style="color:#75715e">//GPIO速度，赋值为50MHz
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOC, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);					<span style="color:#75715e">//将赋值后的构体变量传递给GPIO_Init函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>															<span style="color:#75715e">//函数内部会自动根据结构体的参数配置相应寄存器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>															<span style="color:#75715e">//实现GPIOC的初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/*设置GPIO引脚的高低电平*/</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/*若不设置GPIO引脚的电平，则在GPIO初始化为推挽输出后，指定引脚默认输出低电平*/</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">//	GPIO_SetBits(GPIOC, GPIO_Pin_13);						//将PC13引脚设置为高电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOC, GPIO_Pin_13);						<span style="color:#75715e">//将PC13引脚设置为低电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span> 
+</span></span></code></pre></div>
+<p><a href="#R-image-8fa637b5cc903d2fed994c153f8c059b" class="lightbox-link"><img alt="在keil中使用库函数编写代码编译下载测试" class="lazy lightbox figure-image" loading="lazy" src="/images/%E4%BD%BF%E7%94%A8%E5%BA%93%E5%87%BD%E6%95%B0%E7%BC%96%E5%86%99%E4%BB%A3%E7%A0%81%E7%BC%96%E8%AF%91%E4%B8%8B%E8%BD%BD%E6%B5%8B%E8%AF%95.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-8fa637b5cc903d2fed994c153f8c059b"><img alt="在keil中使用库函数编写代码编译下载测试" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E4%BD%BF%E7%94%A8%E5%BA%93%E5%87%BD%E6%95%B0%E7%BC%96%E5%86%99%E4%BB%A3%E7%A0%81%E7%BC%96%E8%AF%91%E4%B8%8B%E8%BD%BD%E6%B5%8B%E8%AF%95.png"></a></p>
+<ul>
+<li>
+<p><strong>6.2</strong> 程序下载成功，PC13引脚输出低电平，LED灯点亮。</p>
+</li>
+<li>
+<p><strong>6.3</strong> 备注：Keil 中 “Debug” 标签页的Enable选项，是用来 <strong>启用 “调试序列 / 调试配置脚本”</strong> 的，它会在下载完成后执行额外的调试相关操作，从而干扰了 “Reset and Run” 的复位流程。需要下载完程序马上复位执行可以关闭。
+<a href="#R-image-e6e25d3328b67dc756895868219174a3" class="lightbox-link"><img alt="在keil中使用 “Reset and Run” 的复位流程" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%9C%A8keil%E4%B8%AD%E4%BD%BF%E7%94%A8ResetandRun.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-e6e25d3328b67dc756895868219174a3"><img alt="在keil中使用 “Reset and Run” 的复位流程" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%9C%A8keil%E4%B8%AD%E4%BD%BF%E7%94%A8ResetandRun.png"></a></p>
+</li>
+</ul>
+<hr>
+<h3 id="35-工程架构">3.5 工程架构</h3>
+<h4 id="keil工程文件结构树">Keil工程文件结构树</h4>
+<p><a href="#R-image-28627372d5ae1b461f3eec14c6d3caa4" class="lightbox-link"><img alt="Keil工程文件结构树" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%B7%A5%E7%A8%8B%E6%9E%B6%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-28627372d5ae1b461f3eec14c6d3caa4"><img alt="Keil工程文件结构树" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%B7%A5%E7%A8%8B%E6%9E%B6%E6%9E%84.png"></a></p>
+<h4 id="stm32标准工程文件组成">STM32标准工程文件组成</h4>
+<ul>
+<li><strong>启动文件</strong>：startup_xx.s（如startup_stm32f10x_md.s）→ 负责复位中断、系统初始化调用、中断向量表定义。</li>
+<li><strong>系统文件</strong>：system_xx.c/.h（如system_stm32f10x.c）→ 定义SystemInit函数（时钟初始化）。</li>
+<li><strong>主文件</strong>：main.c → 定义main函数（程序入口，实现业务逻辑）。</li>
+<li><strong>中断文件</strong>：stm32f10x_it.c/.h → 定义中断处理函数（如EXTI0_IRQHandler）。</li>
+<li><strong>内核文件</strong>：core_cm3.c/.h → Cortex-M3内核寄存器定义与核心函数。</li>
+<li><strong>库文件</strong>：stm32f10x_gpio.c/.h、stm32f10x_usart.c/.h等 → 外设驱动库函数。</li>
+<li><strong>配置文件</strong>：stm32f10x_conf.h → 库函数使能配置（选择需要的外设库）。</li>
+</ul>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu">
+            <li class="parent alwaysopen " data-nav-url="/thirdphase/stm32basics/index.html"><a class="padding" href="/thirdphase/stm32basics/index.html">STM32基础入门</a><ul id="R-subsections-d4763c37759b07c3391f88ab603c4762" class="collapsible-menu">
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html">一、课程基础准备</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">二、STM32核心基础</a></li>
+            <li class="active " data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">三、软件开发基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">四、GPIO通用输入输出口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html">五、C语言基础补充</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html">六、调试与显示模块</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">七、中断系统</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">八、定时器（TIM）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">九、输出比较与PWM</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html">十、输入捕获（IC）与编码器接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">十一、模拟数字转换器（ADC）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html">十二、直接内存访问（DMA）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html">十三、通信接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">十四、RTC实时时钟</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">十五、PWR电源控制</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html">十六、WDG看门狗</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html">十七、FLASH闪存</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/scon/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html">总结</a></li></ul></li></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

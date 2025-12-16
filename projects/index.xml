@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>实战项目 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link>https://jiayouxiong.github.io/projects/index.html</link>
+    <description>从简单到复杂的实战项目，展示嵌入式开发的完整应用</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <atom:link href="https://jiayouxiong.github.io/projects/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>多功能手表项目</title>
+      <link>https://jiayouxiong.github.io/projects/stm32-multifunctional-watch/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/projects/stm32-multifunctional-watch/index.html</guid>
+      <description>一、基础硬件与接线 多功能手表硬件与接线 1. 外设与STM32引脚对应表 外设 引脚类型 STM32引脚 供电/接地 1.3寸OLED显示屏 SDA PB9 VCC=3V3，G=GND SCL PB8 MPU6050（6轴传感器） SDA PB11 VCC=3V3，G=GND SCL PB10 LED灯珠 控制引脚 PB15 VCC=3V3，GND KEY1（按键1） 控制引脚 PB1 GND KEY2（按键2） 控制引脚 PA6 GND KEY3（按键3） 控制引脚 PA4 GND 2. 按键功能定义 上一项：切换选项（向上） 下一项：切换选项（向下） 确定：进入子界面/保存设置 二、核心功能模块 1. 1-1 首页时钟UI （1）显示参数 多功能手表首页时钟UI 0.96寸OLED屏幕规格：分辨率128*64&#xA;界面元素：日期（如2025-5-27）、时间（如08:51:44）、“菜单”按钮、“设置”按钮&#xA;标志位：Clkflag=1、Clkflag=2（时钟状态标识）&#xA;（2）STM32定时器资源与配置 定时器类型： TIM1：高级定时器，总线为APB2 TIM2/TIM3/TIM4：通用定时器，总线为APB1 时基单元组成： ARR（自动重装器）：ARR=10000-1 CNT（计数器）：计数核心 PSC（预分频器）：PSC=7200-1 关键频率计算： 计数器频率：CK_CNT= CK_PSC/(PSC+1)=72M/7200=10000Hz 计数器溢出频率：CK_CNT_OV=CK_CNT/ (ARR+1)=CK_PSC/(PSC+1)/(ARR+1)=72M/720/100=1000Hz 计数器溢出周期T=1/ CK_CNT_OV=1ms 2. 1-2 日期时间设置 多功能手表日期时间设置 （1）界面显示 主显示：日期（2025-5-27）、时间（如08:52:05）、“菜单”“设置”按钮 设置界面：年份（如2025）、月份（如5）、日期（如27）选项，光标定位标识 （2）按键操作流程 Key3按下：确认，进入设置界面 Key2按下：光标下移（切换至日期时间设置入口） Key3按下：确认，进入日期时间设置界面 Key2按下：光标下移，进入“年”选项 年份调整：按Key1（减）或Key2（加）更改年份 Key3按下：保存设置并退出 3. 1-3 滑动菜单界面 多功能手表滑动菜单界面 （1）界面显示 菜单选项（横向滑动切换）：退回键、秒表、手电筒、MPU6050（姿态检测）、游戏、小电视、水平仪 界面标识：GND、VCC、SCL、SDA引脚标注（硬件关联显示） 4. 1-4 秒表 多功能手表秒表界面 （1）界面显示 时间格式：00:00:00.xx（时:分:秒.毫秒） 功能选项：“开始”“停止”“清除”“退回键” （2）按键操作流程 Key3按下：确认，进入秒表界面 Key2按下：光标下移至“开始”选项，触发计时 Key2按下：光标下移至“停止”选项，暂停计时 Key2按下：光标下移至“清除”选项，重置时间为00:00:00 Key2按下：光标回到“退回键”，Key3按下返回滑动菜单 5. 1-5 手电筒 多功能手表手电筒界面 （1）界面显示 功能选项：“ON”（开启）、“OFF”（关闭） 硬件关联：LED灯珠状态同步显示 （2）按键操作流程 Key3按下：确认，进入手电筒界面 Key2按下：光标下移至“OFF”选项（初始状态） Key2按下：光标下移至“ON”选项，点亮LED灯珠（3V3供电） 6. 1-6 MPU6050姿态解算 MPU6050姿态图 （1）MPU6050基础参数 传感器类型：6轴姿态传感器（3轴加速度计+3轴陀螺仪）</description>
+    </item>
+    <item>
+      <title>STM32智能泡菜坛</title>
+      <link>https://jiayouxiong.github.io/projects/stm32-smart-pickle-jars/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/projects/stm32-smart-pickle-jars/index.html</guid>
+      <description>基于STM32微控制器的智能发酵监控系统，用于自动监测和控制泡菜发酵过程中的关键参数</description>
+    </item>
+  </channel>
+</rss>

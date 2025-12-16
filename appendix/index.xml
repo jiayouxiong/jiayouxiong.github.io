@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>附录资源 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link>https://jiayouxiong.github.io/appendix/index.html</link>
+    <description>学习资源、工具下载、参考手册等附录内容</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <atom:link href="https://jiayouxiong.github.io/appendix/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>参考手册</title>
+      <link>https://jiayouxiong.github.io/appendix/manuals/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/appendix/manuals/index.html</guid>
+      <description>嵌入式开发常用参考手册和技术文档</description>
+    </item>
+    <item>
+      <title>工具下载链接</title>
+      <link>https://jiayouxiong.github.io/appendix/downloads/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/appendix/downloads/index.html</guid>
+      <description>嵌入式开发常用工具的下载链接和使用说明</description>
+    </item>
+    <item>
+      <title>学习资源</title>
+      <link>https://jiayouxiong.github.io/appendix/resources/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/appendix/resources/index.html</guid>
+      <description>嵌入式开发学习推荐书籍、视频、网站等资源</description>
+    </item>
+  </channel>
+</rss>

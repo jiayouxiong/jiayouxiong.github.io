@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link>https://jiayouxiong.github.io/index.html</link>
+    <description>记录从零开始学习嵌入式开发的完整历程，分享踩坑经验和实战项目</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <atom:link href="https://jiayouxiong.github.io/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>硬件基础</title>
+      <link>https://jiayouxiong.github.io/hardwarebasics/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/hardwarebasics/index.html</guid>
+      <description>硬件基础知识教程，从基础元件到PCB设计的完整学习路径</description>
+    </item>
+    <item>
+      <title>第一阶段：C语言基础</title>
+      <link>https://jiayouxiong.github.io/firstphase/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/firstphase/index.html</guid>
+      <description>嵌入式开发的基础，全面掌握C语言基础知识和嵌入式环境下的核心应用</description>
+    </item>
+    <item>
+      <title>第二阶段：51单片机</title>
+      <link>https://jiayouxiong.github.io/secondphase/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/secondphase/index.html</guid>
+      <description>从零开始掌握51单片机，建立嵌入式硬件开发的完整认知体系</description>
+    </item>
+    <item>
+      <title>第三阶段：STM32</title>
+      <link>https://jiayouxiong.github.io/thirdphase/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/thirdphase/index.html</guid>
+      <description>进入32位嵌入式世界，从标准库到HAL库全面掌握STM32开发，深入学习外设、传感器与通信协议</description>
+    </item>
+    <item>
+      <title>第四阶段：FreeRTOS</title>
+      <link>https://jiayouxiong.github.io/fourthphase/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/fourthphase/index.html</guid>
+      <description>FreeRTOS实时操作系统学习笔记，包含基础概念、任务管理、中断、内存管理等内容</description>
+    </item>
+    <item>
+      <title>第五阶段：Linux</title>
+      <link>https://jiayouxiong.github.io/fifthphase/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/fifthphase/index.html</guid>
+      <description>迈入系统级开发，掌握Linux应用开发、驱动开发、交叉编译</description>
+    </item>
+    <item>
+      <title>实战项目</title>
+      <link>https://jiayouxiong.github.io/projects/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/projects/index.html</guid>
+      <description>从简单到复杂的实战项目，展示嵌入式开发的完整应用</description>
+    </item>
+    <item>
+      <title>问题库</title>
+      <link>https://jiayouxiong.github.io/troubleshooting/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/troubleshooting/index.html</guid>
+      <description>常见问题排查和解决方案，硬件Bug、软件报错、调试技巧</description>
+    </item>
+    <item>
+      <title>附录资源</title>
+      <link>https://jiayouxiong.github.io/appendix/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/appendix/index.html</guid>
+      <description>学习资源、工具下载、参考手册等附录内容</description>
+    </item>
+    <item>
+      <title>学习总结与未来规划</title>
+      <link>https://jiayouxiong.github.io/learning-summary/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/learning-summary/index.html</guid>
+      <description>嵌入式开发学习历程总结和未来发展规划</description>
+    </item>
+  </channel>
+</rss>

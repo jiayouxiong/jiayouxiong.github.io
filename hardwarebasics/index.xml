@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>硬件基础 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link>https://jiayouxiong.github.io/hardwarebasics/index.html</link>
+    <description>硬件基础知识教程，从基础元件到PCB设计的完整学习路径</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <atom:link href="https://jiayouxiong.github.io/hardwarebasics/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>01. 基础电子元件（核心基础）</title>
+      <link>https://jiayouxiong.github.io/hardwarebasics/01_basic-components/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/hardwarebasics/01_basic-components/index.html</guid>
+      <description>学习基础电子元件的特性、参数和应用场景</description>
+    </item>
+    <item>
+      <title>02. 核心电路原理（基础应用）</title>
+      <link>https://jiayouxiong.github.io/hardwarebasics/02_core-circuits/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/hardwarebasics/02_core-circuits/index.html</guid>
+      <description>学习滤波、整流、稳压、开关电源等核心电路原理</description>
+    </item>
+    <item>
+      <title>03. 实用应用电路（进阶应用）</title>
+      <link>https://jiayouxiong.github.io/hardwarebasics/03_application-circuits/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/hardwarebasics/03_application-circuits/index.html</guid>
+      <description>学习电流检测、恒流源、智能控制等实用电路设计</description>
+    </item>
+    <item>
+      <title>04. 电路设计安全</title>
+      <link>https://jiayouxiong.github.io/hardwarebasics/04_circuit-safety/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/hardwarebasics/04_circuit-safety/index.html</guid>
+      <description>了解电路设计中的安全注意事项和防护电路设计</description>
+    </item>
+    <item>
+      <title>05. PCB设计与立创EDA专业版</title>
+      <link>https://jiayouxiong.github.io/hardwarebasics/05_pcb-design/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/hardwarebasics/05_pcb-design/index.html</guid>
+      <description>学习PCB设计基础知识和立创EDA专业版的使用</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="学习滤波、整流、稳压、开关电源等核心电路原理">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="02. 核心电路原理（基础应用） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="学习滤波、整流、稳压、开关电源等核心电路原理">
+    <meta property="og:url" content="https://jiayouxiong.github.io/hardwarebasics/02_core-circuits/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="02. 核心电路原理（基础应用） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="学习滤波、整流、稳压、开关电源等核心电路原理">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="硬件基础">
+    <meta itemprop="name" content="02. 核心电路原理（基础应用） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="学习滤波、整流、稳压、开关电源等核心电路原理">
+    <meta itemprop="wordCount" content="763">
+    <title>02. 核心电路原理（基础应用） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/hardwarebasics\/02_core-circuits\/index.html';
+      window.relearn.relBasePath='..\/..';
+      window.relearn.relBaseUri='..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/hardwarebasics/02_core-circuits/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#1-滤波电路">1. 滤波电路</a>
+      <ul>
+        <li><a href="#核心知识点">核心知识点</a></li>
+        <li><a href="#滤波类型对比表">滤波类型对比表</a></li>
+        <li><a href="#一阶rc低通滤波电路">一阶RC低通滤波电路</a></li>
+        <li><a href="#一阶rc低通滤波频率响应表">一阶RC低通滤波频率响应表</a></li>
+        <li><a href="#一阶rc高通滤波电路">一阶RC高通滤波电路</a></li>
+        <li><a href="#二阶rc低通滤波电路">二阶RC低通滤波电路</a></li>
+        <li><a href="#lc低通滤波电路">LC低通滤波电路</a></li>
+        <li><a href="#π型滤波电路">π型滤波电路</a></li>
+        <li><a href="#有源低通滤波电路sallen-key型">有源低通滤波电路（Sallen-Key型）</a></li>
+        <li><a href="#滤波电路设计要点">滤波电路设计要点</a></li>
+        <li><a href="#典型应用案例">典型应用案例</a></li>
+      </ul>
+    </li>
+    <li><a href="#2-整流与稳压电路">2. 整流与稳压电路</a>
+      <ul>
+        <li><a href="#核心知识点-1">核心知识点</a></li>
+        <li><a href="#整流电路类型对比表">整流电路类型对比表</a></li>
+        <li><a href="#21-半波整流电路">2.1 半波整流电路</a></li>
+        <li><a href="#22-桥式整流电路">2.2 桥式整流电路</a></li>
+        <li><a href="#23-滤波电容对整流电路的影响">2.3 滤波电容对整流电路的影响</a></li>
+        <li><a href="#稳压电路类型对比表">稳压电路类型对比表</a></li>
+        <li><a href="#24-并联型稳压电路">2.4 并联型稳压电路</a></li>
+        <li><a href="#25-三端稳压器电路">2.5 三端稳压器电路</a></li>
+        <li><a href="#26-可调三端稳压器电路lm317">2.6 可调三端稳压器电路（LM317）</a></li>
+        <li><a href="#27-开关型稳压电路buck降压型">2.7 开关型稳压电路（BUCK降压型）</a></li>
+        <li><a href="#稳压电路设计要点">稳压电路设计要点</a></li>
+        <li><a href="#典型应用案例-1">典型应用案例</a></li>
+      </ul>
+    </li>
+    <li><a href="#3-开关电源电路">3. 开关电源电路</a>
+      <ul>
+        <li><a href="#核心知识点-2">核心知识点</a></li>
+        <li><a href="#开关电源类型对比表">开关电源类型对比表</a></li>
+        <li><a href="#31-buck降压型开关电源">3.1 BUCK降压型开关电源</a></li>
+        <li><a href="#32-boost升压型开关电源">3.2 BOOST升压型开关电源</a></li>
+        <li><a href="#33-buck-boost升降压型开关电源">3.3 BUCK-BOOST升降压型开关电源</a></li>
+        <li><a href="#34-反激式开关电源flyback">3.4 反激式开关电源(Flyback)</a></li>
+        <li><a href="#35-电荷泵电路">3.5 电荷泵电路</a></li>
+        <li><a href="#36-开关电源控制方式">3.6 开关电源控制方式</a></li>
+        <li><a href="#开关电源设计要点">开关电源设计要点</a></li>
+        <li><a href="#典型应用案例-2">典型应用案例</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/hardwarebasics/index.html"><span itemprop="name">硬件基础</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">02. 核心电路原理（基础应用）</span><meta itemprop="position" content="3"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/hardwarebasics/01_basic-components/index.html" title="01. 基础电子元件（核心基础） (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/hardwarebasics/03_application-circuits/index.html" title="03. 实用应用电路（进阶应用） (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable hardwarebasics" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="02-核心电路原理基础应用">02. 核心电路原理（基础应用）</h1>
+
+<h2 id="1-滤波电路">1. 滤波电路</h2>
+<h3 id="核心知识点">核心知识点</h3>
+<h4 id="11-低通滤波">1.1 低通滤波</h4>
+<ul>
+<li><strong>定义</strong>：允许低频信号通过，阻止高频信号通过的电路</li>
+<li><strong>作用</strong>：滤除高频噪声，保留低频有用信号</li>
+</ul>
+<h3 id="滤波类型对比表">滤波类型对比表</h3>
+<table>
+  <thead>
+      <tr>
+          <th>滤波类型</th>
+          <th>结构</th>
+          <th>优点</th>
+          <th>缺点</th>
+          <th>适用场景</th>
+          <th>截止频率公式</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>RC低通</td>
+          <td>R+C</td>
+          <td>结构简单、成本低</td>
+          <td>损耗大、效率低</td>
+          <td>小信号、低电流</td>
+          <td>fc=1/(2πRC)</td>
+      </tr>
+      <tr>
+          <td>LC低通</td>
+          <td>L+C</td>
+          <td>滤波效果好、损耗小</td>
+          <td>体积大、成本高</td>
+          <td>大电流、高效率</td>
+          <td>fc=1/(2π√(LC))</td>
+      </tr>
+      <tr>
+          <td>π型低通</td>
+          <td>C+L+C</td>
+          <td>滤波效果优异</td>
+          <td>结构复杂</td>
+          <td>高质量电源</td>
+          <td>多级滤波</td>
+      </tr>
+      <tr>
+          <td>有源低通</td>
+          <td>运放+RC</td>
+          <td>增益可调、滤波效果好</td>
+          <td>需要电源、成本高</td>
+          <td>精密电路</td>
+          <td>fc=1/(2πRC)</td>
+      </tr>
+      <tr>
+          <td>RC高通</td>
+          <td>C+R</td>
+          <td>结构简单、成本低</td>
+          <td>低频损耗大</td>
+          <td>信号耦合</td>
+          <td>fc=1/(2πRC)</td>
+      </tr>
+      <tr>
+          <td>LC高通</td>
+          <td>L+C</td>
+          <td>高频损耗小</td>
+          <td>低频效率低</td>
+          <td>高频信号处理</td>
+          <td>fc=1/(2π√(LC))</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="一阶rc低通滤波电路">一阶RC低通滤波电路</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>低频信号：电容容抗大，大部分信号通过电阻到输出端</li>
+<li>高频信号：电容容抗小，大部分信号被电容旁路到地</li>
+<li>截止频率：fc=1/(2πRC)，此时输出电压为输入电压的0.707倍(-3dB)</li>
+<li>频率响应：
+<ul>
+<li>f &laquo; fc：输出电压≈输入电压（放大倍数≈1）</li>
+<li>f = fc：输出电压=0.707×输入电压</li>
+<li>f &raquo; fc：输出电压随频率增加而迅速衰减</li>
+</ul>
+</li>
+</ul>
+<h3 id="一阶rc低通滤波频率响应表">一阶RC低通滤波频率响应表</h3>
+<table>
+  <thead>
+      <tr>
+          <th>f/fc</th>
+          <th>放大倍数(Av)</th>
+          <th>衰减(dB)</th>
+          <th>相位(度)</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>0.01</td>
+          <td>0.99995</td>
+          <td>-0.0004</td>
+          <td>-0.57</td>
+      </tr>
+      <tr>
+          <td>0.1</td>
+          <td>0.99504</td>
+          <td>-0.043</td>
+          <td>-5.71</td>
+      </tr>
+      <tr>
+          <td>0.5</td>
+          <td>0.89443</td>
+          <td>-1.0</td>
+          <td>-26.57</td>
+      </tr>
+      <tr>
+          <td>1.0</td>
+          <td>0.70711</td>
+          <td>-3.0</td>
+          <td>-45.0</td>
+      </tr>
+      <tr>
+          <td>2.0</td>
+          <td>0.44721</td>
+          <td>-7.0</td>
+          <td>-63.43</td>
+      </tr>
+      <tr>
+          <td>10.0</td>
+          <td>0.09950</td>
+          <td>-20.0</td>
+          <td>-84.29</td>
+      </tr>
+      <tr>
+          <td>100.0</td>
+          <td>0.00999</td>
+          <td>-40.0</td>
+          <td>-89.43</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="一阶rc高通滤波电路">一阶RC高通滤波电路</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>低频信号：电容容抗大，信号衰减严重</li>
+<li>高频信号：电容容抗小，大部分信号通过电容到输出端</li>
+<li>截止频率：fc=1/(2πRC)，此时输出电压为输入电压的0.707倍(-3dB)</li>
+<li>频率响应：
+<ul>
+<li>f &laquo; fc：输出电压随频率降低而迅速衰减</li>
+<li>f = fc：输出电压=0.707×输入电压</li>
+<li>f &raquo; fc：输出电压≈输入电压（放大倍数≈1）</li>
+</ul>
+</li>
+</ul>
+<h3 id="二阶rc低通滤波电路">二阶RC低通滤波电路</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>由两级一阶RC低通滤波级联而成</li>
+<li>滤波效果更好，频率响应更陡峭</li>
+<li>截止频率：fc≈1/(2π√(R1R2C1C2))（当R1=R2=R，C1=C2=C时，fc≈1/(2πRC√2)）</li>
+<li>二阶滤波在截止频率处衰减更明显，高频衰减速率约为-40dB/十倍频</li>
+</ul>
+<h3 id="lc低通滤波电路">LC低通滤波电路</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>电感阻碍高频电流，电容旁路高频信号</li>
+<li>滤波效果优于RC滤波，损耗小</li>
+<li>截止频率：fc=1/(2π√(LC))</li>
+<li>特点：
+<ul>
+<li>负载能力强</li>
+<li>适合大电流应用</li>
+<li>无能量损耗（理想情况下）</li>
+<li>可能出现谐振现象</li>
+</ul>
+</li>
+</ul>
+<h3 id="π型滤波电路">π型滤波电路</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>由电容、电感、电容组成的π型结构</li>
+<li>输入侧电容C1滤除高频噪声</li>
+<li>电感L阻止剩余高频信号</li>
+<li>输出侧电容C2进一步滤波</li>
+<li>滤波效果极佳，适合高质量电源滤波</li>
+</ul>
+<h3 id="有源低通滤波电路sallen-key型">有源低通滤波电路（Sallen-Key型）</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>运放接成同相放大结构</li>
+<li>提供增益：A=1+R2/R1</li>
+<li>具有更好的滤波特性和增益控制</li>
+<li>截止频率：fc=1/(2π√(C1C2R1R2))（当R1=R2=R，C1=C2=C时）</li>
+</ul>
+<h3 id="滤波电路设计要点">滤波电路设计要点</h3>
+<ol>
+<li>
+<p><strong>截止频率选择</strong>：</p>
+<ul>
+<li>根据需要保留和滤除的信号频率确定</li>
+<li>有用信号频率应远低于截止频率（低通）或远高于截止频率（高通）</li>
+</ul>
+</li>
+<li>
+<p><strong>元件参数计算</strong>：</p>
+<ul>
+<li>电阻通常选择1kΩ-100kΩ范围</li>
+<li>电容通常选择1nF-1μF范围</li>
+<li>电感值根据电流和频率选择</li>
+</ul>
+</li>
+<li>
+<p><strong>滤波阶数</strong>：</p>
+<ul>
+<li>一阶滤波：衰减率约为-20dB/十倍频</li>
+<li>二阶滤波：衰减率约为-40dB/十倍频</li>
+<li>高阶滤波：衰减率更高，但电路更复杂</li>
+</ul>
+</li>
+<li>
+<p><strong>实际应用考虑</strong>：</p>
+<ul>
+<li>考虑元件公差影响</li>
+<li>高频应用注意寄生参数</li>
+<li>大电流应用考虑功率损耗</li>
+<li>精密应用选择低噪声元件</li>
+</ul>
+</li>
+</ol>
+<h3 id="典型应用案例">典型应用案例</h3>
+<ol>
+<li>
+<p><strong>电源滤波</strong>：</p>
+<ul>
+<li>应用：直流稳压电源输出滤波</li>
+<li>电路：π型滤波或LC滤波</li>
+<li>目的：消除纹波，提供稳定直流电压</li>
+</ul>
+</li>
+<li>
+<p><strong>音频滤波</strong>：</p>
+<ul>
+<li>应用：音频信号处理</li>
+<li>电路：有源低通/高通滤波器</li>
+<li>目的：分离不同频率的音频信号</li>
+</ul>
+</li>
+<li>
+<p><strong>信号去噪</strong>：</p>
+<ul>
+<li>应用：传感器信号处理</li>
+<li>电路：RC低通滤波</li>
+<li>目的：去除高频噪声干扰</li>
+</ul>
+</li>
+<li>
+<p><strong>信号耦合</strong>：</p>
+<ul>
+<li>应用：前后级电路连接</li>
+<li>电路：RC高通滤波</li>
+<li>目的：隔离直流，传递交流信号</li>
+</ul>
+</li>
+</ol>
+<h2 id="2-整流与稳压电路">2. 整流与稳压电路</h2>
+<h3 id="核心知识点-1">核心知识点</h3>
+<h3 id="整流电路类型对比表">整流电路类型对比表</h3>
+<table>
+  <thead>
+      <tr>
+          <th>整流类型</th>
+          <th>电路结构</th>
+          <th>二极管数量</th>
+          <th>输出电压有效值</th>
+          <th>输出波纹</th>
+          <th>效率</th>
+          <th>适用场景</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>半波整流</td>
+          <td>1个二极管</td>
+          <td>1</td>
+          <td>0.45×Vin</td>
+          <td>大</td>
+          <td>45%</td>
+          <td>小电流、低成本</td>
+      </tr>
+      <tr>
+          <td>全波整流</td>
+          <td>2个二极管+中心抽头变压器</td>
+          <td>2</td>
+          <td>0.9×Vin</td>
+          <td>中</td>
+          <td>90%</td>
+          <td>中等电流</td>
+      </tr>
+      <tr>
+          <td>桥式整流</td>
+          <td>4个二极管</td>
+          <td>4</td>
+          <td>0.9×Vin</td>
+          <td>中</td>
+          <td>90%</td>
+          <td>广泛应用</td>
+      </tr>
+      <tr>
+          <td>倍压整流</td>
+          <td>多个二极管+多个电容</td>
+          <td>≥2</td>
+          <td>n×0.45×Vin</td>
+          <td>大</td>
+          <td>低</td>
+          <td>高电压、小电流</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="21-半波整流电路">2.1 半波整流电路</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>交流信号正半周：二极管正向导通，电流流向负载</li>
+<li>交流信号负半周：二极管反向截止，无电流输出</li>
+<li>输出波形：仅包含交流信号的正半周</li>
+<li>输出电压有效值：Vout(DC) = 0.45 × Vin(AC)</li>
+</ul>
+<h3 id="22-桥式整流电路">2.2 桥式整流电路</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>交流信号正半周：二极管D1和D3导通，D2和D4截止</li>
+<li>交流信号负半周：二极管D2和D4导通，D1和D3截止</li>
+<li>负载上始终得到单方向的电流</li>
+<li>输出电压有效值：Vout(DC) = 0.9 × Vin(AC)</li>
+<li>特点：无需中心抽头变压器，效率高</li>
+</ul>
+<h3 id="23-滤波电容对整流电路的影响">2.3 滤波电容对整流电路的影响</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>电容在二极管导通时充电，在二极管截止时放电</li>
+<li>放电时间常数：τ = R_L × C</li>
+<li>电容容量越大，输出电压越平稳</li>
+<li>带滤波电容的桥式整流输出电压：Vout(DC) ≈ 1.2 × Vin(AC)</li>
+<li>波纹电压：ΔV = I_L / (2 × f × C)，其中f为交流信号频率</li>
+</ul>
+<h3 id="稳压电路类型对比表">稳压电路类型对比表</h3>
+<table>
+  <thead>
+      <tr>
+          <th>稳压类型</th>
+          <th>核心元件</th>
+          <th>效率</th>
+          <th>输出电压范围</th>
+          <th>纹波抑制</th>
+          <th>适用功率</th>
+          <th>特点</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>并联稳压</td>
+          <td>稳压二极管</td>
+          <td>低</td>
+          <td>固定</td>
+          <td>中</td>
+          <td>小功率</td>
+          <td>结构简单</td>
+      </tr>
+      <tr>
+          <td>线性稳压</td>
+          <td>三端稳压器</td>
+          <td>中</td>
+          <td>固定或可调</td>
+          <td>高</td>
+          <td>中功率</td>
+          <td>输出稳定</td>
+      </tr>
+      <tr>
+          <td>开关稳压</td>
+          <td>开关管+电感+电容</td>
+          <td>高</td>
+          <td>可调</td>
+          <td>低</td>
+          <td>大功率</td>
+          <td>效率高</td>
+      </tr>
+      <tr>
+          <td>LDO稳压</td>
+          <td>低压差稳压器</td>
+          <td>中高</td>
+          <td>固定或可调</td>
+          <td>高</td>
+          <td>中小功率</td>
+          <td>压差小</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="24-并联型稳压电路">2.4 并联型稳压电路</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>稳压二极管D_z工作在反向击穿区</li>
+<li>当输入电压或负载变化时，稳压管电流变化，使限流电阻R上的压降变化</li>
+<li>从而保持输出电压基本稳定</li>
+<li>输出电压：Vout ≈ V_z（稳压管稳定电压）</li>
+<li>限流电阻选择：R = (Vin - V_z) / (I_z + I_L)</li>
+</ul>
+<h3 id="25-三端稳压器电路">2.5 三端稳压器电路</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>78xx系列为固定正电压输出，79xx系列为固定负电压输出</li>
+<li>输入电容C1（1μF）用于抑制高频干扰</li>
+<li>输出电容C2（0.1μF）用于改善负载响应</li>
+<li>典型参数：
+<ul>
+<li>输入电压范围：Vout + 2V 至 35V</li>
+<li>输出电流：典型值1A（7805）</li>
+<li>输出电压误差：±2%</li>
+<li>纹波抑制比：约80dB</li>
+</ul>
+</li>
+</ul>
+<h3 id="26-可调三端稳压器电路lm317">2.6 可调三端稳压器电路（LM317）</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>ADJ端与输出端之间电压约为1.25V</li>
+<li>输出电压计算公式：Vout = 1.25V × (1 + R2/R1) + I_adj × R2</li>
+<li>忽略I_adj时：Vout ≈ 1.25V × (1 + R2/R1)</li>
+<li>电阻选择：R1通常取120Ω-1kΩ，R2根据所需输出电压调整</li>
+</ul>
+<h3 id="27-开关型稳压电路buck降压型">2.7 开关型稳压电路（BUCK降压型）</h3>
+<p><strong>工作原理</strong>：</p>
+<ul>
+<li>控制电路调节开关管Q的导通和截止时间</li>
+<li>当Q导通时：电感L储能，电容C充电，二极管D截止</li>
+<li>当Q截止时：电感L释放能量，二极管D导通，电容C放电维持输出</li>
+<li>输出电压：Vout = D × Vin，其中D为占空比（0 &lt; D &lt; 1）</li>
+<li>效率可达85%-95%，远高于线性稳压器</li>
+</ul>
+<h3 id="稳压电路设计要点">稳压电路设计要点</h3>
+<ol>
+<li>
+<p><strong>元件选型</strong>：</p>
+<ul>
+<li>并联稳压：选择合适的稳压二极管（稳定电压、功率）</li>
+<li>线性稳压：确保输入电压大于输出电压2V以上</li>
+<li>开关稳压：注意电感饱和电流、二极管反向恢复时间</li>
+</ul>
+</li>
+<li>
+<p><strong>散热考虑</strong>：</p>
+<ul>
+<li>线性稳压器功耗：P = (Vin - Vout) × Iout</li>
+<li>大功率应用需使用散热片</li>
+<li>开关稳压器温度主要由开关管和电感决定</li>
+</ul>
+</li>
+<li>
+<p><strong>输入输出电容</strong>：</p>
+<ul>
+<li>输入电容：滤除输入纹波，防止自激</li>
+<li>输出电容：改善负载响应，降低输出纹波</li>
+</ul>
+</li>
+<li>
+<p><strong>保护电路</strong>：</p>
+<ul>
+<li>过流保护：使用保险丝或限流电阻</li>
+<li>过压保护：使用TVS二极管或稳压管</li>
+<li>短路保护：稳压器内部通常有短路保护功能</li>
+</ul>
+</li>
+</ol>
+<h3 id="典型应用案例-1">典型应用案例</h3>
+<ol>
+<li>
+<p><strong>线性稳压电源</strong>：</p>
+<ul>
+<li>应用：精密仪器、模拟电路供电</li>
+<li>电路：桥式整流 + 滤波电容 + 78xx稳压器</li>
+<li>特点：输出稳定，纹波小，噪声低</li>
+</ul>
+</li>
+<li>
+<p><strong>开关电源</strong>：</p>
+<ul>
+<li>应用：大功率供电、电池充电</li>
+<li>电路：高频变压器 + 桥式整流 + 开关稳压芯片</li>
+<li>特点：效率高，体积小</li>
+</ul>
+</li>
+<li>
+<p><strong>可调稳压电源</strong>：</p>
+<ul>
+<li>应用：实验室测试、调试电路</li>
+<li>电路：LM317 + 可调电阻</li>
+<li>特点：输出电压可调，使用灵活</li>
+</ul>
+</li>
+<li>
+<p><strong>LDO低压差稳压</strong>：</p>
+<ul>
+<li>应用：电池供电设备、便携式电子产品</li>
+<li>电路：LDO芯片（如HT7533）</li>
+<li>特点：输入输出压差小，静态电流小</li>
+</ul>
+</li>
+</ol>
+<h2 id="3-开关电源电路">3. 开关电源电路</h2>
+<h3 id="核心知识点-2">核心知识点</h3>
+<h3 id="开关电源类型对比表">开关电源类型对比表</h3>
+<table>
+  <thead>
+      <tr>
+          <th>拓扑结构</th>
+          <th>输入输出关系</th>
+          <th>效率</th>
+          <th>输出电流能力</th>
+          <th>复杂度</th>
+          <th>主要应用</th>
+          <th>特点</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>BUCK降压型</td>
+          <td>Vout &lt; Vin</td>
+          <td>85-95%</td>
+          <td>高</td>
+          <td>中等</td>
+          <td>降压稳压</td>
+          <td>结构简单，效率高</td>
+      </tr>
+      <tr>
+          <td>BOOST升压型</td>
+          <td>Vout &gt; Vin</td>
+          <td>80-95%</td>
+          <td>中等</td>
+          <td>中等</td>
+          <td>LED驱动，电池供电</td>
+          <td>可升压，电感储能</td>
+      </tr>
+      <tr>
+          <td>BUCK-BOOST升降压型</td>
+          <td>Vout ≠ Vin</td>
+          <td>80-90%</td>
+          <td>中等</td>
+          <td>较高</td>
+          <td>电池充电，逆变器</td>
+          <td>输出可高于或低于输入</td>
+      </tr>
+      <tr>
+          <td>反激式(Flyback)</td>
+          <td>隔离，Vout可变</td>
+          <td>70-90%</td>
+          <td>中等</td>
+          <td>中等</td>
+          <td>多路输出，适配器</td>
+          <td>隔离输出，单变压器</td>
+      </tr>
+      <tr>
+          <td>正激式(Forward)</td>
+          <td>隔离，Vout可变</td>
+          <td>75-95%</td>
+          <td>高</td>
+          <td>高</td>
+          <td>大功率电源</td>
+          <td>隔离输出，效率高</td>
+      </tr>
+      <tr>
+          <td>电荷泵</td>
+          <td>Vout=±n×Vin</td>
+          <td>60-85%</td>
+          <td>低</td>
+          <td>低</td>
+          <td>小功率，小尺寸</td>
+          <td>无电感，噪音小</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="31-buck降压型开关电源">3.1 BUCK降压型开关电源</h3>
+<p><strong>工作原理</strong>：</p>
+<ol>
+<li>
+<p><strong>导通阶段（开关Q闭合）</strong>：</p>
+<ul>
+<li>电流路径：Vin → Q → L → 负载 → GND</li>
+<li>电感L储能，电流线性增加：V_L = Vin - Vout</li>
+<li>电容C充电，维持输出电压</li>
+</ul>
+</li>
+<li>
+<p><strong>截止阶段（开关Q断开）</strong>：</p>
+<ul>
+<li>电感L产生反电动势：V_L = -Vout - V_D</li>
+<li>续流二极管D导通，提供电流通路</li>
+<li>电流路径：L → 负载 → D → L</li>
+<li>电容C放电，维持输出电压</li>
+</ul>
+</li>
+</ol>
+<p><strong>关键公式</strong>：</p>
+<ul>
+<li>理想情况下输出电压：Vout = D × Vin，其中D为占空比(D = ton / T)</li>
+<li>临界电感值：L_crit = (1-D) × R × T / (2 × D)</li>
+<li>输出纹波电压：ΔVout ≈ (Iout × T) / (8 × L × C) × (1-D)^2</li>
+</ul>
+<p><strong>元件选择要点</strong>：</p>
+<ul>
+<li>MOSFET：考虑导通电阻(Rds(on))、最大电流、耐压值</li>
+<li>二极管：使用快恢复二极管或肖特基二极管，降低反向恢复损耗</li>
+<li>电感：选择合适的感值和饱和电流，确保在最大负载下不饱和</li>
+<li>电容：选择低ESR的电容，减小纹波</li>
+</ul>
+<h3 id="32-boost升压型开关电源">3.2 BOOST升压型开关电源</h3>
+<p><strong>工作原理</strong>：</p>
+<ol>
+<li>
+<p><strong>导通阶段（开关Q闭合）</strong>：</p>
+<ul>
+<li>电流路径：Vin → L → Q → GND</li>
+<li>电感L储能，电流线性增加：V_L = Vin</li>
+<li>二极管D反向截止，电容C向负载放电维持输出</li>
+</ul>
+</li>
+<li>
+<p><strong>截止阶段（开关Q断开）</strong>：</p>
+<ul>
+<li>电感L产生反电动势，与Vin叠加：V_L + Vin</li>
+<li>二极管D正向导通，电流路径：Vin → L → D → C → 负载 → GND</li>
+<li>电感L释放能量，电容C充电，向负载供电</li>
+</ul>
+</li>
+</ol>
+<p><strong>关键公式</strong>：</p>
+<ul>
+<li>理想情况下输出电压：Vout = Vin / (1-D)，其中D为占空比</li>
+<li>临界电感值：L_crit = (1-D)^2 × R × T / (2 × D)</li>
+<li>输出纹波电压：ΔVout ≈ (Iout × T × (1-D)^2) / (8 × L × C × D^2)</li>
+</ul>
+<p><strong>元件选择要点</strong>：</p>
+<ul>
+<li>MOSFET：考虑最大电流和耐压值</li>
+<li>二极管：使用快恢复或肖特基二极管，耐压应高于输出电压</li>
+<li>电感：感值较小，饱和电流大</li>
+<li>电容：容量根据负载电流和纹波要求选择</li>
+</ul>
+<h3 id="33-buck-boost升降压型开关电源">3.3 BUCK-BOOST升降压型开关电源</h3>
+<p><strong>工作原理</strong>：</p>
+<ol>
+<li>
+<p><strong>导通阶段（开关Q闭合）</strong>：</p>
+<ul>
+<li>电流路径：Vin → Q → L → GND</li>
+<li>电感L储能，电流线性增加：V_L = Vin</li>
+</ul>
+</li>
+<li>
+<p><strong>截止阶段（开关Q断开）</strong>：</p>
+<ul>
+<li>电感L产生反电动势：V_L = -Vout - V_D</li>
+<li>二极管D导通，电流路径：L → D → C → 负载 → L</li>
+<li>电感释放能量，电容充电，向负载供电</li>
+</ul>
+</li>
+</ol>
+<p><strong>关键公式</strong>：</p>
+<ul>
+<li>理想情况下输出电压：Vout = (D × Vin) / (1-D)</li>
+<li>输出电压可高于或低于输入电压，取决于占空比</li>
+</ul>
+<h3 id="34-反激式开关电源flyback">3.4 反激式开关电源(Flyback)</h3>
+<p><strong>工作原理</strong>：</p>
+<ol>
+<li>
+<p><strong>导通阶段（开关Q闭合）</strong>：</p>
+<ul>
+<li>原边电流增加，变压器储能</li>
+<li>副边感应电压使二极管D截止</li>
+<li>电容C向负载放电维持输出</li>
+</ul>
+</li>
+<li>
+<p><strong>截止阶段（开关Q断开）</strong>：</p>
+<ul>
+<li>副边感应电压反向，二极管D导通</li>
+<li>变压器释放能量，向电容C充电并向负载供电</li>
+</ul>
+</li>
+</ol>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>提供电气隔离</li>
+<li>可实现多路输出</li>
+<li>适合中小功率应用</li>
+<li>变压器兼作储能电感</li>
+</ul>
+<h3 id="35-电荷泵电路">3.5 电荷泵电路</h3>
+<p><strong>工作原理</strong>：</p>
+<ol>
+<li>
+<p><strong>充电阶段（S1, S3闭合；S2, S4断开）</strong>：</p>
+<ul>
+<li>C1充电至Vin</li>
+<li>C2保持输出电压</li>
+</ul>
+</li>
+<li>
+<p><strong>转移阶段（S2, S4闭合；S1, S3断开）</strong>：</p>
+<ul>
+<li>C1与C2串联，C2充电至Vin</li>
+<li>输出电压Vout = 2 × Vin（倍压模式）</li>
+</ul>
+</li>
+</ol>
+<p><strong>电荷泵类型</strong>：</p>
+<table>
+  <thead>
+      <tr>
+          <th>电荷泵类型</th>
+          <th>输出电压</th>
+          <th>效率</th>
+          <th>适用场景</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>倍压(×2)</td>
+          <td>Vout=2Vin</td>
+          <td>约80%</td>
+          <td>需要2倍输入电压</td>
+      </tr>
+      <tr>
+          <td>分压(÷2)</td>
+          <td>Vout=Vin/2</td>
+          <td>约85%</td>
+          <td>需要1/2输入电压</td>
+      </tr>
+      <tr>
+          <td>反相(-1×)</td>
+          <td>Vout=-Vin</td>
+          <td>约80%</td>
+          <td>需要负电压</td>
+      </tr>
+      <tr>
+          <td>可调节</td>
+          <td>Vout=±n×Vin</td>
+          <td>60-80%</td>
+          <td>需要多档电压</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="36-开关电源控制方式">3.6 开关电源控制方式</h3>
+<h4 id="脉冲宽度调制pwm">脉冲宽度调制(PWM)</h4>
+<ul>
+<li>固定开关频率，调节占空比</li>
+<li>优点：滤波电路设计简单，EMI频谱固定</li>
+<li>缺点：轻载时效率较低</li>
+</ul>
+<h4 id="脉冲频率调制pfm">脉冲频率调制(PFM)</h4>
+<ul>
+<li>固定占空比，调节开关频率</li>
+<li>优点：轻载时效率高</li>
+<li>缺点：EMI频谱宽，滤波困难</li>
+</ul>
+<h4 id="脉冲频率宽度调制pf-pwm">脉冲频率/宽度调制(PF-PWM)</h4>
+<ul>
+<li>结合PWM和PFM的优点</li>
+<li>重载时使用PWM，轻载时使用PFM</li>
+<li>提高全负载范围内的效率</li>
+</ul>
+<h3 id="开关电源设计要点">开关电源设计要点</h3>
+<ol>
+<li>
+<p><strong>效率优化</strong>：</p>
+<ul>
+<li>选择低Rds(on)的MOSFET</li>
+<li>使用快恢复或肖特基二极管</li>
+<li>优化驱动电路，减小开关损耗</li>
+<li>合理选择开关频率</li>
+</ul>
+</li>
+<li>
+<p><strong>EMI抑制</strong>：</p>
+<ul>
+<li>合理布局，缩短高频回路</li>
+<li>使用屏蔽电感和变压器</li>
+<li>加入缓冲电路，抑制尖峰电压</li>
+<li>输入输出加入EMI滤波</li>
+</ul>
+</li>
+<li>
+<p><strong>保护电路</strong>：</p>
+<ul>
+<li>过流保护(OCP)：检测电感电流或输出电流</li>
+<li>过压保护(OVP)：检测输出电压</li>
+<li>欠压保护(UVP)：检测输入电压</li>
+<li>过热保护(OTP)：监测芯片温度</li>
+</ul>
+</li>
+<li>
+<p><strong>PCB设计</strong>：</p>
+<ul>
+<li>功率回路尽量短而宽</li>
+<li>控制回路与功率回路分离</li>
+<li>关键信号路径使用铜箔屏蔽</li>
+<li>多层板设计时，合理分配地层和电源层</li>
+</ul>
+</li>
+</ol>
+<h3 id="典型应用案例-2">典型应用案例</h3>
+<ol>
+<li>
+<p><strong>DC-DC降压转换器</strong>：</p>
+<ul>
+<li>应用：计算机、手机等设备的CPU供电</li>
+<li>芯片：LM2596、MP2307、TPS5430</li>
+<li>特点：高效率、低纹波、大电流</li>
+</ul>
+</li>
+<li>
+<p><strong>LED驱动电源</strong>：</p>
+<ul>
+<li>应用：LED照明、背光驱动</li>
+<li>芯片：LM3404、TPS61165</li>
+<li>特点：恒流输出、调光功能</li>
+</ul>
+</li>
+<li>
+<p><strong>移动电源</strong>：</p>
+<ul>
+<li>应用：充电宝、便携设备</li>
+<li>芯片：TP4056（充电）、TPS61040（升压）</li>
+<li>特点：小尺寸、高效率、多重保护</li>
+</ul>
+</li>
+<li>
+<p><strong>电荷泵应用</strong>：</p>
+<ul>
+<li>应用：LCD驱动、音频电路</li>
+<li>芯片：TC7660、MAX1674</li>
+<li>特点：无电感、低噪声、小尺寸</li>
+</ul>
+</li>
+</ol>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="parent " data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/01_basic-components/index.html"><a class="padding" href="/hardwarebasics/01_basic-components/index.html">01. 基础电子元件（核心基础）</a></li>
+            <li class="active " data-nav-url="/hardwarebasics/02_core-circuits/index.html"><a class="padding" href="/hardwarebasics/02_core-circuits/index.html">02. 核心电路原理（基础应用）</a></li>
+            <li class="" data-nav-url="/hardwarebasics/03_application-circuits/index.html"><a class="padding" href="/hardwarebasics/03_application-circuits/index.html">03. 实用应用电路（进阶应用）</a></li>
+            <li class="" data-nav-url="/hardwarebasics/04_circuit-safety/index.html"><a class="padding" href="/hardwarebasics/04_circuit-safety/index.html">04. 电路设计安全</a></li>
+            <li class="" data-nav-url="/hardwarebasics/05_pcb-design/index.html"><a class="padding" href="/hardwarebasics/05_pcb-design/index.html">05. PCB设计与立创EDA专业版</a></li></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

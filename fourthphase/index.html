@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="FreeRTOS实时操作系统学习笔记，包含基础概念、任务管理、中断、内存管理等内容">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="第四阶段：FreeRTOS :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="FreeRTOS实时操作系统学习笔记，包含基础概念、任务管理、中断、内存管理等内容">
+    <meta property="og:url" content="https://jiayouxiong.github.io/fourthphase/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="第四阶段：FreeRTOS :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="FreeRTOS实时操作系统学习笔记，包含基础概念、任务管理、中断、内存管理等内容">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="website">
+    <meta itemprop="name" content="第四阶段：FreeRTOS :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="FreeRTOS实时操作系统学习笔记，包含基础概念、任务管理、中断、内存管理等内容">
+    <meta itemprop="wordCount" content="2245">
+    <title>第四阶段：FreeRTOS :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/fourthphase/index.xml" rel="alternate" type="application/rss+xml" title="第四阶段：FreeRTOS :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/fourthphase\/index.html';
+      window.relearn.relBasePath='..';
+      window.relearn.relBaseUri='..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/fourthphase/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#第1章-操作系统介绍">第1章 操作系统介绍</a>
+      <ul>
+        <li><a href="#11-裸机开发与操作系统定义">1.1 裸机开发与操作系统定义</a></li>
+        <li><a href="#12-通用与实时操作系统的区别">1.2 通用与实时操作系统的区别</a></li>
+      </ul>
+    </li>
+    <li><a href="#第2章-freertos基础知识">第2章 FreeRTOS基础知识</a>
+      <ul>
+        <li><a href="#21-freertos简介">2.1 FreeRTOS简介</a></li>
+        <li><a href="#22-多任务处理">2.2 多任务处理</a></li>
+        <li><a href="#23-freertos的任务调度策略">2.3 FreeRTOS的任务调度策略</a></li>
+        <li><a href="#24-任务状态">2.4 任务状态</a></li>
+        <li><a href="#25-上下文切换">2.5 上下文切换</a></li>
+        <li><a href="#26-滴答定时器">2.6 滴答定时器</a></li>
+        <li><a href="#27-空闲任务">2.7 空闲任务</a></li>
+      </ul>
+    </li>
+    <li><a href="#第3章-freertos的移植">第3章 FreeRTOS的移植</a>
+      <ul>
+        <li><a href="#31-基于hal库项目的freertos移植步骤">3.1 基于HAL库项目的FreeRTOS移植步骤</a></li>
+        <li><a href="#32-freertosconfigh配置文件">3.2 FreeRTOSConfig.h配置文件</a></li>
+      </ul>
+    </li>
+    <li><a href="#第4章-freertos的任务创建和删除">第4章 FreeRTOS的任务创建和删除</a>
+      <ul>
+        <li><a href="#41-任务创建删除api函数">4.1 任务创建/删除API函数</a></li>
+        <li><a href="#42-任务创建删除实验动态方法">4.2 任务创建删除实验（动态方法）</a></li>
+      </ul>
+    </li>
+    <li><a href="#第5章-freertos的任务挂起与恢复">第5章 FreeRTOS的任务挂起与恢复</a>
+      <ul>
+        <li><a href="#51-任务的挂起与恢复的api函数">5.1 任务的挂起与恢复的API函数</a></li>
+        <li><a href="#52-任务挂起与恢复实验">5.2 任务挂起与恢复实验</a></li>
+      </ul>
+    </li>
+    <li><a href="#第6章-freertos中断管理">第6章 FreeRTOS中断管理</a>
+      <ul>
+        <li><a href="#61-freertos中断管理">6.1 FreeRTOS中断管理</a></li>
+        <li><a href="#62-freertos中断管理实验">6.2 FreeRTOS中断管理实验</a></li>
+      </ul>
+    </li>
+    <li><a href="#第7章-freertos时间片调度">第7章 FreeRTOS时间片调度</a>
+      <ul>
+        <li><a href="#71-时间片调度简介">7.1 时间片调度简介</a></li>
+        <li><a href="#72-时间片调度实验">7.2 时间片调度实验</a></li>
+      </ul>
+    </li>
+    <li><a href="#第8章-freertos任务相关api函数">第8章 FreeRTOS任务相关API函数</a>
+      <ul>
+        <li><a href="#81-freertos任务相关api函数介绍">8.1 FreeRTOS任务相关API函数介绍</a></li>
+        <li><a href="#82-任务状态查询api函数实验">8.2 任务状态查询API函数实验</a></li>
+        <li><a href="#83-任务时间统计api函数实验">8.3 任务时间统计API函数实验</a></li>
+      </ul>
+    </li>
+    <li><a href="#第9章-freertos时间管理">第9章 FreeRTOS时间管理</a>
+      <ul>
+        <li><a href="#91-延时函数介绍">9.1 延时函数介绍</a></li>
+        <li><a href="#92-延时函数演示实验">9.2 延时函数演示实验</a></li>
+      </ul>
+    </li>
+    <li><a href="#第10章-freertos消息队列">第10章 FreeRTOS消息队列</a>
+      <ul>
+        <li><a href="#101-队列简介">10.1 队列简介</a></li>
+        <li><a href="#102-队列相关api函数介绍">10.2 队列相关API函数介绍</a></li>
+        <li><a href="#103-队列操作实验">10.3 队列操作实验</a></li>
+      </ul>
+    </li>
+    <li><a href="#第11章-freertos队列集">第11章 FreeRTOS队列集</a>
+      <ul>
+        <li><a href="#111-队列集简介">11.1 队列集简介</a></li>
+        <li><a href="#112-队列集api函数">11.2 队列集API函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第12章-freertos二值信号量">第12章 FreeRTOS二值信号量</a>
+      <ul>
+        <li><a href="#121-二值信号量简介">12.1 二值信号量简介</a></li>
+        <li><a href="#122-二值信号量api函数">12.2 二值信号量API函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第13章-freertos计数信号量">第13章 FreeRTOS计数信号量</a>
+      <ul>
+        <li><a href="#131-计数信号量简介">13.1 计数信号量简介</a></li>
+        <li><a href="#132-计数信号量api函数">13.2 计数信号量API函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第14章-freertos互斥信号量">第14章 FreeRTOS互斥信号量</a>
+      <ul>
+        <li><a href="#141-互斥信号量简介">14.1 互斥信号量简介</a></li>
+        <li><a href="#142-互斥信号量api函数">14.2 互斥信号量API函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第15章-freertos递归互斥信号量">第15章 FreeRTOS递归互斥信号量</a>
+      <ul>
+        <li><a href="#151-递归互斥信号量简介">15.1 递归互斥信号量简介</a></li>
+        <li><a href="#152-递归互斥信号量api函数">15.2 递归互斥信号量API函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第16章-freertos事件标志组">第16章 FreeRTOS事件标志组</a>
+      <ul>
+        <li><a href="#161-事件标志组简介">16.1 事件标志组简介</a></li>
+        <li><a href="#162-事件标志组api函数">16.2 事件标志组API函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第17章-freertos任务通知">第17章 FreeRTOS任务通知</a>
+      <ul>
+        <li><a href="#171-任务通知简介">17.1 任务通知简介</a></li>
+        <li><a href="#172-任务通知api函数">17.2 任务通知API函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第18章-freertos软件定时器">第18章 FreeRTOS软件定时器</a>
+      <ul>
+        <li><a href="#181-软件定时器简介">18.1 软件定时器简介</a></li>
+        <li><a href="#182-软件定时器api函数">18.2 软件定时器API函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第19章-freertos低功耗tickless模式">第19章 FreeRTOS低功耗Tickless模式</a>
+      <ul>
+        <li><a href="#191-tickless模式简介">19.1 Tickless模式简介</a></li>
+        <li><a href="#192-tickless模式配置">19.2 Tickless模式配置</a></li>
+      </ul>
+    </li>
+    <li><a href="#第20章-freertos内存管理">第20章 FreeRTOS内存管理</a>
+      <ul>
+        <li><a href="#201-freertos内存分配方案">20.1 FreeRTOS内存分配方案</a></li>
+        <li><a href="#202-内存管理api函数">20.2 内存管理API函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第21章-freertos任务状态查询与统计">第21章 FreeRTOS任务状态查询与统计</a>
+      <ul>
+        <li><a href="#211-任务状态查询api函数">21.1 任务状态查询API函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第22章-freertos的钩子函数">第22章 FreeRTOS的钩子函数</a>
+      <ul>
+        <li><a href="#221-钩子函数简介">22.1 钩子函数简介</a></li>
+        <li><a href="#222-常用钩子函数">22.2 常用钩子函数</a></li>
+      </ul>
+    </li>
+    <li><a href="#第23章-freertos的空闲任务">第23章 FreeRTOS的空闲任务</a>
+      <ul>
+        <li><a href="#231-空闲任务的作用">23.1 空闲任务的作用</a></li>
+        <li><a href="#232-空闲任务钩子">23.2 空闲任务钩子</a></li>
+      </ul>
+    </li>
+    <li><a href="#第24章-freertos的系统配置">第24章 FreeRTOS的系统配置</a>
+      <ul>
+        <li><a href="#241-freertosconfigh主要配置项">24.1 FreeRTOSConfig.h主要配置项</a></li>
+      </ul>
+    </li>
+    <li><a href="#第25章-freertos的常见问题与调试">第25章 FreeRTOS的常见问题与调试</a>
+      <ul>
+        <li><a href="#251-常见问题">25.1 常见问题</a></li>
+        <li><a href="#252-调试方法">25.2 调试方法</a></li>
+      </ul>
+    </li>
+    <li><a href="#第26章-freertos的实战项目">第26章 FreeRTOS的实战项目</a>
+      <ul>
+        <li><a href="#261-项目概述">26.1 项目概述</a></li>
+        <li><a href="#262-项目架构">26.2 项目架构</a></li>
+        <li><a href="#263-关键技术点">26.3 关键技术点</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">第四阶段：FreeRTOS</span><meta itemprop="position" content="2"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html" title="总结 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/fifthphase/index.html" title="第五阶段：Linux (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable fourthphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="第四阶段freertos">第四阶段：FreeRTOS</h1>
+
+<ul>
+<li><a href="/fourthphase/index.html#第1章-操作系统介绍">第1章 操作系统介绍</a></li>
+<li><a href="/fourthphase/index.html#第2章-freertos基础知识">第2章 FreeRTOS基础知识</a></li>
+<li><a href="/fourthphase/index.html#第3章-freertos的移植">第3章 FreeRTOS的移植</a></li>
+<li><a href="/fourthphase/index.html#第4章-freertos的任务创建和删除">第4章 FreeRTOS的任务创建和删除</a></li>
+<li><a href="/fourthphase/index.html#第5章-freertos的任务挂起与恢复">第5章 FreeRTOS的任务挂起与恢复</a></li>
+<li><a href="/fourthphase/index.html#第6章-freertos中断管理">第6章 FreeRTOS中断管理</a></li>
+<li><a href="/fourthphase/index.html#第7章-freertos时间片调度">第7章 FreeRTOS时间片调度</a></li>
+<li><a href="/fourthphase/index.html#第8章-freertos任务相关api函数">第8章 FreeRTOS任务相关API函数</a></li>
+<li><a href="/fourthphase/index.html#第9章-freertos时间管理">第9章 FreeRTOS时间管理</a></li>
+<li><a href="/fourthphase/index.html#第10章-freertos消息队列">第10章 FreeRTOS消息队列</a></li>
+<li><a href="/fourthphase/index.html#第11章-freertos队列集">第11章 FreeRTOS队列集</a></li>
+<li><a href="/fourthphase/index.html#第12章-freertos二值信号量">第12章 FreeRTOS二值信号量</a></li>
+<li><a href="/fourthphase/index.html#第13章-freertos计数信号量">第13章 FreeRTOS计数信号量</a></li>
+<li><a href="/fourthphase/index.html#第14章-freertos互斥信号量">第14章 FreeRTOS互斥信号量</a></li>
+<li><a href="/fourthphase/index.html#第15章-freertos递归互斥信号量">第15章 FreeRTOS递归互斥信号量</a></li>
+<li><a href="/fourthphase/index.html#第16章-freertos事件标志组">第16章 FreeRTOS事件标志组</a></li>
+<li><a href="/fourthphase/index.html#第17章-freertos任务通知">第17章 FreeRTOS任务通知</a></li>
+<li><a href="/fourthphase/index.html#第18章-freertos软件定时器">第18章 FreeRTOS软件定时器</a></li>
+<li><a href="/fourthphase/index.html#第19章-freertos低功耗tickless模式">第19章 FreeRTOS低功耗Tickless模式</a></li>
+<li><a href="/fourthphase/index.html#第20章-freertos内存管理">第20章 FreeRTOS内存管理</a></li>
+<li><a href="/fourthphase/index.html#第21章-freertos任务状态查询与统计">第21章 FreeRTOS任务状态查询与统计</a></li>
+<li><a href="/fourthphase/index.html#第22章-freertos的钩子函数">第22章 FreeRTOS的钩子函数</a></li>
+<li><a href="/fourthphase/index.html#第23章-freertos的空闲任务">第23章 FreeRTOS的空闲任务</a></li>
+<li><a href="/fourthphase/index.html#第24章-freertos的系统配置">第24章 FreeRTOS的系统配置</a></li>
+<li><a href="/fourthphase/index.html#第25章-freertos的常见问题与调试">第25章 FreeRTOS的常见问题与调试</a></li>
+<li><a href="/fourthphase/index.html#第26章-freertos的实战项目">第26章 FreeRTOS的实战项目</a></li>
+</ul>
+<h2 id="第1章-操作系统介绍">第1章 操作系统介绍</h2>
+<h3 id="11-裸机开发与操作系统定义">1.1 裸机开发与操作系统定义</h3>
+<p>裸机开发是指直接在硬件上编写程序，没有操作系统的支持。在裸机开发中，程序通常是一个无限循环，通过轮询的方式处理各种任务。</p>
+<p>操作系统（Operating System，简称OS）是管理计算机硬件与软件资源的系统软件，同时也是计算机系统的内核与基石。操作系统需要处理如管理与配置内存、决定系统资源供需的优先次序、控制输入设备与输出设备、操作网络与管理文件系统等基本事务。</p>
+<h3 id="12-通用与实时操作系统的区别">1.2 通用与实时操作系统的区别</h3>
+<p>通用操作系统（如Windows、Linux）追求的是系统的平均响应时间和系统吞吐量，适用于办公、娱乐等场景。</p>
+<p>实时操作系统（Real-Time Operating System，简称RTOS）是指当外界事件或数据产生时，能够接受并以足够快的速度予以处理，其处理的结果又能在规定的时间之内来控制生产过程或对处理系统做出快速响应，调度一切可利用的资源完成实时任务，并控制所有实时任务协调一致运行的操作系统。</p>
+<p>实时操作系统的特点：</p>
+<ul>
+<li><strong>确定性</strong>：系统行为可预测，任务响应时间可保证</li>
+<li><strong>优先级调度</strong>：高优先级任务优先执行</li>
+<li><strong>中断延迟小</strong>：对外部事件的响应速度快</li>
+<li><strong>资源分配</strong>：合理分配系统资源，确保关键任务的执行</li>
+</ul>
+<h2 id="第2章-freertos基础知识">第2章 FreeRTOS基础知识</h2>
+<h3 id="21-freertos简介">2.1 FreeRTOS简介</h3>
+<p>FreeRTOS是一个轻量级的实时操作系统内核，适用于嵌入式系统。它提供了任务管理、队列、信号量、互斥量等功能，可以帮助开发者更容易地编写复杂的嵌入式应用程序。</p>
+<h3 id="22-多任务处理">2.2 多任务处理</h3>
+<p>多任务处理是指操作系统能够同时管理多个任务的执行。在FreeRTOS中，每个任务都有自己的堆栈和控制块，操作系统通过任务调度器来决定哪个任务获得CPU的执行时间。</p>
+<h3 id="23-freertos的任务调度策略">2.3 FreeRTOS的任务调度策略</h3>
+<p>FreeRTOS采用基于优先级的抢占式调度策略。每个任务都有一个优先级，调度器会选择优先级最高的就绪任务来执行。如果有多个优先级相同的就绪任务，则采用时间片轮转调度。</p>
+<h3 id="24-任务状态">2.4 任务状态</h3>
+<p>FreeRTOS中的任务有以下几种状态：</p>
+<ul>
+<li><strong>运行态（Running）</strong>：任务正在执行</li>
+<li><strong>就绪态（Ready）</strong>：任务已经准备好执行，等待CPU</li>
+<li><strong>阻塞态（Blocked）</strong>：任务因为等待某个事件而不能执行</li>
+<li><strong>挂起态（Suspended）</strong>：任务被挂起，需要通过其他任务或中断来恢复</li>
+<li><strong>删除态（Deleted）</strong>：任务被删除，系统回收其资源</li>
+</ul>
+<h3 id="25-上下文切换">2.5 上下文切换</h3>
+<p>上下文切换是指CPU从一个任务切换到另一个任务时，保存当前任务的状态（如寄存器的值、程序计数器等），并恢复下一个要执行任务的状态的过程。在FreeRTOS中，上下文切换主要通过PendSV中断来实现。</p>
+<h3 id="26-滴答定时器">2.6 滴答定时器</h3>
+<p>SysTick定时器是一个24位的递减计数器，用于产生周期性的中断，作为FreeRTOS的系统时钟。FreeRTOS的任务调度、延时等功能都依赖于SysTick定时器。</p>
+<h3 id="27-空闲任务">2.7 空闲任务</h3>
+<p>FreeRTOS在启动调度器时会自动创建一个空闲任务。当没有其他就绪任务时，空闲任务会被执行。空闲任务的优先级最低，主要用于释放被删除任务的资源。</p>
+<h2 id="第3章-freertos的移植">第3章 FreeRTOS的移植</h2>
+<h3 id="31-基于hal库项目的freertos移植步骤">3.1 基于HAL库项目的FreeRTOS移植步骤</h3>
+<h4 id="311-目录添加源码文件">3.1.1 目录添加源码文件</h4>
+<ol>
+<li>从FreeRTOS官方网站下载最新版本的FreeRTOS源码</li>
+<li>将源码中的<code>FreeRTOS/Source</code>目录复制到项目中</li>
+<li>根据目标处理器，从<code>FreeRTOS/Source/portable</code>目录中选择相应的端口文件</li>
+<li>选择一个内存分配方案，通常使用<code>heap_4.c</code></li>
+</ol>
+<h4 id="312-工程添加源码文件">3.1.2 工程添加源码文件</h4>
+<ol>
+<li>在Keil或其他IDE中创建相应的组</li>
+<li>将FreeRTOS的源码文件添加到对应的组中</li>
+<li>添加头文件路径</li>
+</ol>
+<h4 id="313-系统配置文件修改">3.1.3 系统配置文件修改</h4>
+<ol>
+<li>创建<code>FreeRTOSConfig.h</code>文件</li>
+<li>根据需要配置FreeRTOS的各项参数</li>
+</ol>
+<h4 id="314-stm32f1xx_itc修改">3.1.4 <code>stm32f1xx_it.c</code>修改</h4>
+<ol>
+<li>注释掉<code>SysTick_Handler</code>函数</li>
+<li>确保FreeRTOS的SysTick处理函数能够正常工作</li>
+</ol>
+<h3 id="32-freertosconfigh配置文件">3.2 FreeRTOSConfig.h配置文件</h3>
+<p><code>FreeRTOSConfig.h</code>是FreeRTOS的配置文件，用于裁剪FreeRTOS的功能和配置系统参数。</p>
+<h4 id="321-功能配置">3.2.1 功能配置</h4>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#define configUSE_PREEMPTION                    1       </span><span style="color:#75715e">// 使用抢占式调度器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_TIME_SLICING                  1       </span><span style="color:#75715e">// 使能时间片轮转调度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_PORT_OPTIMISED_TASK_SELECTION 1       </span><span style="color:#75715e">// 使用硬件优化的任务选择算法
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_TICKLESS_IDLE                 0       </span><span style="color:#75715e">// 禁用低功耗Tickless模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configCPU_CLOCK_HZ                      ( ( unsigned long ) 72000000 )  </span><span style="color:#75715e">// CPU时钟频率
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configTICK_RATE_HZ                      ( ( TickType_t ) 1000 )          </span><span style="color:#75715e">// 滴答定时器频率
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configMAX_PRIORITIES                    ( 5 )    </span><span style="color:#75715e">// 最大优先级数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configMINIMAL_STACK_SIZE                ( ( unsigned short ) 128 )      </span><span style="color:#75715e">// 空闲任务的堆栈大小
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configTOTAL_HEAP_SIZE                   ( ( size_t ) ( 17 * 1024 ) )    </span><span style="color:#75715e">// 堆大小
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configMAX_TASK_NAME_LEN                 ( 16 )   </span><span style="color:#75715e">// 任务名称最大长度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_16_BIT_TICKS                  0       </span><span style="color:#75715e">// 使用32位计数器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configIDLE_SHOULD_YIELD                 1       </span><span style="color:#75715e">// 空闲任务让出CPU
+</span></span></span></code></pre></div>
+<h4 id="322-裁剪">3.2.2 裁剪</h4>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#define configUSE_MUTEXES                       1       </span><span style="color:#75715e">// 使用互斥量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_RECURSIVE_MUTEXES             1       </span><span style="color:#75715e">// 使用递归互斥量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_COUNTING_SEMAPHORES           1       </span><span style="color:#75715e">// 使用计数信号量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_ALTERNATIVE_API               0       </span><span style="color:#75715e">// 不使用替代API
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configQUEUE_REGISTRY_SIZE               8       </span><span style="color:#75715e">// 队列注册表大小
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_QUEUE_SETS                    0       </span><span style="color:#75715e">// 不使用队列集
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_TIME_SLICING                  1       </span><span style="color:#75715e">// 使能时间片轮转调度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_NEWLIB_REENTRANT              0       </span><span style="color:#75715e">// 不使用newlib的可重入功能
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configENABLE_BACKWARD_COMPATIBILITY     0       </span><span style="color:#75715e">// 不启用向后兼容性
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configNUM_THREAD_LOCAL_STORAGE_POINTERS 0       </span><span style="color:#75715e">// 线程本地存储指针数量
+</span></span></span></code></pre></div>
+<h4 id="323-api函数使能">3.2.3 API函数使能</h4>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#define INCLUDE_vTaskPrioritySet                1       </span><span style="color:#75715e">// 使能vTaskPrioritySet函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_uxTaskPriorityGet               1       </span><span style="color:#75715e">// 使能uxTaskPriorityGet函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_vTaskDelete                     1       </span><span style="color:#75715e">// 使能vTaskDelete函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_vTaskSuspend                    1       </span><span style="color:#75715e">// 使能vTaskSuspend函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_xResumeFromISR                  1       </span><span style="color:#75715e">// 使能xTaskResumeFromISR函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_vTaskDelayUntil                 1       </span><span style="color:#75715e">// 使能vTaskDelayUntil函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_vTaskDelay                      1       </span><span style="color:#75715e">// 使能vTaskDelay函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_xTaskGetSchedulerState          1       </span><span style="color:#75715e">// 使能xTaskGetSchedulerState函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_xTaskGetCurrentTaskHandle       1       </span><span style="color:#75715e">// 使能xTaskGetCurrentTaskHandle函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_uxTaskGetStackHighWaterMark     1       </span><span style="color:#75715e">// 使能uxTaskGetStackHighWaterMark函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_xTaskGetIdleTaskHandle          1       </span><span style="color:#75715e">// 使能xTaskGetIdleTaskHandle函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_eTaskGetState                   1       </span><span style="color:#75715e">// 使能eTaskGetState函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_xEventGroupSetBitFromISR        1       </span><span style="color:#75715e">// 使能xEventGroupSetBitFromISR函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define INCLUDE_xTimerPendFunctionCall          1       </span><span style="color:#75715e">// 使能xTimerPendFunctionCall函数
+</span></span></span></code></pre></div>
+<h2 id="第4章-freertos的任务创建和删除">第4章 FreeRTOS的任务创建和删除</h2>
+<h3 id="41-任务创建删除api函数">4.1 任务创建/删除API函数</h3>
+<h4 id="411-xtaskcreate">4.1.1 <code>xTaskCreate()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>BaseType_t <span style="color:#a6e22e">xTaskCreate</span>(
+</span></span><span style="display:flex;"><span>    TaskFunction_t pvTaskCode,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">const</span> pcName,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">uint16_t</span> usStackDepth,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">const</span> pvParameters,
+</span></span><span style="display:flex;"><span>    UBaseType_t uxPriority,
+</span></span><span style="display:flex;"><span>    TaskHandle_t <span style="color:#f92672">*</span> <span style="color:#66d9ef">const</span> pxCreatedTask
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>pvTaskCode</code>：任务函数</li>
+<li><code>pcName</code>：任务名称</li>
+<li><code>usStackDepth</code>：任务堆栈大小</li>
+<li><code>pvParameters</code>：传递给任务的参数</li>
+<li><code>uxPriority</code>：任务优先级</li>
+<li><code>pxCreatedTask</code>：任务句柄</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li><code>pdPASS</code>：任务创建成功</li>
+<li><code>errCOULD_NOT_ALLOCATE_REQUIRED_MEMORY</code>：任务创建失败，因为没有足够的内存</li>
+</ul>
+<h4 id="412-xtaskcreatestatic">4.1.2 <code>xTaskCreateStatic()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>TaskHandle_t <span style="color:#a6e22e">xTaskCreateStatic</span>(
+</span></span><span style="display:flex;"><span>    TaskFunction_t pxTaskCode,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">const</span> pcName,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">uint32_t</span> ulStackDepth,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">const</span> pvParameters,
+</span></span><span style="display:flex;"><span>    UBaseType_t uxPriority,
+</span></span><span style="display:flex;"><span>    StackType_t <span style="color:#f92672">*</span> <span style="color:#66d9ef">const</span> puxStackBuffer,
+</span></span><span style="display:flex;"><span>    StaticTask_t <span style="color:#f92672">*</span> <span style="color:#66d9ef">const</span> pxTaskBuffer
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>pxTaskCode</code>：任务函数</li>
+<li><code>pcName</code>：任务名称</li>
+<li><code>ulStackDepth</code>：任务堆栈大小</li>
+<li><code>pvParameters</code>：传递给任务的参数</li>
+<li><code>uxPriority</code>：任务优先级</li>
+<li><code>puxStackBuffer</code>：用户提供的堆栈空间</li>
+<li><code>pxTaskBuffer</code>：用户提供的任务控制块</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li>任务句柄：任务创建成功</li>
+<li><code>NULL</code>：任务创建失败，因为<code>puxStackBuffer</code>或<code>pxTaskBuffer</code>为<code>NULL</code></li>
+</ul>
+<h4 id="413-vtaskdelete">4.1.3 <code>vTaskDelete()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">vTaskDelete</span>(TaskHandle_t xTaskToDelete);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xTaskToDelete</code>：要删除的任务句柄，为<code>NULL</code>时删除任务自身</li>
+</ul>
+<p><strong>注意事项</strong>：</p>
+<ul>
+<li>被删除的任务占用的内存空间需要通过空闲任务来释放</li>
+<li>不能删除空闲任务</li>
+</ul>
+<h3 id="42-任务创建删除实验动态方法">4.2 任务创建删除实验（动态方法）</h3>
+<h4 id="421-实验目标">4.2.1 实验目标</h4>
+<p>学会使用<code>xTaskCreate()</code>和<code>vTaskDelete()</code>函数创建和删除任务。</p>
+<h4 id="422-cubemx环境准备">4.2.2 CubeMX环境准备</h4>
+<ol>
+<li>配置LED引脚</li>
+<li>配置按键引脚</li>
+<li>配置串口</li>
+<li>生成代码</li>
+</ol>
+<h4 id="423-keil配置">4.2.3 Keil配置</h4>
+<ol>
+<li>配置使用&quot;微库&quot;</li>
+<li>勾选&quot;Reset And Run&quot;</li>
+</ol>
+<h4 id="424-代码实现">4.2.4 代码实现</h4>
+<p><strong>FreeRTOS_demo.h</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __FREERTOS_DEMO_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __FREERTOS_DEMO_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">FreeRTOS_Start</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<p><strong>FreeRTOS_demo.c</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOS_demo.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOS.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;task.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdio.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Led.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Key.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务配置
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define START_TASK_PRIO         1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define START_TASK_STACK_DEPTH  128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>TaskHandle_t start_task_handler;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Start_Task</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK1_PRIO              2
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK1_STACK_DEPTH       128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>TaskHandle_t task1_handler;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task1</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK2_PRIO              3
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK2_STACK_DEPTH       128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>TaskHandle_t task2_handler;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task2</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK3_PRIO              4
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK3_STACK_DEPTH       128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>TaskHandle_t task3_handler;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task3</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// FreeRTOS入口函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">FreeRTOS_Start</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)Start_Task,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;Start_Task&#34;</span>,
+</span></span><span style="display:flex;"><span>                (configSTACK_DEPTH_TYPE)START_TASK_STACK_DEPTH,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>                (UBaseType_t)START_TASK_PRIO,
+</span></span><span style="display:flex;"><span>                (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>start_task_handler);
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">vTaskStartScheduler</span>();
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 启动任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Start_Task</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taskENTER_CRITICAL</span>();
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)Task1,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;Task1&#34;</span>,
+</span></span><span style="display:flex;"><span>                (configSTACK_DEPTH_TYPE)TASK1_STACK_DEPTH,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>                (UBaseType_t)TASK1_PRIO,
+</span></span><span style="display:flex;"><span>                (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>task1_handler);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)Task2,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;Task2&#34;</span>,
+</span></span><span style="display:flex;"><span>                (configSTACK_DEPTH_TYPE)TASK2_STACK_DEPTH,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>                (UBaseType_t)TASK2_PRIO,
+</span></span><span style="display:flex;"><span>                (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>task2_handler);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)Task3,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;Task3&#34;</span>,
+</span></span><span style="display:flex;"><span>                (configSTACK_DEPTH_TYPE)TASK3_STACK_DEPTH,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>                (UBaseType_t)TASK3_PRIO,
+</span></span><span style="display:flex;"><span>                (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>task3_handler);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">vTaskDelete</span>(NULL);
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taskEXIT_CRITICAL</span>();
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// Task1：LED1闪烁
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task1</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;task1运行....</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">LED_Toggle</span>(LED1_Pin);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">vTaskDelay</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// Task2：LED2闪烁
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task2</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;task2运行....</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">LED_Toggle</span>(LED2_Pin);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">vTaskDelay</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// Task3：按键检测，删除Task1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task3</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint8_t</span> key <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;task3正在运行...</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>        key <span style="color:#f92672">=</span> <span style="color:#a6e22e">Key_Detect</span>();
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>(key <span style="color:#f92672">==</span> KEY1_PRESS)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span>(task1_handler <span style="color:#f92672">!=</span> NULL)
+</span></span><span style="display:flex;"><span>            {
+</span></span><span style="display:flex;"><span>                <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;删除task1任务...</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>                <span style="color:#a6e22e">vTaskDelete</span>(task1_handler);
+</span></span><span style="display:flex;"><span>                task1_handler <span style="color:#f92672">=</span> NULL;
+</span></span><span style="display:flex;"><span>            }
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">vTaskDelay</span>(<span style="color:#ae81ff">10</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h2 id="第5章-freertos的任务挂起与恢复">第5章 FreeRTOS的任务挂起与恢复</h2>
+<h3 id="51-任务的挂起与恢复的api函数">5.1 任务的挂起与恢复的API函数</h3>
+<h4 id="511-任务挂起函数---vtasksuspend">5.1.1 任务挂起函数 - <code>vTaskSuspend()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">vTaskSuspend</span>(TaskHandle_t xTaskToSuspend);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xTaskToSuspend</code>：待挂起任务的任务句柄，为<code>NULL</code>表示挂起任务自身</li>
+</ul>
+<p><strong>注意事项</strong>：</p>
+<ul>
+<li>需将宏<code>INCLUDE_vTaskSuspend</code>配置为1</li>
+<li>可以嵌套调用，一个任务可以被挂起多次</li>
+</ul>
+<h4 id="512-任务恢复函数---vtaskresume">5.1.2 任务恢复函数 - <code>vTaskResume()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">vTaskResume</span>(TaskHandle_t xTaskToResume);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xTaskToResume</code>：待恢复任务的任务句柄</li>
+</ul>
+<p><strong>注意事项</strong>：</p>
+<ul>
+<li><code>INCLUDE_vTaskSuspend</code>必须定义为1</li>
+<li>无论任务被挂起多少次，只需调用一次<code>vTaskResume()</code>即可恢复</li>
+</ul>
+<h4 id="513-中断中恢复任务函数---xtaskresumefromisr">5.1.3 中断中恢复任务函数 - <code>xTaskResumeFromISR()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>BaseType_t <span style="color:#a6e22e">xTaskResumeFromISR</span>(TaskHandle_t xTaskToResume);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xTaskToResume</code>：待恢复任务的任务句柄</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li><code>pdTRUE</code>：任务恢复后需要进行任务切换</li>
+<li><code>pdFALSE</code>：任务恢复后不需要进行任务切换</li>
+</ul>
+<p><strong>注意事项</strong>：</p>
+<ul>
+<li><code>INCLUDE_vTaskSuspend</code>和<code>INCLUDE_xTaskResumeFromISR</code>必须定义为1</li>
+<li>在中断服务程序中调用</li>
+</ul>
+<h3 id="52-任务挂起与恢复实验">5.2 任务挂起与恢复实验</h3>
+<h4 id="521-实验目标">5.2.1 实验目标</h4>
+<p>学会使用<code>vTaskSuspend()</code>和<code>vTaskResume()</code>函数挂起和恢复任务。</p>
+<h4 id="522-代码实现">5.2.2 代码实现</h4>
+<p><strong>FreeRTOS_demo.c</strong>中的Task3函数：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task3</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint8_t</span> key <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        key <span style="color:#f92672">=</span> <span style="color:#a6e22e">Key_Detect</span>();
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>(key <span style="color:#f92672">==</span> KEY1_PRESS)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;挂起task1...</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">vTaskSuspend</span>(task1_handler);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span> <span style="color:#66d9ef">if</span>(key <span style="color:#f92672">==</span> KEY2_PRESS)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;恢复task1...</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">vTaskResume</span>(task1_handler);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">vTaskDelay</span>(<span style="color:#ae81ff">10</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h2 id="第6章-freertos中断管理">第6章 FreeRTOS中断管理</h2>
+<h3 id="61-freertos中断管理">6.1 FreeRTOS中断管理</h3>
+<h4 id="611-stm32中断优先级管理">6.1.1 STM32中断优先级管理</h4>
+<p>在STM32中，中断优先级由4位决定，可以配置为抢占优先级和子优先级。FreeRTOS建议将所有4位都配置为抢占优先级。</p>
+<h4 id="612-freertos与stm32中断管理结合">6.1.2 FreeRTOS与STM32中断管理结合</h4>
+<p>FreeRTOS使用<code>BASEPRI</code>寄存器来管理中断。通过配置<code>configMAX_SYSCALL_INTERRUPT_PRIORITY</code>，可以设置FreeRTOS能够管理的最高中断优先级。优先级高于此值的中断不受FreeRTOS管理，可以打断FreeRTOS的任务执行。</p>
+<h4 id="613-临界区代码">6.1.3 临界区代码</h4>
+<p>临界区是指必须完整执行而不被中断的代码段。在FreeRTOS中，可以通过以下函数来保护临界区：</p>
+<ol>
+<li>
+<p><strong>任务级临界区</strong>：</p>
+<ul>
+<li><code>taskENTER_CRITICAL()</code>：进入临界区</li>
+<li><code>taskEXIT_CRITICAL()</code>：退出临界区</li>
+</ul>
+</li>
+<li>
+<p><strong>中断级临界区</strong>：</p>
+<ul>
+<li><code>taskENTER_CRITICAL_FROM_ISR()</code>：从ISR进入临界区</li>
+<li><code>taskEXIT_CRITICAL_FROM_ISR()</code>：从ISR退出临界区</li>
+</ul>
+</li>
+<li>
+<p><strong>挂起调度器</strong>：</p>
+<ul>
+<li><code>vTaskSuspendAll()</code>：挂起调度器</li>
+<li><code>xTaskResumeAll()</code>：恢复调度器</li>
+</ul>
+</li>
+</ol>
+<h3 id="62-freertos中断管理实验">6.2 FreeRTOS中断管理实验</h3>
+<h4 id="621-实验目标">6.2.1 实验目标</h4>
+<p>了解FreeRTOS的中断管理机制，学会设置中断优先级和使用临界区。</p>
+<h4 id="622-配置示例">6.2.2 配置示例</h4>
+<p><strong>FreeRTOSConfig.h</strong>中的中断相关配置：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 设置内核中断优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configKERNEL_INTERRUPT_PRIORITY         (15 &lt;&lt; 4)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">// 设置可以调用FreeRTOS API的最高中断优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configMAX_SYSCALL_INTERRUPT_PRIORITY    (5 &lt;&lt; 4)</span></span></span></code></pre></div>
+<h2 id="第7章-freertos时间片调度">第7章 FreeRTOS时间片调度</h2>
+<h3 id="71-时间片调度简介">7.1 时间片调度简介</h3>
+<p>时间片调度是指对于优先级相同的任务，系统会按照时间片轮流执行这些任务。在FreeRTOS中，一个时间片的长度等于SysTick的中断周期。</p>
+<h3 id="72-时间片调度实验">7.2 时间片调度实验</h3>
+<h4 id="721-实验目标">7.2.1 实验目标</h4>
+<p>观察优先级相同的任务如何通过时间片调度来共享CPU。</p>
+<h4 id="722-代码示例">7.2.2 代码示例</h4>
+<p><strong>完整的时间片调度实验代码</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOS.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;task.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;queue.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;semphr.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOSConfig.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOS_demo.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stdio.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define START_TASK_PRIO        1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK_PRIORITY          2
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务堆栈大小
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define START_STK_SIZE         128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK_STACK_DEPTH       128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务句柄
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>TaskHandle_t StartTask_Handler;
+</span></span><span style="display:flex;"><span>TaskHandle_t task1_handler;
+</span></span><span style="display:flex;"><span>TaskHandle_t task2_handler;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">start_task</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task1</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task2</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 系统初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">SystemInit</span>();
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建开始任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)start_task,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;start_task&#34;</span>,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">uint16_t</span>)START_STK_SIZE,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>               (UBaseType_t)START_TASK_PRIO,
+</span></span><span style="display:flex;"><span>               (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#960050;background-color:#1e0010">\</span>u0026StartTask_Handler);
+</span></span><span style="display:flex;"><span>               
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 开启任务调度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">vTaskStartScheduler</span>();
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 正常情况下不会执行到这里
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 开始任务函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">start_task</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taskENTER_CRITICAL</span>();    <span style="color:#75715e">// 进入临界区
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建两个优先级相同的任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)Task1,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;Task1&#34;</span>,
+</span></span><span style="display:flex;"><span>                (configSTACK_DEPTH_TYPE)TASK_STACK_DEPTH,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>                (UBaseType_t)TASK_PRIORITY,
+</span></span><span style="display:flex;"><span>                (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#960050;background-color:#1e0010">\</span>u0026task1_handler);
+</span></span><span style="display:flex;"><span>                
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)Task2,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;Task2&#34;</span>,
+</span></span><span style="display:flex;"><span>                (configSTACK_DEPTH_TYPE)TASK_STACK_DEPTH,
+</span></span><span style="display:flex;"><span>                (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>                (UBaseType_t)TASK_PRIORITY,
+</span></span><span style="display:flex;"><span>                (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#960050;background-color:#1e0010">\</span>u0026task2_handler);
+</span></span><span style="display:flex;"><span>                
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">vTaskDelete</span>(StartTask_Handler);    <span style="color:#75715e">// 删除开始任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taskEXIT_CRITICAL</span>();    <span style="color:#75715e">// 退出临界区
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务1函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task1</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint32_t</span> task1_count <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;Task1运行中，task1_count = %d</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>, task1_count<span style="color:#f92672">++</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 注意：这里不使用vTaskDelay，这样可以更明显地观察时间片调度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 如果使用vTaskDelay，任务会主动让出CPU
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 此处使用简单的计数循环来模拟任务执行
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">for</span>(<span style="color:#66d9ef">uint32_t</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">100000</span>; i<span style="color:#f92672">++</span>)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">__NOP</span>();
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务2函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task2</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint32_t</span> task2_count <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;Task2运行中，task2_count = %d</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>, task2_count<span style="color:#f92672">++</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 同样不使用vTaskDelay，观察时间片调度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">for</span>(<span style="color:#66d9ef">uint32_t</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">100000</span>; i<span style="color:#f92672">++</span>)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">__NOP</span>();
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<p><strong>实验现象说明</strong>：</p>
+<p>当运行上述代码时，Task1和Task2会以时间片为单位交替执行。可以通过串口打印观察到两个任务的交替输出。每个任务在一个时间片内执行，然后切换到另一个任务，实现CPU资源的公平共享。</p>
+<p><strong>注意事项</strong>：</p>
+<ol>
+<li>
+<p>时间片的长度等于系统时钟节拍（tick）的长度，由FreeRTOSConfig.h中的configTICK_RATE_HZ宏定义。</p>
+</li>
+<li>
+<p>时间片调度只在优先级相同的任务之间进行。如果有更高优先级的任务就绪，系统会立即切换到高优先级任务。</p>
+</li>
+<li>
+<p>在实际应用中，任务通常会使用vTaskDelay让出CPU，这样可以让低优先级的任务也有机会执行。</p>
+</li>
+<li>
+<p>可以通过修改FreeRTOSConfig.h中的configUSE_PREEMPTION和configUSE_TIME_SLICING宏来控制是否启用抢占式调度和时间片调度。</p>
+</li>
+</ol>
+<h2 id="第8章-freertos任务相关api函数">第8章 FreeRTOS任务相关API函数</h2>
+<h3 id="81-freertos任务相关api函数介绍">8.1 FreeRTOS任务相关API函数介绍</h3>
+<p>任务相关的API主要如下：</p>
+<table>
+  <thead>
+      <tr>
+          <th>函数</th>
+          <th>描述</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>uxTaskPriorityGet()</code></td>
+          <td>获取任务优先级</td>
+      </tr>
+      <tr>
+          <td><code>vTaskPrioritySet()</code></td>
+          <td>设置任务优先级</td>
+      </tr>
+      <tr>
+          <td><code>uxTaskGetNumberOfTasks()</code></td>
+          <td>获取系统中任务的数量</td>
+      </tr>
+      <tr>
+          <td><code>uxTaskGetSystemState()</code></td>
+          <td>获取所有任务状态信息</td>
+      </tr>
+      <tr>
+          <td><code>vTaskGetInfo()</code></td>
+          <td>获取指定单个的任务信息</td>
+      </tr>
+      <tr>
+          <td><code>xTaskGetCurrentTaskHandle()</code></td>
+          <td>获取当前任务的任务句柄</td>
+      </tr>
+      <tr>
+          <td><code>xTaskGetHandle()</code></td>
+          <td>根据任务名获取该任务的任务句柄</td>
+      </tr>
+      <tr>
+          <td><code>uxTaskGetStackHighWaterMark()</code></td>
+          <td>获取任务的任务栈历史剩余最小值</td>
+      </tr>
+      <tr>
+          <td><code>eTaskGetState()</code></td>
+          <td>获取任务状态</td>
+      </tr>
+      <tr>
+          <td><code>vTaskList()</code></td>
+          <td>以“表格”形式获取所有任务的信息</td>
+      </tr>
+      <tr>
+          <td><code>vTaskGetRunTimeStats()</code></td>
+          <td>获取任务的运行时间</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="82-任务状态查询api函数实验">8.2 任务状态查询API函数实验</h3>
+<h4 id="821-实验目标">8.2.1 实验目标</h4>
+<p>学会使用FreeRTOS任务状态查询相关API函数：</p>
+<ul>
+<li>start_task：用来创建其他的2个任务</li>
+<li>task1：LED1每500ms闪烁一次，提示程序正在运行</li>
+<li>task2：用于展示任务状态查询相关API函数的使用</li>
+</ul>
+<h4 id="822-配置示例">8.2.2 配置示例</h4>
+<p><strong>FreeRTOSConfig.h</strong>中的相关配置：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#define configUSE_TRACE_FACILITY 1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define configUSE_STATS_FORMATTING_FUNCTIONS 1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define INCLUDE_xTaskGetHandle 1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define INCLUDE_uxTaskGetStackHighWaterMark 1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define INCLUDE_eTaskGetState 1</span></span></span></code></pre></div>
+<h4 id="823-代码示例">8.2.3 代码示例</h4>
+<p><strong>任务状态查询示例</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 查询任务优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>task_priority <span style="color:#f92672">=</span> <span style="color:#a6e22e">uxTaskPriorityGet</span>(task1_handler);
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;task1任务优先级=%d....</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>, task_priority);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 设置任务优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">vTaskPrioritySet</span>(task1_handler, <span style="color:#ae81ff">4</span>);
+</span></span><span style="display:flex;"><span>task_priority <span style="color:#f92672">=</span> <span style="color:#a6e22e">uxTaskPriorityGet</span>(task1_handler);
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;task1任务优先级=%d....</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>, task_priority);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 查询任务数量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>task_num <span style="color:#f92672">=</span> <span style="color:#a6e22e">uxTaskGetNumberOfTasks</span>();
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;任务数量=%d....</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>, task_num);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 获取系统状态
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>task_num2 <span style="color:#f92672">=</span> <span style="color:#a6e22e">uxTaskGetSystemState</span>(task_status, task_num, NULL);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 获取单个任务信息
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">vTaskGetInfo</span>(task1_handler, task_status2, pdTRUE, eInvalid);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 根据任务名获取任务句柄
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>task_handle <span style="color:#f92672">=</span> <span style="color:#a6e22e">xTaskGetHandle</span>(<span style="color:#e6db74">&#34;Task1&#34;</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 获取指定任务的任务栈历史最小剩余值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>task_stack_remain_min <span style="color:#f92672">=</span> <span style="color:#a6e22e">uxTaskGetStackHighWaterMark</span>(task2_handler);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 获取指定任务的状态
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>task_state <span style="color:#f92672">=</span> <span style="color:#a6e22e">eTaskGetState</span>(task2_handler);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 以表格形式获取系统中任务的信息
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">vTaskList</span>(task_info);
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;%s</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>, task_info);</span></span></code></pre></div>
+<h3 id="83-任务时间统计api函数实验">8.3 任务时间统计API函数实验</h3>
+<h4 id="831-实验目标">8.3.1 实验目标</h4>
+<p>学会使用FreeRTOS任务运行时间统计相关API函数：</p>
+<ul>
+<li>start_task：用来创建其他的2个任务</li>
+<li>task1：LED1每500ms闪烁一次，提示程序正在运行</li>
+<li>task2：用于展示任务运行时间统计相关API函数的使用</li>
+</ul>
+<h4 id="832-配置示例">8.3.2 配置示例</h4>
+<p><strong>FreeRTOSConfig.h</strong>中的运行时间统计相关配置：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">/* FreeRTOSConfig.h中添加以下配置 */</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#define configGENERATE_RUN_TIME_STATS        1       </span><span style="color:#75715e">// 启用运行时间统计功能
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configUSE_STATS_FORMATTING_FUNCTIONS 1       </span><span style="color:#75715e">// 启用vTaskList和vTaskGetRunTimeStats函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define portCONFIGURE_TIMER_FOR_RUN_TIME_STATS()    ConfigureTimeForRunTimeStats()
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define portGET_RUN_TIME_COUNTER_VALUE()            FreeRTOSRunTimeTicks
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/* 需要在.c文件中定义的函数和变量 */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">volatile</span> <span style="color:#66d9ef">uint32_t</span> FreeRTOSRunTimeTicks;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">ConfigureTimeForRunTimeStats</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    FreeRTOSRunTimeTicks <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">/* 配置一个定时器用于运行时间统计 */</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">/* 这里根据实际硬件平台进行配置 */</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOS.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;task.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;queue.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;semphr.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOSConfig.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOS_demo.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define START_TASK_PRIO        1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK1_PRIO             2
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK2_PRIO             3
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务堆栈大小
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define START_STK_SIZE         128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK1_STK_SIZE         128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK2_STK_SIZE         128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务句柄
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>TaskHandle_t StartTask_Handler;
+</span></span><span style="display:flex;"><span>TaskHandle_t Task1_Handler;
+</span></span><span style="display:flex;"><span>TaskHandle_t Task2_Handler;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">start_task</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">task1</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">task2</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 运行时间统计变量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">volatile</span> <span style="color:#66d9ef">uint32_t</span> FreeRTOSRunTimeTicks;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 配置运行时间统计定时器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">ConfigureTimeForRunTimeStats</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    FreeRTOSRunTimeTicks <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 这里根据实际硬件平台配置定时器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 例如在STM32上可以使用TIM2或其他定时器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 系统初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">SystemInit</span>();
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置运行时间统计定时器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">ConfigureTimeForRunTimeStats</span>();
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建开始任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)start_task,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;start_task&#34;</span>,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">uint16_t</span>)START_STK_SIZE,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>               (UBaseType_t)START_TASK_PRIO,
+</span></span><span style="display:flex;"><span>               (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>StartTask_Handler);
+</span></span><span style="display:flex;"><span>               
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 开启任务调度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">vTaskStartScheduler</span>();
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 正常情况下不会执行到这里
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 开始任务函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">start_task</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taskENTER_CRITICAL</span>();    <span style="color:#75715e">// 进入临界区
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建TASK1任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)task1,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;task1&#34;</span>,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">uint16_t</span>)TASK1_STK_SIZE,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>               (UBaseType_t)TASK1_PRIO,
+</span></span><span style="display:flex;"><span>               (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>Task1_Handler);
+</span></span><span style="display:flex;"><span>               
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建TASK2任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)task2,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;task2&#34;</span>,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">uint16_t</span>)TASK2_STK_SIZE,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>               (UBaseType_t)TASK2_PRIO,
+</span></span><span style="display:flex;"><span>               (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>Task2_Handler);
+</span></span><span style="display:flex;"><span>               
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">vTaskDelete</span>(StartTask_Handler);    <span style="color:#75715e">// 删除开始任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taskEXIT_CRITICAL</span>();    <span style="color:#75715e">// 退出临界区
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务1函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">task1</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint32_t</span> tick_num <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;任务1运行中，tick_num = %d</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, tick_num<span style="color:#f92672">++</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 任务时间统计测试
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">if</span>(tick_num <span style="color:#f92672">%</span> <span style="color:#ae81ff">10</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">char</span> RunTimeInfo[<span style="color:#ae81ff">400</span>];    <span style="color:#75715e">// 保存任务运行时间信息
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>            <span style="color:#a6e22e">memset</span>(RunTimeInfo, <span style="color:#ae81ff">0</span>, <span style="color:#66d9ef">sizeof</span>(RunTimeInfo));
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">任务运行时间统计信息:</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">vTaskGetRunTimeStats</span>(RunTimeInfo);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;%s</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, RunTimeInfo);
+</span></span><span style="display:flex;"><span>            
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e">// 也可以使用vTaskList获取任务状态信息
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>            <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">任务状态信息:</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">memset</span>(RunTimeInfo, <span style="color:#ae81ff">0</span>, <span style="color:#66d9ef">sizeof</span>(RunTimeInfo));
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">vTaskList</span>(RunTimeInfo);
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;%s</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, RunTimeInfo);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">vTaskDelay</span>(<span style="color:#ae81ff">1000</span>);    <span style="color:#75715e">// 延时1秒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务2函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">task2</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint32_t</span> tick_num <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;任务2运行中，tick_num = %d</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, tick_num<span style="color:#f92672">++</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 执行一些密集计算，增加CPU使用率
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">for</span>(<span style="color:#66d9ef">uint32_t</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">100000</span>; i<span style="color:#f92672">++</span>)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">__NOP</span>();
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">vTaskDelay</span>(<span style="color:#ae81ff">2000</span>);    <span style="color:#75715e">// 延时2秒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h2 id="第9章-freertos时间管理">第9章 FreeRTOS时间管理</h2>
+<h3 id="91-延时函数介绍">9.1 延时函数介绍</h3>
+<ul>
+<li><code>vTaskDelay()</code>：相对延时。从执行vTaskDelay()函数开始，直到指定延时的时间结束。</li>
+<li><code>xTaskDelayUntil()</code>：绝对延时。将整个任务的运行周期视为一个整体，适用于需要以固定频率定期执行的任务。</li>
+</ul>
+<p>假设有一个定时器，每隔1秒触发一次，希望在每次触发时执行某个任务。如果使用vTaskDelay来实现，那么你只能实现任务每秒执行一次，而不能确保任务在每秒的开始时刻执行。但如果你使用xTaskDelayUntil，你可以指定任务在每秒的开始时刻执行，即使任务执行的时间不同。</p>
+<h3 id="92-延时函数演示实验">9.2 延时函数演示实验</h3>
+<h4 id="921-实验目标">9.2.1 实验目标</h4>
+<p>学习FreeRTOS延时函数的使用，了解相对延时和绝对延时的区别：</p>
+<ul>
+<li>start_task：用来创建其他的2个任务</li>
+<li>task1：用于展示相对延时函数vTaskDelay()的使用</li>
+<li>task2：用于展示绝对延时函数vTaskDelayUntil()的使用</li>
+</ul>
+<h4 id="922-代码示例">9.2.2 代码示例</h4>
+<p><strong>相对延时示例</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task1</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">LED_Toggle</span>(LED1_Pin);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">HAL_Delay</span>(<span style="color:#ae81ff">20</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">vTaskDelay</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<p><strong>绝对延时示例</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task2</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    TickType_t xLastWakeTime;
+</span></span><span style="display:flex;"><span>    xLastWakeTime <span style="color:#f92672">=</span> <span style="color:#a6e22e">xTaskGetTickCount</span>();
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">LED_Toggle</span>(LED2_Pin);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">HAL_Delay</span>(<span style="color:#ae81ff">20</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">vTaskDelayUntil</span>(<span style="color:#f92672">&amp;</span>xLastWakeTime, <span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h2 id="第10章-freertos消息队列">第10章 FreeRTOS消息队列</h2>
+<h3 id="101-队列简介">10.1 队列简介</h3>
+<p>队列是任务间通信的主要形式。它们可以用于在任务之间以及中断和任务之间发送消息。队列是线程安全的数据结构，任务可以通过队列在彼此之间传递数据。有以下关键特点：</p>
+<ul>
+<li>FIFO顺序：队列采用先进先出(FIFO)的顺序，即先发送的消息会被先接收</li>
+<li>线程安全：队列操作是原子的，确保在多任务环境中的数据完整性</li>
+<li>阻塞和非阻塞操作：任务可以通过阻塞或非阻塞的方式发送和接收消息</li>
+<li>优先级继承：FreeRTOS支持基于优先级的消息传递</li>
+<li>可变长度项：队列中的项可以是不同长度的数据块</li>
+</ul>
+<h3 id="102-队列相关api函数介绍">10.2 队列相关API函数介绍</h3>
+<h4 id="1021-创建队列">10.2.1 创建队列</h4>
+<table>
+  <thead>
+      <tr>
+          <th>函数</th>
+          <th>描述</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>xQueueCreate()</code></td>
+          <td>动态方式创建队列</td>
+      </tr>
+      <tr>
+          <td><code>xQueueCreateStatic()</code></td>
+          <td>静态方式创建队列</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="1022-往队列写入消息">10.2.2 往队列写入消息</h4>
+<table>
+  <thead>
+      <tr>
+          <th>函数</th>
+          <th>描述</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>xQueueSend()</code></td>
+          <td>往队列的尾部写入消息</td>
+      </tr>
+      <tr>
+          <td><code>xQueueSendToBack()</code></td>
+          <td>同xQueueSend()</td>
+      </tr>
+      <tr>
+          <td><code>xQueueSendToFront()</code></td>
+          <td>往队列的头部写入消息</td>
+      </tr>
+      <tr>
+          <td><code>xQueueOverwrite()</code></td>
+          <td>覆写队列消息（只用于队列长度为1的情况）</td>
+      </tr>
+      <tr>
+          <td><code>xQueueSendFromISR()</code></td>
+          <td>在中断中往队列的尾部写入消息</td>
+      </tr>
+      <tr>
+          <td><code>xQueueSendToBackFromISR()</code></td>
+          <td>同xQueueSendFromISR()</td>
+      </tr>
+      <tr>
+          <td><code>xQueueSendToFrontFromISR()</code></td>
+          <td>在中断中往队列的头部写入消息</td>
+      </tr>
+      <tr>
+          <td><code>xQueueOverwriteFromISR()</code></td>
+          <td>在中断中覆写队列消息</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="1023-从队列读取消息">10.2.3 从队列读取消息</h4>
+<table>
+  <thead>
+      <tr>
+          <th>函数</th>
+          <th>描述</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>xQueueReceive()</code></td>
+          <td>从队列头部读取消息，并删除消息</td>
+      </tr>
+      <tr>
+          <td><code>xQueuePeek()</code></td>
+          <td>从队列头部读取消息（不删除）</td>
+      </tr>
+      <tr>
+          <td><code>xQueueReceiveFromISR()</code></td>
+          <td>在中断中从队列头部读取消息，并删除消息</td>
+      </tr>
+      <tr>
+          <td><code>xQueuePeekFromISR()</code></td>
+          <td>在中断中从队列头部读取消息（不删除）</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="103-队列操作实验">10.3 队列操作实验</h3>
+<h4 id="1031-实验目标">10.3.1 实验目标</h4>
+<p>学习使用FreeRTOS的队列相关函数，包括创建队列、入队和出队操作：</p>
+<ul>
+<li>start_task：用来创建其他的3个任务</li>
+<li>task1：当按键key1或key2按下，将键值拷贝到队列queue1（入队）；当按键key3按下，将传输大数据</li>
+<li>task2：读取队列queue1中的消息（出队），打印出接收到的键值</li>
+<li>task3：从队列big_queue读取大数据地址，通过地址访问大数据</li>
+</ul>
+<h4 id="1032-代码示例">10.3.2 代码示例</h4>
+<p><strong>完整的消息队列实验代码</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOS.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;task.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;queue.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;semphr.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOSConfig.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;FreeRTOS_demo.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stdio.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;string.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define START_TASK_PRIO        1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK1_PRIO             2
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK2_PRIO             3
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK3_PRIO             4
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务堆栈大小
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define START_STK_SIZE         128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK1_STK_SIZE         128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK2_STK_SIZE         128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define TASK3_STK_SIZE         128
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务句柄
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>TaskHandle_t StartTask_Handler;
+</span></span><span style="display:flex;"><span>TaskHandle_t Task1_Handler;
+</span></span><span style="display:flex;"><span>TaskHandle_t Task2_Handler;
+</span></span><span style="display:flex;"><span>TaskHandle_t Task3_Handler;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 队列句柄
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>QueueHandle_t queue1;
+</span></span><span style="display:flex;"><span>QueueHandle_t big_queue;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 大数据缓冲区
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">char</span> buff[<span style="color:#ae81ff">100</span>] <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;FreeRTOS消息队列大数据传输示例&#34;</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任务函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">start_task</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task1</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task2</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task3</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 按键检测函数（模拟）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint8_t</span> <span style="color:#a6e22e">Key_Detect</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 这里根据实际硬件平台实现按键检测
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 模拟实现，返回按键状态
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 系统初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">SystemInit</span>();
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建开始任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)start_task,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;start_task&#34;</span>,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">uint16_t</span>)START_STK_SIZE,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>               (UBaseType_t)START_TASK_PRIO,
+</span></span><span style="display:flex;"><span>               (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>StartTask_Handler);
+</span></span><span style="display:flex;"><span>               
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 开启任务调度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">vTaskStartScheduler</span>();
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 正常情况下不会执行到这里
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 开始任务函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">start_task</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taskENTER_CRITICAL</span>();    <span style="color:#75715e">// 进入临界区
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建queue1队列（小数据）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    queue1 <span style="color:#f92672">=</span> <span style="color:#a6e22e">xQueueCreate</span>(<span style="color:#ae81ff">2</span>, <span style="color:#66d9ef">sizeof</span>(<span style="color:#66d9ef">uint8_t</span>));
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (queue1 <span style="color:#f92672">!=</span> NULL)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;queue1队列创建成功</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建big_queue队列（大数据地址）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    big_queue <span style="color:#f92672">=</span> <span style="color:#a6e22e">xQueueCreate</span>(<span style="color:#ae81ff">1</span>, <span style="color:#66d9ef">sizeof</span>(<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>));
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (big_queue <span style="color:#f92672">!=</span> NULL)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;big_queue队列创建成功</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建TASK1任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)Task1,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;Task1&#34;</span>,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">uint16_t</span>)TASK1_STK_SIZE,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>               (UBaseType_t)TASK1_PRIO,
+</span></span><span style="display:flex;"><span>               (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>Task1_Handler);
+</span></span><span style="display:flex;"><span>               
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建TASK2任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)Task2,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;Task2&#34;</span>,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">uint16_t</span>)TASK2_STK_SIZE,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>               (UBaseType_t)TASK2_PRIO,
+</span></span><span style="display:flex;"><span>               (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>Task2_Handler);
+</span></span><span style="display:flex;"><span>               
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 创建TASK3任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">xTaskCreate</span>((TaskFunction_t)Task3,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#e6db74">&#34;Task3&#34;</span>,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">uint16_t</span>)TASK3_STK_SIZE,
+</span></span><span style="display:flex;"><span>               (<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>)NULL,
+</span></span><span style="display:flex;"><span>               (UBaseType_t)TASK3_PRIO,
+</span></span><span style="display:flex;"><span>               (TaskHandle_t <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>Task3_Handler);
+</span></span><span style="display:flex;"><span>               
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">vTaskDelete</span>(StartTask_Handler);    <span style="color:#75715e">// 删除开始任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">taskEXIT_CRITICAL</span>();    <span style="color:#75715e">// 退出临界区
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 入队操作任务
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task1</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint8_t</span> key <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>buf;
+</span></span><span style="display:flex;"><span>    BaseType_t err <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    buf <span style="color:#f92672">=</span> <span style="color:#f92672">&amp;</span>buff[<span style="color:#ae81ff">0</span>];
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        key <span style="color:#f92672">=</span> <span style="color:#a6e22e">Key_Detect</span>();
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (key <span style="color:#f92672">==</span> KEY1_PRESS <span style="color:#f92672">||</span> key <span style="color:#f92672">==</span> KEY2_PRESS)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            err <span style="color:#f92672">=</span> <span style="color:#a6e22e">xQueueSend</span>(queue1, <span style="color:#f92672">&amp;</span>key, portMAX_DELAY);
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> (err <span style="color:#f92672">!=</span> pdTRUE)
+</span></span><span style="display:flex;"><span>            {
+</span></span><span style="display:flex;"><span>                <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;queue1队列发送失败</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>            }
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex;"><span>            {
+</span></span><span style="display:flex;"><span>                <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;成功发送按键值：%d</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>, key);
+</span></span><span style="display:flex;"><span>            }
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span> <span style="color:#66d9ef">if</span> (key <span style="color:#f92672">==</span> KEY3_PRESS)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            err <span style="color:#f92672">=</span> <span style="color:#a6e22e">xQueueSend</span>(big_queue, <span style="color:#f92672">&amp;</span>buf, portMAX_DELAY);
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> (err <span style="color:#f92672">!=</span> pdTRUE)
+</span></span><span style="display:flex;"><span>            {
+</span></span><span style="display:flex;"><span>                <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;big_queue队列发送失败</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>            }
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex;"><span>            {
+</span></span><span style="display:flex;"><span>                <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;成功发送大数据</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span>            }
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">vTaskDelay</span>(<span style="color:#ae81ff">10</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 出队操作任务 - 小数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task2</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint8_t</span> key <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    BaseType_t err <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        err <span style="color:#f92672">=</span> <span style="color:#a6e22e">xQueueReceive</span>(queue1, <span style="color:#f92672">&amp;</span>key, portMAX_DELAY);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>(err <span style="color:#f92672">==</span> pdTRUE)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;接收到的按键值：%d</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>, key);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 出队操作任务 - 大数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task3</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>buf <span style="color:#f92672">=</span> NULL;
+</span></span><span style="display:flex;"><span>    BaseType_t err <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        err <span style="color:#f92672">=</span> <span style="color:#a6e22e">xQueueReceive</span>(big_queue, <span style="color:#f92672">&amp;</span>buf, portMAX_DELAY);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>(err <span style="color:#f92672">==</span> pdTRUE)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;接收到的大数据：%s</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>, buf);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Task3</span>(<span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pvParameters)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>buf <span style="color:#f92672">=</span> NULL;
+</span></span><span style="display:flex;"><span>    BaseType_t err <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        err <span style="color:#f92672">=</span> <span style="color:#a6e22e">xQueueReceive</span>(big_queue, <span style="color:#f92672">&amp;</span>buf, portMAX_DELAY);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>(err <span style="color:#f92672">==</span> pdTRUE)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;接收到的大数据：%s</span><span style="color:#ae81ff">\r\n</span><span style="color:#e6db74">&#34;</span>, buf);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h2 id="第11章-freertos队列集">第11章 FreeRTOS队列集</h2>
+<h3 id="111-队列集简介">11.1 队列集简介</h3>
+<p>队列集允许任务同时等待多个队列或信号量。当队列集中的任何一个队列或信号量有消息或可用时，等待队列集的任务都会被唤醒。</p>
+<h3 id="112-队列集api函数">11.2 队列集API函数</h3>
+<h4 id="1121-创建队列集---xqueuecreateset">11.2.1 创建队列集 - <code>xQueueCreateSet()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>QueueSetHandle_t <span style="color:#a6e22e">xQueueCreateSet</span>(
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> UBaseType_t uxEventQueueLength
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>uxEventQueueLength</code>：队列集可以存储的事件数量</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li>队列集句柄：队列集创建成功</li>
+<li><code>NULL</code>：队列集创建失败</li>
+</ul>
+<h4 id="1122-将队列添加到队列集---xqueueaddtoset">11.2.2 将队列添加到队列集 - <code>xQueueAddToSet()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>BaseType_t <span style="color:#a6e22e">xQueueAddToSet</span>(
+</span></span><span style="display:flex;"><span>    QueueSetMemberHandle_t xQueueOrSemaphore,
+</span></span><span style="display:flex;"><span>    QueueSetHandle_t xQueueSet
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xQueueOrSemaphore</code>：队列或信号量句柄</li>
+<li><code>xQueueSet</code>：队列集句柄</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li><code>pdPASS</code>：添加成功</li>
+<li><code>pdFAIL</code>：添加失败</li>
+</ul>
+<h2 id="第12章-freertos二值信号量">第12章 FreeRTOS二值信号量</h2>
+<h3 id="121-二值信号量简介">12.1 二值信号量简介</h3>
+<p>二值信号量类似于互斥锁，但主要用于任务同步，而不是资源保护。它只有两种状态：可用（1）和不可用（0）。</p>
+<h3 id="122-二值信号量api函数">12.2 二值信号量API函数</h3>
+<h4 id="1221-创建二值信号量---xsemaphorecreatebinary">12.2.1 创建二值信号量 - <code>xSemaphoreCreateBinary()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>SemaphoreHandle_t <span style="color:#a6e22e">xSemaphoreCreateBinary</span>(<span style="color:#66d9ef">void</span>);</span></span></code></pre></div>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li>信号量句柄：信号量创建成功</li>
+<li><code>NULL</code>：信号量创建失败</li>
+</ul>
+<h4 id="1222-获取信号量---xsemaphoretake">12.2.2 获取信号量 - <code>xSemaphoreTake()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>BaseType_t <span style="color:#a6e22e">xSemaphoreTake</span>(
+</span></span><span style="display:flex;"><span>    SemaphoreHandle_t xSemaphore,
+</span></span><span style="display:flex;"><span>    TickType_t xTicksToWait
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xSemaphore</code>：信号量句柄</li>
+<li><code>xTicksToWait</code>：阻塞时间</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li><code>pdPASS</code>：获取信号量成功</li>
+<li><code>pdFALSE</code>：获取信号量失败</li>
+</ul>
+<h2 id="第13章-freertos计数信号量">第13章 FreeRTOS计数信号量</h2>
+<h3 id="131-计数信号量简介">13.1 计数信号量简介</h3>
+<p>计数信号量允许多个任务访问共享资源，或者用于事件计数。它可以记录可用资源的数量或事件发生的次数。</p>
+<h3 id="132-计数信号量api函数">13.2 计数信号量API函数</h3>
+<h4 id="1321-创建计数信号量---xsemaphorecreatecounting">13.2.1 创建计数信号量 - <code>xSemaphoreCreateCounting()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>SemaphoreHandle_t <span style="color:#a6e22e">xSemaphoreCreateCounting</span>(
+</span></span><span style="display:flex;"><span>    UBaseType_t uxMaxCount,
+</span></span><span style="display:flex;"><span>    UBaseType_t uxInitialCount
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>uxMaxCount</code>：信号量的最大计数值</li>
+<li><code>uxInitialCount</code>：信号量的初始计数值</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li>信号量句柄：信号量创建成功</li>
+<li><code>NULL</code>：信号量创建失败</li>
+</ul>
+<h2 id="第14章-freertos互斥信号量">第14章 FreeRTOS互斥信号量</h2>
+<h3 id="141-互斥信号量简介">14.1 互斥信号量简介</h3>
+<p>互斥信号量用于保护共享资源，防止多个任务同时访问。与二值信号量不同，互斥信号量支持优先级继承机制，可以有效避免优先级翻转问题。</p>
+<h3 id="142-互斥信号量api函数">14.2 互斥信号量API函数</h3>
+<h4 id="1421-创建互斥信号量---xsemaphorecreatemutex">14.2.1 创建互斥信号量 - <code>xSemaphoreCreateMutex()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>SemaphoreHandle_t <span style="color:#a6e22e">xSemaphoreCreateMutex</span>(<span style="color:#66d9ef">void</span>);</span></span></code></pre></div>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li>信号量句柄：信号量创建成功</li>
+<li><code>NULL</code>：信号量创建失败</li>
+</ul>
+<h2 id="第15章-freertos递归互斥信号量">第15章 FreeRTOS递归互斥信号量</h2>
+<h3 id="151-递归互斥信号量简介">15.1 递归互斥信号量简介</h3>
+<p>递归互斥信号量允许同一个任务多次获取同一个互斥信号量，适用于递归调用的场景。</p>
+<h3 id="152-递归互斥信号量api函数">15.2 递归互斥信号量API函数</h3>
+<h4 id="1521-创建递归互斥信号量---xsemaphorecreaterecursivemutex">15.2.1 创建递归互斥信号量 - <code>xSemaphoreCreateRecursiveMutex()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>SemaphoreHandle_t <span style="color:#a6e22e">xSemaphoreCreateRecursiveMutex</span>(<span style="color:#66d9ef">void</span>);</span></span></code></pre></div>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li>信号量句柄：信号量创建成功</li>
+<li><code>NULL</code>：信号量创建失败</li>
+</ul>
+<h4 id="1522-获取递归互斥信号量---xsemaphoretakerecursive">15.2.2 获取递归互斥信号量 - <code>xSemaphoreTakeRecursive()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>BaseType_t <span style="color:#a6e22e">xSemaphoreTakeRecursive</span>(
+</span></span><span style="display:flex;"><span>    SemaphoreHandle_t xMutex,
+</span></span><span style="display:flex;"><span>    TickType_t xTicksToWait
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xMutex</code>：递归互斥信号量句柄</li>
+<li><code>xTicksToWait</code>：阻塞时间</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li><code>pdPASS</code>：获取信号量成功</li>
+<li><code>pdFALSE</code>：获取信号量失败</li>
+</ul>
+<h2 id="第16章-freertos事件标志组">第16章 FreeRTOS事件标志组</h2>
+<h3 id="161-事件标志组简介">16.1 事件标志组简介</h3>
+<p>事件标志组用于任务间的事件同步。一个事件标志组可以包含多个事件位，任务可以等待一个或多个事件位的设置。</p>
+<h3 id="162-事件标志组api函数">16.2 事件标志组API函数</h3>
+<h4 id="1621-创建事件标志组---xeventgroupcreate">16.2.1 创建事件标志组 - <code>xEventGroupCreate()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>EventGroupHandle_t <span style="color:#a6e22e">xEventGroupCreate</span>(<span style="color:#66d9ef">void</span>);</span></span></code></pre></div>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li>事件标志组句柄：事件标志组创建成功</li>
+<li><code>NULL</code>：事件标志组创建失败</li>
+</ul>
+<h4 id="1622-设置事件位---xeventgroupsetbits">16.2.2 设置事件位 - <code>xEventGroupSetBits()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>EventBits_t <span style="color:#a6e22e">xEventGroupSetBits</span>(
+</span></span><span style="display:flex;"><span>    EventGroupHandle_t xEventGroup,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> EventBits_t uxBitsToSet
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xEventGroup</code>：事件标志组句柄</li>
+<li><code>uxBitsToSet</code>：要设置的事件位</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li>设置后的事件标志组值</li>
+</ul>
+<h2 id="第17章-freertos任务通知">第17章 FreeRTOS任务通知</h2>
+<h3 id="171-任务通知简介">17.1 任务通知简介</h3>
+<p>任务通知是FreeRTOS提供的一种轻量级的任务间通信机制，可以用来替代队列、信号量等。每个任务都有一个32位的通知值，可以通过发送通知来更新这个值。</p>
+<h3 id="172-任务通知api函数">17.2 任务通知API函数</h3>
+<h4 id="1721-发送任务通知---xtasknotify">17.2.1 发送任务通知 - <code>xTaskNotify()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>BaseType_t <span style="color:#a6e22e">xTaskNotify</span>(
+</span></span><span style="display:flex;"><span>    TaskHandle_t xTaskToNotify,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint32_t</span> ulValue,
+</span></span><span style="display:flex;"><span>    eNotifyAction eAction
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xTaskToNotify</code>：目标任务句柄</li>
+<li><code>ulValue</code>：通知值</li>
+<li><code>eAction</code>：通知动作类型</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li><code>pdPASS</code>：通知发送成功</li>
+<li><code>pdFAIL</code>：通知发送失败</li>
+</ul>
+<h2 id="第18章-freertos软件定时器">第18章 FreeRTOS软件定时器</h2>
+<h3 id="181-软件定时器简介">18.1 软件定时器简介</h3>
+<p>软件定时器允许在指定的时间间隔后执行回调函数。FreeRTOS的软件定时器基于系统时钟，不依赖硬件定时器。</p>
+<h3 id="182-软件定时器api函数">18.2 软件定时器API函数</h3>
+<h4 id="1821-创建软件定时器---xtimercreate">18.2.1 创建软件定时器 - <code>xTimerCreate()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>TimerHandle_t <span style="color:#a6e22e">xTimerCreate</span>(
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">const</span> pcTimerName,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> TickType_t xTimerPeriodInTicks,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> UBaseType_t uxAutoReload,
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">const</span> pvTimerID,
+</span></span><span style="display:flex;"><span>    TimerCallbackFunction_t pxCallbackFunction
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>pcTimerName</code>：定时器名称</li>
+<li><code>xTimerPeriodInTicks</code>：定时器周期（tick数）</li>
+<li><code>uxAutoReload</code>：是否自动重载</li>
+<li><code>pvTimerID</code>：定时器ID</li>
+<li><code>pxCallbackFunction</code>：回调函数</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li>定时器句柄：定时器创建成功</li>
+<li><code>NULL</code>：定时器创建失败</li>
+</ul>
+<h2 id="第19章-freertos低功耗tickless模式">第19章 FreeRTOS低功耗Tickless模式</h2>
+<h3 id="191-tickless模式简介">19.1 Tickless模式简介</h3>
+<p>Tickless模式是FreeRTOS的一种低功耗模式。当系统进入空闲状态且没有任务需要在短时间内执行时，FreeRTOS会停止SysTick定时器，让处理器进入低功耗模式，直到下一个任务需要执行时才唤醒系统。</p>
+<h3 id="192-tickless模式配置">19.2 Tickless模式配置</h3>
+<p><strong>FreeRTOSConfig.h</strong>中的相关配置：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#define configUSE_TICKLESS_IDLE                 1       </span><span style="color:#75715e">// 使能Tickless模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define configEXPECTED_IDLE_TIME_BEFORE_SLEEP   20      </span><span style="color:#75715e">// 进入Tickless模式的最小空闲时间
+</span></span></span></code></pre></div>
+<h2 id="第20章-freertos内存管理">第20章 FreeRTOS内存管理</h2>
+<h3 id="201-freertos内存分配方案">20.1 FreeRTOS内存分配方案</h3>
+<p>FreeRTOS提供了5种内存分配方案：</p>
+<ol>
+<li><strong>heap_1.c</strong>：最简单的内存分配方案，只支持内存分配，不支持内存释放</li>
+<li><strong>heap_2.c</strong>：支持内存分配和释放，但可能导致内存碎片</li>
+<li><strong>heap_3.c</strong>：封装了标准C库的malloc和free函数</li>
+<li><strong>heap_4.c</strong>：使用首次适应算法，支持内存分配和释放，能够有效减少内存碎片</li>
+<li><strong>heap_5.c</strong>：在heap_4.c的基础上，支持非连续内存块</li>
+</ol>
+<h3 id="202-内存管理api函数">20.2 内存管理API函数</h3>
+<h4 id="2021-内存分配---pvportmalloc">20.2.1 内存分配 - <code>pvPortMalloc()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span><span style="color:#a6e22e">pvPortMalloc</span>(
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">size_t</span> xWantedSize
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xWantedSize</code>：要分配的内存大小（字节）</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li>指向分配内存的指针：内存分配成功</li>
+<li><code>NULL</code>：内存分配失败</li>
+</ul>
+<h4 id="2022-内存释放---vportfree">20.2.2 内存释放 - <code>vPortFree()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">vPortFree</span>(
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pv
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>pv</code>：要释放的内存指针</li>
+</ul>
+<h2 id="第21章-freertos任务状态查询与统计">第21章 FreeRTOS任务状态查询与统计</h2>
+<h3 id="211-任务状态查询api函数">21.1 任务状态查询API函数</h3>
+<h4 id="2111-获取任务状态---etaskgetstate">21.1.1 获取任务状态 - <code>eTaskGetState()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span>eTaskState <span style="color:#a6e22e">eTaskGetState</span>(
+</span></span><span style="display:flex;"><span>    TaskHandle_t xTask
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>xTask</code>：任务句柄</li>
+</ul>
+<p><strong>返回值</strong>：</p>
+<ul>
+<li><code>eRunning</code>：运行态</li>
+<li><code>eReady</code>：就绪态</li>
+<li><code>eBlocked</code>：阻塞态</li>
+<li><code>eSuspended</code>：挂起态</li>
+<li><code>eDeleted</code>：删除态</li>
+</ul>
+<h4 id="2112-获取任务列表---vtasklist">21.1.2 获取任务列表 - <code>vTaskList()</code></h4>
+<p><strong>函数原型</strong>：</p>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">vTaskList</span>(
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>pcWriteBuffer
+</span></span><span style="display:flex;"><span>);</span></span></code></pre></div>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>pcWriteBuffer</code>：用于存储任务列表的缓冲区</li>
+</ul>
+<h2 id="第22章-freertos的钩子函数">第22章 FreeRTOS的钩子函数</h2>
+<h3 id="221-钩子函数简介">22.1 钩子函数简介</h3>
+<p>钩子函数是FreeRTOS提供的用户可自定义的回调函数，用于扩展FreeRTOS的功能。</p>
+<h3 id="222-常用钩子函数">22.2 常用钩子函数</h3>
+<ol>
+<li><strong>空闲任务钩子</strong>：<code>vApplicationIdleHook()</code></li>
+<li><strong>Tick钩子</strong>：<code>vApplicationTickHook()</code></li>
+<li><strong>Malloc失败钩子</strong>：<code>vApplicationMallocFailedHook()</code></li>
+<li><strong>栈溢出钩子</strong>：<code>vApplicationStackOverflowHook()</code></li>
+</ol>
+<h2 id="第23章-freertos的空闲任务">第23章 FreeRTOS的空闲任务</h2>
+<h3 id="231-空闲任务的作用">23.1 空闲任务的作用</h3>
+<p>空闲任务是FreeRTOS自动创建的最低优先级任务，主要作用是：</p>
+<ul>
+<li>释放被删除任务的内存空间</li>
+<li>执行空闲任务钩子函数</li>
+<li>当没有其他任务需要执行时，防止CPU进入未知状态</li>
+</ul>
+<h3 id="232-空闲任务钩子">23.2 空闲任务钩子</h3>
+<p>空闲任务钩子函数<code>vApplicationIdleHook()</code>在空闲任务的循环中被调用，可以用于执行低优先级的后台任务。</p>
+<h2 id="第24章-freertos的系统配置">第24章 FreeRTOS的系统配置</h2>
+<h3 id="241-freertosconfigh主要配置项">24.1 FreeRTOSConfig.h主要配置项</h3>
+<p><strong>基本配置</strong>：</p>
+<ul>
+<li><code>configUSE_PREEMPTION</code>：是否使用抢占式调度</li>
+<li><code>configUSE_TIME_SLICING</code>：是否使用时间片轮转调度</li>
+<li><code>configCPU_CLOCK_HZ</code>：CPU时钟频率</li>
+<li><code>configTICK_RATE_HZ</code>：系统时钟频率</li>
+<li><code>configMAX_PRIORITIES</code>：最大优先级数</li>
+</ul>
+<p><strong>内存配置</strong>：</p>
+<ul>
+<li><code>configTOTAL_HEAP_SIZE</code>：堆大小</li>
+<li><code>configMINIMAL_STACK_SIZE</code>：最小堆栈大小</li>
+</ul>
+<p><strong>钩子函数配置</strong>：</p>
+<ul>
+<li><code>configUSE_IDLE_HOOK</code>：是否使用空闲任务钩子</li>
+<li><code>configUSE_TICK_HOOK</code>：是否使用Tick钩子</li>
+<li><code>configUSE_MALLOC_FAILED_HOOK</code>：是否使用Malloc失败钩子</li>
+</ul>
+<h2 id="第25章-freertos的常见问题与调试">第25章 FreeRTOS的常见问题与调试</h2>
+<h3 id="251-常见问题">25.1 常见问题</h3>
+<ol>
+<li><strong>堆栈溢出</strong>：任务堆栈大小设置不足</li>
+<li><strong>优先级翻转</strong>：低优先级任务持有高优先级任务需要的资源</li>
+<li><strong>死锁</strong>：多个任务互相等待对方释放资源</li>
+<li><strong>内存泄漏</strong>：动态分配的内存没有及时释放</li>
+</ol>
+<h3 id="252-调试方法">25.2 调试方法</h3>
+<ol>
+<li><strong>使用任务列表</strong>：通过<code>vTaskList()</code>查看任务状态</li>
+<li><strong>使用堆栈检查</strong>：通过<code>uxTaskGetStackHighWaterMark()</code>检查堆栈使用情况</li>
+<li><strong>使用钩子函数</strong>：通过钩子函数捕获异常情况</li>
+<li><strong>使用跟踪功能</strong>：FreeRTOS提供的跟踪功能可以记录任务切换等信息</li>
+</ol>
+<h2 id="第26章-freertos的实战项目">第26章 FreeRTOS的实战项目</h2>
+<h3 id="261-项目概述">26.1 项目概述</h3>
+<p>通过一个综合实战项目，将FreeRTOS的各项功能应用到实际开发中，包括任务管理、中断处理、内存管理等。</p>
+<h3 id="262-项目架构">26.2 项目架构</h3>
+<p>项目采用模块化设计，包括：</p>
+<ul>
+<li>任务管理模块</li>
+<li>外设驱动模块</li>
+<li>通信模块</li>
+<li>应用功能模块</li>
+</ul>
+<h3 id="263-关键技术点">26.3 关键技术点</h3>
+<ol>
+<li><strong>任务优先级设计</strong>：合理设置任务优先级，确保系统的实时性</li>
+<li><strong>资源共享保护</strong>：使用互斥量等机制保护共享资源</li>
+<li><strong>中断处理</strong>：正确处理中断，避免中断延迟过长</li>
+<li><strong>内存管理</strong>：合理分配和释放内存，避免内存泄漏和碎片</li>
+</ol>
+<hr>
+<p>本文档是FreeRTOS学习的综合笔记，涵盖了FreeRTOS的基础知识、核心功能和实际应用。通过学习本文档，可以掌握FreeRTOS的使用方法，为嵌入式系统开发打下坚实的基础。</p>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu"></ul></li>
+            <li class="active " data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

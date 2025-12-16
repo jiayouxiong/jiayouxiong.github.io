@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>第四阶段：FreeRTOS :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link>https://jiayouxiong.github.io/fourthphase/index.html</link>
+    <description>FreeRTOS实时操作系统学习笔记，包含基础概念、任务管理、中断、内存管理等内容</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <atom:link href="https://jiayouxiong.github.io/fourthphase/index.xml" rel="self" type="application/rss+xml" />
+  </channel>
+</rss>

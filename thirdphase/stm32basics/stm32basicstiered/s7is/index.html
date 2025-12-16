@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="七、中断系统 7.1 中断核心概念 中断：在主程序运行过程中，出现了特定的中断触发条件（中断源），使得CPU暂停当前正在运行的程序，转而去处理中断程序，处理完成后又返回原来被暂停的位置继续运行。 中断优先级：当有多个中断源同时申请中断时，CPU会根据中断源的轻重缓急进行裁决，优先响应更加紧急的中断源 （由NVIC管理）。 中断嵌套：当一个中断程序正在运行时，又有新的更高优先级的中断源申请中断，CPU再次暂停当前中断程序，转而去处理新的中断程序，处理完成后依次进行返回 。 7.2 中断执行流程 中断执行流程示意图 普通中断流程
+主程序正常向下执行； 执行到“断点”时，暂停主程序； 转去执行“中断程序”； 中断程序执行完毕后，回到主程序的断点处，继续执行主程序。 中断嵌套流程 主程序执行到“断点”，暂停并进入第一个“中断程序”； 在第一个中断程序执行过程中，又触发了新的中断，于是暂停当前的中断程序； 转去执行“嵌套中断程序”； 嵌套中断程序执行完毕后，回到第一个中断程序的断点处，继续执行； 第一个中断程序执行完，再回到主程序的断点，继续执行主程序。 7.3 STM32中断资源 中断通道：68个可屏蔽中断（含EXTI、TIM、ADC、USART、SPI、I2C等外设）。 NVIC（嵌套向量中断控制器）：统一管理中断，每个通道支持16级可编程优先级，支持优先级分组（抢占优先级&#43;响应优先级）。 位置 优先级 优先级类型 名称 说明 地址 - - - 保留 0x0000_0000 -3 - 固定 Reset 复位 0x0000_0004 -2 - 固定 NMI 不可屏蔽中断
+RCC时钟安全系统(CSS)联接到NMI向量 0x0000_0008 -1 - 固定 硬件失效(HardFault) 所有类型的失效 0x0000_000C 0 7 可设置 存储管理(MemManage) 存储器管理 0x0000_0010 1 8 可设置 总线错误(BusFault) 预取指失败，存储器访问失败 0x0000_0014 2 9 可设置 错误应用(UsageFault) 未定义的指令或非法状态 0x0000_0018 - - - 保留 0x0000_001C~0x0000_002B 3 10 可设置 SVCall 通过SWI指令的系统服务调用 0x0000_002C 4 11 可设置 调试监控(DebugMonitor) 调试监控器 0x0000_0030 - - - 保留 0x0000_0034 5 12 可设置 PendSV 可挂起的系统服务 0x0000_0038 6 13 可设置 SysTick 系统嘀嗒定时器 0x0000_003C 0 7 可设置 WWDG 窗口定时器中断 0x0000_0040 1 8 可设置 PVD 连到EXTI的电源电压检测(PVD)中断 0x0000_0044 2 9 可设置 TAMPER 侵入检测中断 0x0000_0048 3 10 可设置 RTC 实时时钟(RTC)全局中断 0x0000_004C 4 11 可设置 FLASH 闪存全局中断 0x0000_0050 5 12 可设置 RCC 复位和时钟控制(RCC)中断 0x0000_0054 6 13 可设置 EXTI0 EXTI线0中断 0x0000_0058 7 14 可设置 EXTI1 EXTI线1中断 0x0000_005C 8 15 可设置 EXTI2 EXTI线2中断 0x0000_0060 9 16 可设置 EXTI3 EXTI线3中断 0x0000_0064 10 17 可设置 EXTI4 EXTI线4中断 0x0000_0068 11 18 可设置 DMA1通道1 DMA1通道1全局中断 0x0000_006C 12 19 可设置 DMA1通道2 DMA1通道2全局中断 0x0000_0070 13 20 可设置 DMA1通道3 DMA1通道3全局中断 0x0000_0074 14 21 可设置 DMA1通道4 DMA1通道4全局中断 0x0000_0078 15 22 可设置 DMA1通道5 DMA1通道5全局中断 0x0000_007C 16 23 可设置 DMA1通道6 DMA1通道6全局中断 0x0000_0080 17 24 可设置 DMA1通道7 DMA1通道7全局中断 0x0000_0084 18 25 可设置 ADC1_2 ADC1和ADC2的全局中断 0x0000_0088 19 26 可设置 USB_HP_CAN_TX USB高优先级或CAN发送中断 0x0000_008C 20 27 可设置 USB_LP_CAN_RX0 USB低优先级或CAN接收0中断 0x0000_0090 21 28 可设置 CAN_RX1 CAN接收1中断 0x0000_0094 22 29 可设置 CAN_SCE CAN SCE中断 0x0000_0098 23 30 可设置 EXTI9_5 EXTI线[9:5]中断 0x0000_009C 24 31 可设置 TIM1_BRK TIM1刹车中断 0x0000_00A0 25 32 可设置 TIM1_UP TIM1更新中断 0x0000_00A4 26 33 可设置 TIM1_TRG_COM TIM1触发和通信中断 0x0000_00A8 27 34 可设置 TIM1_CC TIM1捕获比较中断 0x0000_00AC 28 35 可设置 TIM2 TIM2全局中断 0x0000_00B0 29 36 可设置 TIM3 TIM3全局中断 0x0000_00B4 30 37 可设置 TIM4 TIM4全局中断 0x0000_00B8 31 38 可设置 I2C1_EV I2C1事件中断 0x0000_00BC 32 39 可设置 I2C1_ER I2C1错误中断 0x0000_00C0 33 40 可设置 I2C2_EV I2C2事件中断 0x0000_00C4 34 41 可设置 I2C2_ER I2C2错误中断 0x0000_00C8 35 42 可设置 SPI1 SPI1全局中断 0x0000_00CC 36 43 可设置 SPI2 SPI2全局中断 0x0000_00D0 37 44 可设置 USART1 USART1全局中断 0x0000_00D4 38 45 可设置 USART2 USART2全局中断 0x0000_00D8 39 46 可设置 USART3 USART3全局中断 0x0000_00DC 40 47 可设置 EXTI15_10 EXTI线[15:10]中断 0x0000_00E0 41 48 可设置 RTCAlarm 连到EXTI的RTC闹钟中断 0x0000_00E4 42 49 可设置 USB唤醒 连到EXTI的从USB待机唤醒中断 0x0000_00E8 43 50 可设置 TIM8_BRK TIM8刹车中断 0x0000_00EC 44 51 可设置 TIM8_UP TIM8更新中断 0x0000_00F0 45 52 可设置 TIM8_TRG_COM TIM8触发和通信中断 0x0000_00F4 46 53 可设置 TIM8_CC TIM8捕获比较中断 0x0000_00F8 47 54 可设置 ADC3 ADC3全局中断 0x0000_00FC 48 55 可设置 FSMC FSMC全局中断 0x0000_0100 49 56 可设置 SDIO SDIO全局中断 0x0000_0104 50 57 可设置 TIM5 TIM5全局中断 0x0000_0108 51 58 可设置 SPI3 SPI3全局中断 0x0000_010C 52 59 可设置 UART4 UART4全局中断 0x0000_0110 53 60 可设置 UART5 UART5全局中断 0x0000_0114 54 61 可设置 TIM6 TIM6全局中断 0x0000_0118 55 62 可设置 TIM7 TIM7全局中断 0x0000_011C 56 63 可设置 DMA2通道1 DMA2通道1全局中断 0x0000_0120 57 64 可设置 DMA2通道2 DMA2通道2全局中断 0x0000_0124 58 65 可设置 DMA2通道3 DMA2通道3全局中断 0x0000_0128 59 66 可设置 DMA2通道4_5 DMA2通道4和DMA2通道5全局中断 0x0000_012C 7.4 NVIC优先级 7.4.1 NVIC基本结构 NVIC基本结构图">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="七、中断系统 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="七、中断系统 7.1 中断核心概念 中断：在主程序运行过程中，出现了特定的中断触发条件（中断源），使得CPU暂停当前正在运行的程序，转而去处理中断程序，处理完成后又返回原来被暂停的位置继续运行。 中断优先级：当有多个中断源同时申请中断时，CPU会根据中断源的轻重缓急进行裁决，优先响应更加紧急的中断源 （由NVIC管理）。 中断嵌套：当一个中断程序正在运行时，又有新的更高优先级的中断源申请中断，CPU再次暂停当前中断程序，转而去处理新的中断程序，处理完成后依次进行返回 。 7.2 中断执行流程 中断执行流程示意图 普通中断流程
+主程序正常向下执行； 执行到“断点”时，暂停主程序； 转去执行“中断程序”； 中断程序执行完毕后，回到主程序的断点处，继续执行主程序。 中断嵌套流程 主程序执行到“断点”，暂停并进入第一个“中断程序”； 在第一个中断程序执行过程中，又触发了新的中断，于是暂停当前的中断程序； 转去执行“嵌套中断程序”； 嵌套中断程序执行完毕后，回到第一个中断程序的断点处，继续执行； 第一个中断程序执行完，再回到主程序的断点，继续执行主程序。 7.3 STM32中断资源 中断通道：68个可屏蔽中断（含EXTI、TIM、ADC、USART、SPI、I2C等外设）。 NVIC（嵌套向量中断控制器）：统一管理中断，每个通道支持16级可编程优先级，支持优先级分组（抢占优先级&#43;响应优先级）。 位置 优先级 优先级类型 名称 说明 地址 - - - 保留 0x0000_0000 -3 - 固定 Reset 复位 0x0000_0004 -2 - 固定 NMI 不可屏蔽中断
+RCC时钟安全系统(CSS)联接到NMI向量 0x0000_0008 -1 - 固定 硬件失效(HardFault) 所有类型的失效 0x0000_000C 0 7 可设置 存储管理(MemManage) 存储器管理 0x0000_0010 1 8 可设置 总线错误(BusFault) 预取指失败，存储器访问失败 0x0000_0014 2 9 可设置 错误应用(UsageFault) 未定义的指令或非法状态 0x0000_0018 - - - 保留 0x0000_001C~0x0000_002B 3 10 可设置 SVCall 通过SWI指令的系统服务调用 0x0000_002C 4 11 可设置 调试监控(DebugMonitor) 调试监控器 0x0000_0030 - - - 保留 0x0000_0034 5 12 可设置 PendSV 可挂起的系统服务 0x0000_0038 6 13 可设置 SysTick 系统嘀嗒定时器 0x0000_003C 0 7 可设置 WWDG 窗口定时器中断 0x0000_0040 1 8 可设置 PVD 连到EXTI的电源电压检测(PVD)中断 0x0000_0044 2 9 可设置 TAMPER 侵入检测中断 0x0000_0048 3 10 可设置 RTC 实时时钟(RTC)全局中断 0x0000_004C 4 11 可设置 FLASH 闪存全局中断 0x0000_0050 5 12 可设置 RCC 复位和时钟控制(RCC)中断 0x0000_0054 6 13 可设置 EXTI0 EXTI线0中断 0x0000_0058 7 14 可设置 EXTI1 EXTI线1中断 0x0000_005C 8 15 可设置 EXTI2 EXTI线2中断 0x0000_0060 9 16 可设置 EXTI3 EXTI线3中断 0x0000_0064 10 17 可设置 EXTI4 EXTI线4中断 0x0000_0068 11 18 可设置 DMA1通道1 DMA1通道1全局中断 0x0000_006C 12 19 可设置 DMA1通道2 DMA1通道2全局中断 0x0000_0070 13 20 可设置 DMA1通道3 DMA1通道3全局中断 0x0000_0074 14 21 可设置 DMA1通道4 DMA1通道4全局中断 0x0000_0078 15 22 可设置 DMA1通道5 DMA1通道5全局中断 0x0000_007C 16 23 可设置 DMA1通道6 DMA1通道6全局中断 0x0000_0080 17 24 可设置 DMA1通道7 DMA1通道7全局中断 0x0000_0084 18 25 可设置 ADC1_2 ADC1和ADC2的全局中断 0x0000_0088 19 26 可设置 USB_HP_CAN_TX USB高优先级或CAN发送中断 0x0000_008C 20 27 可设置 USB_LP_CAN_RX0 USB低优先级或CAN接收0中断 0x0000_0090 21 28 可设置 CAN_RX1 CAN接收1中断 0x0000_0094 22 29 可设置 CAN_SCE CAN SCE中断 0x0000_0098 23 30 可设置 EXTI9_5 EXTI线[9:5]中断 0x0000_009C 24 31 可设置 TIM1_BRK TIM1刹车中断 0x0000_00A0 25 32 可设置 TIM1_UP TIM1更新中断 0x0000_00A4 26 33 可设置 TIM1_TRG_COM TIM1触发和通信中断 0x0000_00A8 27 34 可设置 TIM1_CC TIM1捕获比较中断 0x0000_00AC 28 35 可设置 TIM2 TIM2全局中断 0x0000_00B0 29 36 可设置 TIM3 TIM3全局中断 0x0000_00B4 30 37 可设置 TIM4 TIM4全局中断 0x0000_00B8 31 38 可设置 I2C1_EV I2C1事件中断 0x0000_00BC 32 39 可设置 I2C1_ER I2C1错误中断 0x0000_00C0 33 40 可设置 I2C2_EV I2C2事件中断 0x0000_00C4 34 41 可设置 I2C2_ER I2C2错误中断 0x0000_00C8 35 42 可设置 SPI1 SPI1全局中断 0x0000_00CC 36 43 可设置 SPI2 SPI2全局中断 0x0000_00D0 37 44 可设置 USART1 USART1全局中断 0x0000_00D4 38 45 可设置 USART2 USART2全局中断 0x0000_00D8 39 46 可设置 USART3 USART3全局中断 0x0000_00DC 40 47 可设置 EXTI15_10 EXTI线[15:10]中断 0x0000_00E0 41 48 可设置 RTCAlarm 连到EXTI的RTC闹钟中断 0x0000_00E4 42 49 可设置 USB唤醒 连到EXTI的从USB待机唤醒中断 0x0000_00E8 43 50 可设置 TIM8_BRK TIM8刹车中断 0x0000_00EC 44 51 可设置 TIM8_UP TIM8更新中断 0x0000_00F0 45 52 可设置 TIM8_TRG_COM TIM8触发和通信中断 0x0000_00F4 46 53 可设置 TIM8_CC TIM8捕获比较中断 0x0000_00F8 47 54 可设置 ADC3 ADC3全局中断 0x0000_00FC 48 55 可设置 FSMC FSMC全局中断 0x0000_0100 49 56 可设置 SDIO SDIO全局中断 0x0000_0104 50 57 可设置 TIM5 TIM5全局中断 0x0000_0108 51 58 可设置 SPI3 SPI3全局中断 0x0000_010C 52 59 可设置 UART4 UART4全局中断 0x0000_0110 53 60 可设置 UART5 UART5全局中断 0x0000_0114 54 61 可设置 TIM6 TIM6全局中断 0x0000_0118 55 62 可设置 TIM7 TIM7全局中断 0x0000_011C 56 63 可设置 DMA2通道1 DMA2通道1全局中断 0x0000_0120 57 64 可设置 DMA2通道2 DMA2通道2全局中断 0x0000_0124 58 65 可设置 DMA2通道3 DMA2通道3全局中断 0x0000_0128 59 66 可设置 DMA2通道4_5 DMA2通道4和DMA2通道5全局中断 0x0000_012C 7.4 NVIC优先级 7.4.1 NVIC基本结构 NVIC基本结构图">
+    <meta property="og:url" content="https://jiayouxiong.github.io/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="七、中断系统 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="七、中断系统 7.1 中断核心概念 中断：在主程序运行过程中，出现了特定的中断触发条件（中断源），使得CPU暂停当前正在运行的程序，转而去处理中断程序，处理完成后又返回原来被暂停的位置继续运行。 中断优先级：当有多个中断源同时申请中断时，CPU会根据中断源的轻重缓急进行裁决，优先响应更加紧急的中断源 （由NVIC管理）。 中断嵌套：当一个中断程序正在运行时，又有新的更高优先级的中断源申请中断，CPU再次暂停当前中断程序，转而去处理新的中断程序，处理完成后依次进行返回 。 7.2 中断执行流程 中断执行流程示意图 普通中断流程
+主程序正常向下执行； 执行到“断点”时，暂停主程序； 转去执行“中断程序”； 中断程序执行完毕后，回到主程序的断点处，继续执行主程序。 中断嵌套流程 主程序执行到“断点”，暂停并进入第一个“中断程序”； 在第一个中断程序执行过程中，又触发了新的中断，于是暂停当前的中断程序； 转去执行“嵌套中断程序”； 嵌套中断程序执行完毕后，回到第一个中断程序的断点处，继续执行； 第一个中断程序执行完，再回到主程序的断点，继续执行主程序。 7.3 STM32中断资源 中断通道：68个可屏蔽中断（含EXTI、TIM、ADC、USART、SPI、I2C等外设）。 NVIC（嵌套向量中断控制器）：统一管理中断，每个通道支持16级可编程优先级，支持优先级分组（抢占优先级&#43;响应优先级）。 位置 优先级 优先级类型 名称 说明 地址 - - - 保留 0x0000_0000 -3 - 固定 Reset 复位 0x0000_0004 -2 - 固定 NMI 不可屏蔽中断
+RCC时钟安全系统(CSS)联接到NMI向量 0x0000_0008 -1 - 固定 硬件失效(HardFault) 所有类型的失效 0x0000_000C 0 7 可设置 存储管理(MemManage) 存储器管理 0x0000_0010 1 8 可设置 总线错误(BusFault) 预取指失败，存储器访问失败 0x0000_0014 2 9 可设置 错误应用(UsageFault) 未定义的指令或非法状态 0x0000_0018 - - - 保留 0x0000_001C~0x0000_002B 3 10 可设置 SVCall 通过SWI指令的系统服务调用 0x0000_002C 4 11 可设置 调试监控(DebugMonitor) 调试监控器 0x0000_0030 - - - 保留 0x0000_0034 5 12 可设置 PendSV 可挂起的系统服务 0x0000_0038 6 13 可设置 SysTick 系统嘀嗒定时器 0x0000_003C 0 7 可设置 WWDG 窗口定时器中断 0x0000_0040 1 8 可设置 PVD 连到EXTI的电源电压检测(PVD)中断 0x0000_0044 2 9 可设置 TAMPER 侵入检测中断 0x0000_0048 3 10 可设置 RTC 实时时钟(RTC)全局中断 0x0000_004C 4 11 可设置 FLASH 闪存全局中断 0x0000_0050 5 12 可设置 RCC 复位和时钟控制(RCC)中断 0x0000_0054 6 13 可设置 EXTI0 EXTI线0中断 0x0000_0058 7 14 可设置 EXTI1 EXTI线1中断 0x0000_005C 8 15 可设置 EXTI2 EXTI线2中断 0x0000_0060 9 16 可设置 EXTI3 EXTI线3中断 0x0000_0064 10 17 可设置 EXTI4 EXTI线4中断 0x0000_0068 11 18 可设置 DMA1通道1 DMA1通道1全局中断 0x0000_006C 12 19 可设置 DMA1通道2 DMA1通道2全局中断 0x0000_0070 13 20 可设置 DMA1通道3 DMA1通道3全局中断 0x0000_0074 14 21 可设置 DMA1通道4 DMA1通道4全局中断 0x0000_0078 15 22 可设置 DMA1通道5 DMA1通道5全局中断 0x0000_007C 16 23 可设置 DMA1通道6 DMA1通道6全局中断 0x0000_0080 17 24 可设置 DMA1通道7 DMA1通道7全局中断 0x0000_0084 18 25 可设置 ADC1_2 ADC1和ADC2的全局中断 0x0000_0088 19 26 可设置 USB_HP_CAN_TX USB高优先级或CAN发送中断 0x0000_008C 20 27 可设置 USB_LP_CAN_RX0 USB低优先级或CAN接收0中断 0x0000_0090 21 28 可设置 CAN_RX1 CAN接收1中断 0x0000_0094 22 29 可设置 CAN_SCE CAN SCE中断 0x0000_0098 23 30 可设置 EXTI9_5 EXTI线[9:5]中断 0x0000_009C 24 31 可设置 TIM1_BRK TIM1刹车中断 0x0000_00A0 25 32 可设置 TIM1_UP TIM1更新中断 0x0000_00A4 26 33 可设置 TIM1_TRG_COM TIM1触发和通信中断 0x0000_00A8 27 34 可设置 TIM1_CC TIM1捕获比较中断 0x0000_00AC 28 35 可设置 TIM2 TIM2全局中断 0x0000_00B0 29 36 可设置 TIM3 TIM3全局中断 0x0000_00B4 30 37 可设置 TIM4 TIM4全局中断 0x0000_00B8 31 38 可设置 I2C1_EV I2C1事件中断 0x0000_00BC 32 39 可设置 I2C1_ER I2C1错误中断 0x0000_00C0 33 40 可设置 I2C2_EV I2C2事件中断 0x0000_00C4 34 41 可设置 I2C2_ER I2C2错误中断 0x0000_00C8 35 42 可设置 SPI1 SPI1全局中断 0x0000_00CC 36 43 可设置 SPI2 SPI2全局中断 0x0000_00D0 37 44 可设置 USART1 USART1全局中断 0x0000_00D4 38 45 可设置 USART2 USART2全局中断 0x0000_00D8 39 46 可设置 USART3 USART3全局中断 0x0000_00DC 40 47 可设置 EXTI15_10 EXTI线[15:10]中断 0x0000_00E0 41 48 可设置 RTCAlarm 连到EXTI的RTC闹钟中断 0x0000_00E4 42 49 可设置 USB唤醒 连到EXTI的从USB待机唤醒中断 0x0000_00E8 43 50 可设置 TIM8_BRK TIM8刹车中断 0x0000_00EC 44 51 可设置 TIM8_UP TIM8更新中断 0x0000_00F0 45 52 可设置 TIM8_TRG_COM TIM8触发和通信中断 0x0000_00F4 46 53 可设置 TIM8_CC TIM8捕获比较中断 0x0000_00F8 47 54 可设置 ADC3 ADC3全局中断 0x0000_00FC 48 55 可设置 FSMC FSMC全局中断 0x0000_0100 49 56 可设置 SDIO SDIO全局中断 0x0000_0104 50 57 可设置 TIM5 TIM5全局中断 0x0000_0108 51 58 可设置 SPI3 SPI3全局中断 0x0000_010C 52 59 可设置 UART4 UART4全局中断 0x0000_0110 53 60 可设置 UART5 UART5全局中断 0x0000_0114 54 61 可设置 TIM6 TIM6全局中断 0x0000_0118 55 62 可设置 TIM7 TIM7全局中断 0x0000_011C 56 63 可设置 DMA2通道1 DMA2通道1全局中断 0x0000_0120 57 64 可设置 DMA2通道2 DMA2通道2全局中断 0x0000_0124 58 65 可设置 DMA2通道3 DMA2通道3全局中断 0x0000_0128 59 66 可设置 DMA2通道4_5 DMA2通道4和DMA2通道5全局中断 0x0000_012C 7.4 NVIC优先级 7.4.1 NVIC基本结构 NVIC基本结构图">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="第三阶段：STM32">
+    <meta itemprop="name" content="七、中断系统 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="七、中断系统 7.1 中断核心概念 中断：在主程序运行过程中，出现了特定的中断触发条件（中断源），使得CPU暂停当前正在运行的程序，转而去处理中断程序，处理完成后又返回原来被暂停的位置继续运行。 中断优先级：当有多个中断源同时申请中断时，CPU会根据中断源的轻重缓急进行裁决，优先响应更加紧急的中断源 （由NVIC管理）。 中断嵌套：当一个中断程序正在运行时，又有新的更高优先级的中断源申请中断，CPU再次暂停当前中断程序，转而去处理新的中断程序，处理完成后依次进行返回 。 7.2 中断执行流程 中断执行流程示意图 普通中断流程
+主程序正常向下执行； 执行到“断点”时，暂停主程序； 转去执行“中断程序”； 中断程序执行完毕后，回到主程序的断点处，继续执行主程序。 中断嵌套流程 主程序执行到“断点”，暂停并进入第一个“中断程序”； 在第一个中断程序执行过程中，又触发了新的中断，于是暂停当前的中断程序； 转去执行“嵌套中断程序”； 嵌套中断程序执行完毕后，回到第一个中断程序的断点处，继续执行； 第一个中断程序执行完，再回到主程序的断点，继续执行主程序。 7.3 STM32中断资源 中断通道：68个可屏蔽中断（含EXTI、TIM、ADC、USART、SPI、I2C等外设）。 NVIC（嵌套向量中断控制器）：统一管理中断，每个通道支持16级可编程优先级，支持优先级分组（抢占优先级&#43;响应优先级）。 位置 优先级 优先级类型 名称 说明 地址 - - - 保留 0x0000_0000 -3 - 固定 Reset 复位 0x0000_0004 -2 - 固定 NMI 不可屏蔽中断
+RCC时钟安全系统(CSS)联接到NMI向量 0x0000_0008 -1 - 固定 硬件失效(HardFault) 所有类型的失效 0x0000_000C 0 7 可设置 存储管理(MemManage) 存储器管理 0x0000_0010 1 8 可设置 总线错误(BusFault) 预取指失败，存储器访问失败 0x0000_0014 2 9 可设置 错误应用(UsageFault) 未定义的指令或非法状态 0x0000_0018 - - - 保留 0x0000_001C~0x0000_002B 3 10 可设置 SVCall 通过SWI指令的系统服务调用 0x0000_002C 4 11 可设置 调试监控(DebugMonitor) 调试监控器 0x0000_0030 - - - 保留 0x0000_0034 5 12 可设置 PendSV 可挂起的系统服务 0x0000_0038 6 13 可设置 SysTick 系统嘀嗒定时器 0x0000_003C 0 7 可设置 WWDG 窗口定时器中断 0x0000_0040 1 8 可设置 PVD 连到EXTI的电源电压检测(PVD)中断 0x0000_0044 2 9 可设置 TAMPER 侵入检测中断 0x0000_0048 3 10 可设置 RTC 实时时钟(RTC)全局中断 0x0000_004C 4 11 可设置 FLASH 闪存全局中断 0x0000_0050 5 12 可设置 RCC 复位和时钟控制(RCC)中断 0x0000_0054 6 13 可设置 EXTI0 EXTI线0中断 0x0000_0058 7 14 可设置 EXTI1 EXTI线1中断 0x0000_005C 8 15 可设置 EXTI2 EXTI线2中断 0x0000_0060 9 16 可设置 EXTI3 EXTI线3中断 0x0000_0064 10 17 可设置 EXTI4 EXTI线4中断 0x0000_0068 11 18 可设置 DMA1通道1 DMA1通道1全局中断 0x0000_006C 12 19 可设置 DMA1通道2 DMA1通道2全局中断 0x0000_0070 13 20 可设置 DMA1通道3 DMA1通道3全局中断 0x0000_0074 14 21 可设置 DMA1通道4 DMA1通道4全局中断 0x0000_0078 15 22 可设置 DMA1通道5 DMA1通道5全局中断 0x0000_007C 16 23 可设置 DMA1通道6 DMA1通道6全局中断 0x0000_0080 17 24 可设置 DMA1通道7 DMA1通道7全局中断 0x0000_0084 18 25 可设置 ADC1_2 ADC1和ADC2的全局中断 0x0000_0088 19 26 可设置 USB_HP_CAN_TX USB高优先级或CAN发送中断 0x0000_008C 20 27 可设置 USB_LP_CAN_RX0 USB低优先级或CAN接收0中断 0x0000_0090 21 28 可设置 CAN_RX1 CAN接收1中断 0x0000_0094 22 29 可设置 CAN_SCE CAN SCE中断 0x0000_0098 23 30 可设置 EXTI9_5 EXTI线[9:5]中断 0x0000_009C 24 31 可设置 TIM1_BRK TIM1刹车中断 0x0000_00A0 25 32 可设置 TIM1_UP TIM1更新中断 0x0000_00A4 26 33 可设置 TIM1_TRG_COM TIM1触发和通信中断 0x0000_00A8 27 34 可设置 TIM1_CC TIM1捕获比较中断 0x0000_00AC 28 35 可设置 TIM2 TIM2全局中断 0x0000_00B0 29 36 可设置 TIM3 TIM3全局中断 0x0000_00B4 30 37 可设置 TIM4 TIM4全局中断 0x0000_00B8 31 38 可设置 I2C1_EV I2C1事件中断 0x0000_00BC 32 39 可设置 I2C1_ER I2C1错误中断 0x0000_00C0 33 40 可设置 I2C2_EV I2C2事件中断 0x0000_00C4 34 41 可设置 I2C2_ER I2C2错误中断 0x0000_00C8 35 42 可设置 SPI1 SPI1全局中断 0x0000_00CC 36 43 可设置 SPI2 SPI2全局中断 0x0000_00D0 37 44 可设置 USART1 USART1全局中断 0x0000_00D4 38 45 可设置 USART2 USART2全局中断 0x0000_00D8 39 46 可设置 USART3 USART3全局中断 0x0000_00DC 40 47 可设置 EXTI15_10 EXTI线[15:10]中断 0x0000_00E0 41 48 可设置 RTCAlarm 连到EXTI的RTC闹钟中断 0x0000_00E4 42 49 可设置 USB唤醒 连到EXTI的从USB待机唤醒中断 0x0000_00E8 43 50 可设置 TIM8_BRK TIM8刹车中断 0x0000_00EC 44 51 可设置 TIM8_UP TIM8更新中断 0x0000_00F0 45 52 可设置 TIM8_TRG_COM TIM8触发和通信中断 0x0000_00F4 46 53 可设置 TIM8_CC TIM8捕获比较中断 0x0000_00F8 47 54 可设置 ADC3 ADC3全局中断 0x0000_00FC 48 55 可设置 FSMC FSMC全局中断 0x0000_0100 49 56 可设置 SDIO SDIO全局中断 0x0000_0104 50 57 可设置 TIM5 TIM5全局中断 0x0000_0108 51 58 可设置 SPI3 SPI3全局中断 0x0000_010C 52 59 可设置 UART4 UART4全局中断 0x0000_0110 53 60 可设置 UART5 UART5全局中断 0x0000_0114 54 61 可设置 TIM6 TIM6全局中断 0x0000_0118 55 62 可设置 TIM7 TIM7全局中断 0x0000_011C 56 63 可设置 DMA2通道1 DMA2通道1全局中断 0x0000_0120 57 64 可设置 DMA2通道2 DMA2通道2全局中断 0x0000_0124 58 65 可设置 DMA2通道3 DMA2通道3全局中断 0x0000_0128 59 66 可设置 DMA2通道4_5 DMA2通道4和DMA2通道5全局中断 0x0000_012C 7.4 NVIC优先级 7.4.1 NVIC基本结构 NVIC基本结构图">
+    <meta itemprop="wordCount" content="1407">
+    <title>七、中断系统 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/thirdphase\/stm32basics\/stm32basicstiered\/s7is\/index.html';
+      window.relearn.relBasePath='..\/..\/..\/..';
+      window.relearn.relBaseUri='..\/..\/..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#七中断系统">七、中断系统</a>
+      <ul>
+        <li><a href="#71-中断核心概念">7.1 中断核心概念</a></li>
+        <li><a href="#72-中断执行流程">7.2 中断执行流程</a></li>
+        <li><a href="#73-stm32中断资源">7.3 STM32中断资源</a></li>
+        <li><a href="#74-nvic优先级">7.4 NVIC优先级</a></li>
+        <li><a href="#75-exti外部中断">7.5 EXTI外部中断</a></li>
+        <li><a href="#76-旋转编码器计次">7.6 旋转编码器计次</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/index.html"><span itemprop="name">第三阶段：STM32</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/stm32basics/index.html"><span itemprop="name">STM32基础入门</span></a><meta itemprop="position" content="3">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">七、中断系统</span><meta itemprop="position" content="4"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html" title="六、调试与显示模块 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html" title="八、定时器（TIM） (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable thirdphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="七中断系统">七、中断系统</h1>
+
+<h2 id="七中断系统">七、中断系统</h2>
+<h3 id="71-中断核心概念">7.1 中断核心概念</h3>
+<ul>
+<li><strong>中断</strong>：在主程序运行过程中，出现了特定的中断触发条件（中断源），使得CPU暂停当前正在运行的程序，转而去处理中断程序，处理完成后又返回原来被暂停的位置继续运行。</li>
+<li><strong>中断优先级</strong>：当有多个中断源同时申请中断时，CPU会根据中断源的轻重缓急进行裁决，优先响应更加紧急的中断源
+（由NVIC管理）。</li>
+<li><strong>中断嵌套</strong>：当一个中断程序正在运行时，又有新的更高优先级的中断源申请中断，CPU再次暂停当前中断程序，转而去处理新的中断程序，处理完成后依次进行返回
+。</li>
+</ul>
+<h3 id="72-中断执行流程">7.2 中断执行流程</h3>
+<ul>
+<li>
+<p><strong>中断执行流程示意图</strong>
+<a href="#R-image-3ae238217add7ac63a846760e0ec978e" class="lightbox-link"><img alt="中断执行流程示意图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E4%B8%AD%E6%96%AD%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-3ae238217add7ac63a846760e0ec978e"><img alt="中断执行流程示意图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E4%B8%AD%E6%96%AD%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B.png"></a></p>
+</li>
+<li>
+<p><strong>普通中断流程</strong></p>
+</li>
+</ul>
+<ol>
+<li>主程序正常向下执行；</li>
+<li>执行到“断点”时，暂停主程序；</li>
+<li>转去执行“中断程序”；</li>
+<li>中断程序执行完毕后，回到主程序的断点处，继续执行主程序。</li>
+</ol>
+<ul>
+<li><strong>中断嵌套流程</strong></li>
+</ul>
+<ol>
+<li>主程序执行到“断点”，暂停并进入第一个“中断程序”；</li>
+<li><strong>在第一个中断程序执行过程中，又触发了新的中断</strong>，于是暂停当前的中断程序；</li>
+<li>转去执行“嵌套中断程序”；</li>
+<li>嵌套中断程序执行完毕后，回到第一个中断程序的断点处，继续执行；</li>
+<li>第一个中断程序执行完，再回到主程序的断点，继续执行主程序。</li>
+</ol>
+<h3 id="73-stm32中断资源">7.3 STM32中断资源</h3>
+<ul>
+<li><strong>中断通道</strong>：68个可屏蔽中断（含EXTI、TIM、ADC、USART、SPI、I2C等外设）。</li>
+<li><strong>NVIC（嵌套向量中断控制器）</strong>：统一管理中断，每个通道支持16级可编程优先级，支持优先级分组（抢占优先级+响应优先级）。</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th>位置</th>
+          <th>优先级</th>
+          <th>优先级类型</th>
+          <th>名称</th>
+          <th>说明</th>
+          <th>地址</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+          <td>保留</td>
+          <td></td>
+          <td>0x0000_0000</td>
+      </tr>
+      <tr>
+          <td>-3</td>
+          <td>-</td>
+          <td>固定</td>
+          <td>Reset</td>
+          <td>复位</td>
+          <td>0x0000_0004</td>
+      </tr>
+      <tr>
+          <td>-2</td>
+          <td>-</td>
+          <td>固定</td>
+          <td>NMI</td>
+          <td>不可屏蔽中断<br>RCC时钟安全系统(CSS)联接到NMI向量</td>
+          <td>0x0000_0008</td>
+      </tr>
+      <tr>
+          <td>-1</td>
+          <td>-</td>
+          <td>固定</td>
+          <td>硬件失效(HardFault)</td>
+          <td>所有类型的失效</td>
+          <td>0x0000_000C</td>
+      </tr>
+      <tr>
+          <td>0</td>
+          <td>7</td>
+          <td>可设置</td>
+          <td>存储管理(MemManage)</td>
+          <td>存储器管理</td>
+          <td>0x0000_0010</td>
+      </tr>
+      <tr>
+          <td>1</td>
+          <td>8</td>
+          <td>可设置</td>
+          <td>总线错误(BusFault)</td>
+          <td>预取指失败，存储器访问失败</td>
+          <td>0x0000_0014</td>
+      </tr>
+      <tr>
+          <td>2</td>
+          <td>9</td>
+          <td>可设置</td>
+          <td>错误应用(UsageFault)</td>
+          <td>未定义的指令或非法状态</td>
+          <td>0x0000_0018</td>
+      </tr>
+      <tr>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+          <td>保留</td>
+          <td></td>
+          <td>0x0000_001C~0x0000_002B</td>
+      </tr>
+      <tr>
+          <td>3</td>
+          <td>10</td>
+          <td>可设置</td>
+          <td>SVCall</td>
+          <td>通过SWI指令的系统服务调用</td>
+          <td>0x0000_002C</td>
+      </tr>
+      <tr>
+          <td>4</td>
+          <td>11</td>
+          <td>可设置</td>
+          <td>调试监控(DebugMonitor)</td>
+          <td>调试监控器</td>
+          <td>0x0000_0030</td>
+      </tr>
+      <tr>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+          <td>保留</td>
+          <td></td>
+          <td>0x0000_0034</td>
+      </tr>
+      <tr>
+          <td>5</td>
+          <td>12</td>
+          <td>可设置</td>
+          <td>PendSV</td>
+          <td>可挂起的系统服务</td>
+          <td>0x0000_0038</td>
+      </tr>
+      <tr>
+          <td>6</td>
+          <td>13</td>
+          <td>可设置</td>
+          <td>SysTick</td>
+          <td>系统嘀嗒定时器</td>
+          <td>0x0000_003C</td>
+      </tr>
+      <tr>
+          <td>0</td>
+          <td>7</td>
+          <td>可设置</td>
+          <td>WWDG</td>
+          <td>窗口定时器中断</td>
+          <td>0x0000_0040</td>
+      </tr>
+      <tr>
+          <td>1</td>
+          <td>8</td>
+          <td>可设置</td>
+          <td>PVD</td>
+          <td>连到EXTI的电源电压检测(PVD)中断</td>
+          <td>0x0000_0044</td>
+      </tr>
+      <tr>
+          <td>2</td>
+          <td>9</td>
+          <td>可设置</td>
+          <td>TAMPER</td>
+          <td>侵入检测中断</td>
+          <td>0x0000_0048</td>
+      </tr>
+      <tr>
+          <td>3</td>
+          <td>10</td>
+          <td>可设置</td>
+          <td>RTC</td>
+          <td>实时时钟(RTC)全局中断</td>
+          <td>0x0000_004C</td>
+      </tr>
+      <tr>
+          <td>4</td>
+          <td>11</td>
+          <td>可设置</td>
+          <td>FLASH</td>
+          <td>闪存全局中断</td>
+          <td>0x0000_0050</td>
+      </tr>
+      <tr>
+          <td>5</td>
+          <td>12</td>
+          <td>可设置</td>
+          <td>RCC</td>
+          <td>复位和时钟控制(RCC)中断</td>
+          <td>0x0000_0054</td>
+      </tr>
+      <tr>
+          <td>6</td>
+          <td>13</td>
+          <td>可设置</td>
+          <td>EXTI0</td>
+          <td>EXTI线0中断</td>
+          <td>0x0000_0058</td>
+      </tr>
+      <tr>
+          <td>7</td>
+          <td>14</td>
+          <td>可设置</td>
+          <td>EXTI1</td>
+          <td>EXTI线1中断</td>
+          <td>0x0000_005C</td>
+      </tr>
+      <tr>
+          <td>8</td>
+          <td>15</td>
+          <td>可设置</td>
+          <td>EXTI2</td>
+          <td>EXTI线2中断</td>
+          <td>0x0000_0060</td>
+      </tr>
+      <tr>
+          <td>9</td>
+          <td>16</td>
+          <td>可设置</td>
+          <td>EXTI3</td>
+          <td>EXTI线3中断</td>
+          <td>0x0000_0064</td>
+      </tr>
+      <tr>
+          <td>10</td>
+          <td>17</td>
+          <td>可设置</td>
+          <td>EXTI4</td>
+          <td>EXTI线4中断</td>
+          <td>0x0000_0068</td>
+      </tr>
+      <tr>
+          <td>11</td>
+          <td>18</td>
+          <td>可设置</td>
+          <td>DMA1通道1</td>
+          <td>DMA1通道1全局中断</td>
+          <td>0x0000_006C</td>
+      </tr>
+      <tr>
+          <td>12</td>
+          <td>19</td>
+          <td>可设置</td>
+          <td>DMA1通道2</td>
+          <td>DMA1通道2全局中断</td>
+          <td>0x0000_0070</td>
+      </tr>
+      <tr>
+          <td>13</td>
+          <td>20</td>
+          <td>可设置</td>
+          <td>DMA1通道3</td>
+          <td>DMA1通道3全局中断</td>
+          <td>0x0000_0074</td>
+      </tr>
+      <tr>
+          <td>14</td>
+          <td>21</td>
+          <td>可设置</td>
+          <td>DMA1通道4</td>
+          <td>DMA1通道4全局中断</td>
+          <td>0x0000_0078</td>
+      </tr>
+      <tr>
+          <td>15</td>
+          <td>22</td>
+          <td>可设置</td>
+          <td>DMA1通道5</td>
+          <td>DMA1通道5全局中断</td>
+          <td>0x0000_007C</td>
+      </tr>
+      <tr>
+          <td>16</td>
+          <td>23</td>
+          <td>可设置</td>
+          <td>DMA1通道6</td>
+          <td>DMA1通道6全局中断</td>
+          <td>0x0000_0080</td>
+      </tr>
+      <tr>
+          <td>17</td>
+          <td>24</td>
+          <td>可设置</td>
+          <td>DMA1通道7</td>
+          <td>DMA1通道7全局中断</td>
+          <td>0x0000_0084</td>
+      </tr>
+      <tr>
+          <td>18</td>
+          <td>25</td>
+          <td>可设置</td>
+          <td>ADC1_2</td>
+          <td>ADC1和ADC2的全局中断</td>
+          <td>0x0000_0088</td>
+      </tr>
+      <tr>
+          <td>19</td>
+          <td>26</td>
+          <td>可设置</td>
+          <td>USB_HP_CAN_TX</td>
+          <td>USB高优先级或CAN发送中断</td>
+          <td>0x0000_008C</td>
+      </tr>
+      <tr>
+          <td>20</td>
+          <td>27</td>
+          <td>可设置</td>
+          <td>USB_LP_CAN_RX0</td>
+          <td>USB低优先级或CAN接收0中断</td>
+          <td>0x0000_0090</td>
+      </tr>
+      <tr>
+          <td>21</td>
+          <td>28</td>
+          <td>可设置</td>
+          <td>CAN_RX1</td>
+          <td>CAN接收1中断</td>
+          <td>0x0000_0094</td>
+      </tr>
+      <tr>
+          <td>22</td>
+          <td>29</td>
+          <td>可设置</td>
+          <td>CAN_SCE</td>
+          <td>CAN SCE中断</td>
+          <td>0x0000_0098</td>
+      </tr>
+      <tr>
+          <td>23</td>
+          <td>30</td>
+          <td>可设置</td>
+          <td>EXTI9_5</td>
+          <td>EXTI线[9:5]中断</td>
+          <td>0x0000_009C</td>
+      </tr>
+      <tr>
+          <td>24</td>
+          <td>31</td>
+          <td>可设置</td>
+          <td>TIM1_BRK</td>
+          <td>TIM1刹车中断</td>
+          <td>0x0000_00A0</td>
+      </tr>
+      <tr>
+          <td>25</td>
+          <td>32</td>
+          <td>可设置</td>
+          <td>TIM1_UP</td>
+          <td>TIM1更新中断</td>
+          <td>0x0000_00A4</td>
+      </tr>
+      <tr>
+          <td>26</td>
+          <td>33</td>
+          <td>可设置</td>
+          <td>TIM1_TRG_COM</td>
+          <td>TIM1触发和通信中断</td>
+          <td>0x0000_00A8</td>
+      </tr>
+      <tr>
+          <td>27</td>
+          <td>34</td>
+          <td>可设置</td>
+          <td>TIM1_CC</td>
+          <td>TIM1捕获比较中断</td>
+          <td>0x0000_00AC</td>
+      </tr>
+      <tr>
+          <td>28</td>
+          <td>35</td>
+          <td>可设置</td>
+          <td>TIM2</td>
+          <td>TIM2全局中断</td>
+          <td>0x0000_00B0</td>
+      </tr>
+      <tr>
+          <td>29</td>
+          <td>36</td>
+          <td>可设置</td>
+          <td>TIM3</td>
+          <td>TIM3全局中断</td>
+          <td>0x0000_00B4</td>
+      </tr>
+      <tr>
+          <td>30</td>
+          <td>37</td>
+          <td>可设置</td>
+          <td>TIM4</td>
+          <td>TIM4全局中断</td>
+          <td>0x0000_00B8</td>
+      </tr>
+      <tr>
+          <td>31</td>
+          <td>38</td>
+          <td>可设置</td>
+          <td>I2C1_EV</td>
+          <td>I2C1事件中断</td>
+          <td>0x0000_00BC</td>
+      </tr>
+      <tr>
+          <td>32</td>
+          <td>39</td>
+          <td>可设置</td>
+          <td>I2C1_ER</td>
+          <td>I2C1错误中断</td>
+          <td>0x0000_00C0</td>
+      </tr>
+      <tr>
+          <td>33</td>
+          <td>40</td>
+          <td>可设置</td>
+          <td>I2C2_EV</td>
+          <td>I2C2事件中断</td>
+          <td>0x0000_00C4</td>
+      </tr>
+      <tr>
+          <td>34</td>
+          <td>41</td>
+          <td>可设置</td>
+          <td>I2C2_ER</td>
+          <td>I2C2错误中断</td>
+          <td>0x0000_00C8</td>
+      </tr>
+      <tr>
+          <td>35</td>
+          <td>42</td>
+          <td>可设置</td>
+          <td>SPI1</td>
+          <td>SPI1全局中断</td>
+          <td>0x0000_00CC</td>
+      </tr>
+      <tr>
+          <td>36</td>
+          <td>43</td>
+          <td>可设置</td>
+          <td>SPI2</td>
+          <td>SPI2全局中断</td>
+          <td>0x0000_00D0</td>
+      </tr>
+      <tr>
+          <td>37</td>
+          <td>44</td>
+          <td>可设置</td>
+          <td>USART1</td>
+          <td>USART1全局中断</td>
+          <td>0x0000_00D4</td>
+      </tr>
+      <tr>
+          <td>38</td>
+          <td>45</td>
+          <td>可设置</td>
+          <td>USART2</td>
+          <td>USART2全局中断</td>
+          <td>0x0000_00D8</td>
+      </tr>
+      <tr>
+          <td>39</td>
+          <td>46</td>
+          <td>可设置</td>
+          <td>USART3</td>
+          <td>USART3全局中断</td>
+          <td>0x0000_00DC</td>
+      </tr>
+      <tr>
+          <td>40</td>
+          <td>47</td>
+          <td>可设置</td>
+          <td>EXTI15_10</td>
+          <td>EXTI线[15:10]中断</td>
+          <td>0x0000_00E0</td>
+      </tr>
+      <tr>
+          <td>41</td>
+          <td>48</td>
+          <td>可设置</td>
+          <td>RTCAlarm</td>
+          <td>连到EXTI的RTC闹钟中断</td>
+          <td>0x0000_00E4</td>
+      </tr>
+      <tr>
+          <td>42</td>
+          <td>49</td>
+          <td>可设置</td>
+          <td>USB唤醒</td>
+          <td>连到EXTI的从USB待机唤醒中断</td>
+          <td>0x0000_00E8</td>
+      </tr>
+      <tr>
+          <td>43</td>
+          <td>50</td>
+          <td>可设置</td>
+          <td>TIM8_BRK</td>
+          <td>TIM8刹车中断</td>
+          <td>0x0000_00EC</td>
+      </tr>
+      <tr>
+          <td>44</td>
+          <td>51</td>
+          <td>可设置</td>
+          <td>TIM8_UP</td>
+          <td>TIM8更新中断</td>
+          <td>0x0000_00F0</td>
+      </tr>
+      <tr>
+          <td>45</td>
+          <td>52</td>
+          <td>可设置</td>
+          <td>TIM8_TRG_COM</td>
+          <td>TIM8触发和通信中断</td>
+          <td>0x0000_00F4</td>
+      </tr>
+      <tr>
+          <td>46</td>
+          <td>53</td>
+          <td>可设置</td>
+          <td>TIM8_CC</td>
+          <td>TIM8捕获比较中断</td>
+          <td>0x0000_00F8</td>
+      </tr>
+      <tr>
+          <td>47</td>
+          <td>54</td>
+          <td>可设置</td>
+          <td>ADC3</td>
+          <td>ADC3全局中断</td>
+          <td>0x0000_00FC</td>
+      </tr>
+      <tr>
+          <td>48</td>
+          <td>55</td>
+          <td>可设置</td>
+          <td>FSMC</td>
+          <td>FSMC全局中断</td>
+          <td>0x0000_0100</td>
+      </tr>
+      <tr>
+          <td>49</td>
+          <td>56</td>
+          <td>可设置</td>
+          <td>SDIO</td>
+          <td>SDIO全局中断</td>
+          <td>0x0000_0104</td>
+      </tr>
+      <tr>
+          <td>50</td>
+          <td>57</td>
+          <td>可设置</td>
+          <td>TIM5</td>
+          <td>TIM5全局中断</td>
+          <td>0x0000_0108</td>
+      </tr>
+      <tr>
+          <td>51</td>
+          <td>58</td>
+          <td>可设置</td>
+          <td>SPI3</td>
+          <td>SPI3全局中断</td>
+          <td>0x0000_010C</td>
+      </tr>
+      <tr>
+          <td>52</td>
+          <td>59</td>
+          <td>可设置</td>
+          <td>UART4</td>
+          <td>UART4全局中断</td>
+          <td>0x0000_0110</td>
+      </tr>
+      <tr>
+          <td>53</td>
+          <td>60</td>
+          <td>可设置</td>
+          <td>UART5</td>
+          <td>UART5全局中断</td>
+          <td>0x0000_0114</td>
+      </tr>
+      <tr>
+          <td>54</td>
+          <td>61</td>
+          <td>可设置</td>
+          <td>TIM6</td>
+          <td>TIM6全局中断</td>
+          <td>0x0000_0118</td>
+      </tr>
+      <tr>
+          <td>55</td>
+          <td>62</td>
+          <td>可设置</td>
+          <td>TIM7</td>
+          <td>TIM7全局中断</td>
+          <td>0x0000_011C</td>
+      </tr>
+      <tr>
+          <td>56</td>
+          <td>63</td>
+          <td>可设置</td>
+          <td>DMA2通道1</td>
+          <td>DMA2通道1全局中断</td>
+          <td>0x0000_0120</td>
+      </tr>
+      <tr>
+          <td>57</td>
+          <td>64</td>
+          <td>可设置</td>
+          <td>DMA2通道2</td>
+          <td>DMA2通道2全局中断</td>
+          <td>0x0000_0124</td>
+      </tr>
+      <tr>
+          <td>58</td>
+          <td>65</td>
+          <td>可设置</td>
+          <td>DMA2通道3</td>
+          <td>DMA2通道3全局中断</td>
+          <td>0x0000_0128</td>
+      </tr>
+      <tr>
+          <td>59</td>
+          <td>66</td>
+          <td>可设置</td>
+          <td>DMA2通道4_5</td>
+          <td>DMA2通道4和DMA2通道5全局中断</td>
+          <td>0x0000_012C</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="74-nvic优先级">7.4 NVIC优先级</h3>
+<h4 id="741-nvic基本结构">7.4.1 NVIC基本结构</h4>
+<ul>
+<li>
+<p><strong>NVIC基本结构图</strong>
+<a href="#R-image-f3975640c3ecb0cc0ccf19256f191ca9" class="lightbox-link"><img alt="NVIC基本结构图" class="lazy lightbox figure-image" loading="lazy" src="/images/NVIC%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-f3975640c3ecb0cc0ccf19256f191ca9"><img alt="NVIC基本结构图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/NVIC%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png"></a></p>
+</li>
+<li>
+<p><strong>各模块的定位与作用</strong></p>
+</li>
+<li>
+<p><strong>外设（中断请求发起者）</strong></p>
+<ul>
+<li>图里的EXTI（外部中断）、TIM（定时器）、ADC（模数转换）、USART（串口）等，是单片机的功能外设。这些外设在工作时（比如定时器计时完成、串口收到数据）会产生<strong>中断请求</strong>，通过“中断请求线”把请求发送给NVIC，（图里的“n”代表多个）。</li>
+</ul>
+</li>
+<li>
+<p><strong>NVIC（中断的管理者）</strong></p>
+<ul>
+<li>NVIC是ARM Cortex-M内核内置的组件，核心作用是<strong>管理中断的优先级、调度中断的响应顺序</strong>：</li>
+<li>它内部划分了多个优先级等级（图中是“优先级0~15”）——<strong>数字越小，优先级越高</strong>（比如优先级0是最高级，15是最低级）。</li>
+<li>当多个外设同时发中断请求时，NVIC会先筛选出<strong>当前优先级最高</strong>的请求；如果正在处理低优先级中断时，来了更高优先级的请求，NVIC会触发“中断嵌套”（暂停低优先级中断，先处理高优先级的）。</li>
+</ul>
+</li>
+<li>
+<p><strong>CPU（中断的执行者）</strong></p>
+<ul>
+<li>NVIC会把“当前优先级最高的中断请求”转发给CPU，CPU会暂停当前正在执行的任务，转去执行该中断对应的“中断服务程序”；中断执行完成后，再回到之前的任务继续执行。</li>
+</ul>
+</li>
+<li>
+<p><strong>整体工作流程</strong></p>
+</li>
+</ul>
+<ol>
+<li>外设（如TIM）产生中断请求，通过请求线发给NVIC；</li>
+<li>NVIC接收所有外设的中断请求，根据预设的“优先级0~15”排序；</li>
+<li>NVIC将<strong>当前优先级最高</strong>的中断请求，传递给内核中的CPU；</li>
+<li>CPU响应中断，执行对应中断服务程序；</li>
+<li>若执行低优先级中断时，来了更高优先级的请求，NVIC会让CPU“嵌套”执行高优先级中断（执行完高优先级再回到低优先级）。</li>
+</ol>
+<h4 id="742-nvic优先级">7.4.2 NVIC优先级</h4>
+<ul>
+<li>NVIC的中断优先级由优先级寄存器的4位（0~15）决定，这4位可以进行切分，分为高n位的抢占优先级和低4-n位的响应优先级。</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th>分组方式</th>
+          <th>抢占优先级（位数/取值范围）</th>
+          <th>响应优先级（位数/取值范围）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>分组0</td>
+          <td>0位（0）</td>
+          <td>4位（0~15）</td>
+      </tr>
+      <tr>
+          <td>分组1</td>
+          <td>1位（0~1）</td>
+          <td>3位（0~7）</td>
+      </tr>
+      <tr>
+          <td>分组2</td>
+          <td>2位（0~3）</td>
+          <td>2位（0~3）</td>
+      </tr>
+      <tr>
+          <td>分组3</td>
+          <td>3位（0~7）</td>
+          <td>1位（0~1）</td>
+      </tr>
+      <tr>
+          <td>分组4</td>
+          <td>4位（0~15）</td>
+          <td>0位（0）</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li><strong>规则</strong>：抢占优先级高的可以中断嵌套，响应优先级高的可以优先排队，抢占优先级和响应优先级均相同的按中断号排队。</li>
+</ul>
+<h3 id="75-exti外部中断">7.5 EXTI外部中断</h3>
+<h4 id="751-exti简介">7.5.1 EXTI简介</h4>
+<ul>
+<li>
+<p><strong>定义</strong>：Extern Interrupt（外部中断），EXTI可以监测指定GPIO口的电平信号，当其指定的GPIO口产生电平变化时，EXTI将立即向NVIC发出中断申请，经过NVIC裁决后即可中断CPU主程序，使CPU执行EXTI对应的中断程序。</p>
+</li>
+<li>
+<p><strong>核心特性</strong>：</p>
+<ul>
+<li>触发方式：上升沿、下降沿、双边沿、软件触发。</li>
+<li>支持的GPIO口：所有GPIO口，但相同的Pin不能同时触发中断。</li>
+<li>通道数：16个GPIO_Pin，外加PVD输出、RTC闹钟、USB唤醒、以太网唤醒。</li>
+<li>触发响应方式：触发响应方式：中断响应（引脚电平变化触发中断）/事件响应（不会触发中断，而是触发别的外设操作，属于外设之间的联合工作）。</li>
+</ul>
+</li>
+</ul>
+<h4 id="752-exti基本结构">7.5.2 EXTI基本结构</h4>
+<ul>
+<li>
+<p><strong>EXTI基本结构框图</strong>
+<a href="#R-image-5cde87027fafa977b8455cc903633bf5" class="lightbox-link"><img alt="EXTI结构框图" class="lazy lightbox figure-image" loading="lazy" src="/images/EXTI%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-5cde87027fafa977b8455cc903633bf5"><img alt="EXTI结构框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/EXTI%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png"></a></p>
+</li>
+<li>
+<p><strong>各模块的功能</strong></p>
+</li>
+<li>
+<p>1.<strong>GPIO外设（外部中断的“信号源”）</strong></p>
+<ul>
+<li>图中的GPIOA、GPIOB、GPIOC等是单片机的通用IO端口，每个端口包含<strong>16个引脚</strong>（比如PA0-PA15、PB0-PB15）。这些引脚的<strong>电平变化:上升沿、下降沿</strong>可以作为中断触发信号，但需要先“指定哪个引脚参与中断”。</li>
+</ul>
+</li>
+<li>
+<p>2.<strong>AFIO（中断引脚的“选择器”）</strong></p>
+<ul>
+<li>AFIO是“复用功能IO控制器”，它的核心作用是<strong>选择具体哪个GPIO端口的哪个引脚，连接到EXTI的中断线上</strong>：</li>
+<li>比如EXTI有16条中断线（EXTI0-EXTI15），每条中断线对应“所有GPIO端口的同序号引脚”（比如EXTI0对应GPIOA0、GPIOB0、GPIOC0…）；</li>
+<li>AFIO的作用就是“选通”：比如决定让GPIOA0还是GPIOB0作为EXTI0的输入信号，它可以同时选取所有GPIO端口的不同序号引脚作为EXTI的输入源，所有GPIO端口的同序号引脚每次只能选取一个。</li>
+</ul>
+</li>
+<li>
+<p>3.<strong>EXTI（中断/事件的“检测器+分发器”）</strong></p>
+<ul>
+<li>EXTI是整个结构的核心，功能是“检测信号+生成请求”，包含两部分输入源：</li>
+<li><strong>外部输入</strong>：来自AFIO选通的GPIO引脚信号；</li>
+<li><strong>内部输入</strong>：来自PVD（电源电压检测）、RTC（实时时钟）、USB、ETH（以太网）等内部外设的请求。</li>
+</ul>
+</li>
+<li>
+<p><strong>EXTI的核心操作是</strong>：<strong>边沿检测及控制</strong>：</p>
+<ul>
+<li>可以配置检测“上升沿”“下降沿”或“双边沿”；</li>
+<li>若检测到符合条件的电平变化，会生成两种信号：
+<ul>
+<li><strong>中断请求</strong>：通过EXTI0-EXTI15、EXTI9_5（EXTI5-9合并通道）、EXTI15_10（EXTI10-15合并通道）等线路发给NVIC，由CPU执行中断服务程序；</li>
+<li><strong>事件请求</strong>：通过“20”对应的线路发给其他外设（比如直接触发ADC采样，无需CPU干预）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>4.<strong>NVIC+其他外设（请求的“接收方”）</strong></p>
+<ul>
+<li><strong>NVIC</strong>：接收EXTI的中断请求，按优先级调度后交给CPU执行；</li>
+<li><strong>其他外设</strong>：接收EXTI的事件请求，触发自身的硬件操作（属于“无CPU参与的硬件联动”）。</li>
+</ul>
+</li>
+<li>
+<p><strong>外部引脚中断的典型工作流程</strong> 以“GPIOA0电平上升沿触发中断”为例：</p>
+<ol>
+<li>
+<p>通过AFIO配置：选择“GPIOA的Pin0”连接到“EXTI0中断线”；</p>
+</li>
+<li>
+<p>在EXTI中配置：将EXTI0的检测方式设为“上升沿检测”；</p>
+</li>
+<li>
+<p>当GPIOA0出现上升沿时，EXTI检测到信号，生成“EXTI0中断请求”；</p>
+</li>
+<li>
+<p>中断请求被发送到NVIC，NVIC按优先级将请求转发给CPU；</p>
+</li>
+<li>
+<p>CPU暂停当前任务，执行EXTI0对应的中断服务程序。</p>
+</li>
+</ol>
+</li>
+</ul>
+<h4 id="753-afio作用">7.5.3 AFIO作用</h4>
+<ul>
+<li>
+<p><strong>AFIO作用</strong>：AFIO主要用于引脚复用功能的选择和重定义。</p>
+</li>
+<li>
+<p><strong>STM32中AFIO作用</strong>：复用功能引脚重映射、中断引脚选择。</p>
+</li>
+<li>
+<p><strong>外部中断通用I/O映像示意图</strong>
+<a href="#R-image-c63b8093937da00c62a1207fa586dc11" class="lightbox-link"><img alt="AFIO_EXTICR寄存器配置示意图" class="lazy lightbox figure-image" loading="lazy" src="/images/AFIO%E5%A4%8D%E7%94%A8IO%E5%8F%A3.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-c63b8093937da00c62a1207fa586dc11"><img alt="AFIO_EXTICR寄存器配置示意图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/AFIO%E5%A4%8D%E7%94%A8IO%E5%8F%A3.png"></a></p>
+</li>
+<li>
+<p><strong>EXTI 中断线</strong> : 共16条（EXTI0~EXTI15），是 EXTI 控制器的输入通道；</p>
+</li>
+<li>
+<p><strong>AFIO_EXTICR 寄存器</strong> : AFIO 外设的 4 个 “外部中断配置寄存器”（EXTICR1~EXTICR4），每个寄存器管理4条EXTI 中断线，且每条中断线对应寄存器中4 个控制位（如 EXTI0 对应 EXTICR1 的EXTI0[3:0]位）；</p>
+</li>
+<li>
+<p><strong>GPIO 引脚</strong> : 所有 GPIO 端口（GPIOA~G）的 “同序号引脚”（如 EXTI0 对应 PA0、PB0、PC0…PG0）。</p>
+</li>
+<li>
+<p><strong>映射的核心作用</strong></p>
+<ul>
+<li>EXTI 只有 16 条中断线，但 GPIO 有多个端口（A~G）且每个端口有 16 个引脚 ——通过AFIO_EXTICR寄存器的配置，能从 “所有 GPIO 的同序号引脚” 中，选 1 个作为对应 EXTI 中断线的触发源，让 EXTI 可以灵活处理不同 GPIO 引脚的外部中断请求。</li>
+</ul>
+</li>
+</ul>
+<h4 id="754-外部中断exti框图">7.5.4 外部中断EXTI框图</h4>
+<ul>
+<li><strong>外部中断EXTI框图</strong>
+<a href="#R-image-4e1a5ff249a62fd55ca2340619e53452" class="lightbox-link"><img alt="外部中断/事件控制器框图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%96%E9%83%A8%E4%B8%AD%E6%96%AD%E4%BA%8B%E4%BB%B6%E6%8E%A7%E5%88%B6%E5%99%A8%E6%A1%86%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-4e1a5ff249a62fd55ca2340619e53452"><img alt="外部中断/事件控制器框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%96%E9%83%A8%E4%B8%AD%E6%96%AD%E4%BA%8B%E4%BB%B6%E6%8E%A7%E5%88%B6%E5%99%A8%E6%A1%86%E5%9B%BE.png"></a></li>
+</ul>
+<p>-<strong>核心组件与功能（按框图模块）</strong></p>
+<ol>
+<li>输入与触发配置模块</li>
+</ol>
+<ul>
+<li><strong>输入线</strong>：共20条（对应EXTI0~EXTI15 + 内部外设请求），是中断/事件的触发源（来自GPIO引脚或PVD、RTC等内部外设）。</li>
+<li><strong>上升沿/下降沿触发选择寄存器</strong>：配置每条输入线的触发条件（上升沿、下降沿、双边沿）——比如某条线设为“上升沿触发”，则仅当输入线出现电平上升时，后续电路才会响应。</li>
+<li><strong>边沿检测电路</strong>：根据上述寄存器的配置，实时检测输入线的电平变化，输出“有效触发信号”。</li>
+</ul>
+<ol start="2">
+<li>中断请求处理模块</li>
+</ol>
+<ul>
+<li><strong>软件中断事件寄存器</strong>：支持<strong>软件主动触发</strong>（无需硬件电平变化）——通过写该寄存器，可模拟一次硬件触发信号，用于软件控制的中断/事件。</li>
+<li><strong>请求挂起寄存器</strong>：当触发信号产生时，对应位会被置1（标记“有未处理的中断请求”），直到中断被处理后才会清零。</li>
+<li><strong>中断屏蔽寄存器</strong>：是中断的“开关”——对应位为1时，允许该输入线的中断请求通过；为0时，屏蔽该中断。</li>
+<li><strong>与门（中断路径）</strong>：请求挂起寄存器的信号 + 中断屏蔽寄存器的允许信号，共同决定是否将中断请求发送到<strong>NVIC中断控制器</strong>（最终由CPU执行中断服务程序）。</li>
+</ul>
+<ol start="3">
+<li>事件请求处理模块</li>
+</ol>
+<ul>
+<li><strong>事件屏蔽寄存器</strong>：是事件的“开关”——对应位为1时，允许该输入线的事件请求通过；为0时，屏蔽该事件。</li>
+<li><strong>脉冲发生器</strong>：当事件请求通过后，会生成一个硬件脉冲信号，直接发送给其他外设（如ADC、DMA），实现<strong>硬件联动操作</strong>（无需CPU参与，直接触发外设工作）。</li>
+</ul>
+<ol start="4">
+<li>总线与时钟模块</li>
+</ol>
+<ul>
+<li>
+<p><strong>PCLK2</strong>：为EXTI的所有寄存器提供工作时钟，确保寄存器能被正常读写和运行。</p>
+</li>
+<li>
+<p><strong>AMBA APB总线</strong>：是CPU与EXTI的通信接口——CPU通过该总线访问EXTI的所有寄存器（比如配置触发方式、开启/屏蔽中断等）。</p>
+</li>
+<li>
+<p><strong>典型工作流程示例</strong></p>
+</li>
+<li>
+<p><strong>硬件触发中断</strong></p>
+</li>
+</ul>
+<ol>
+<li>GPIO引脚出现“上升沿”（符合EXTI的触发配置）；</li>
+<li>边沿检测电路输出有效触发信号；</li>
+<li>请求挂起寄存器对应位置1；</li>
+<li>若中断屏蔽寄存器对应位为1（允许中断），则请求通过与门，发送到NVIC；</li>
+<li>NVIC调度后，CPU暂停当前任务，执行该中断的服务程序。</li>
+</ol>
+<ul>
+<li><strong>硬件触发事件</strong></li>
+</ul>
+<ol>
+<li>输入线出现有效电平变化，边沿检测电路输出触发信号；</li>
+<li>若事件屏蔽寄存器对应位为1（允许事件），则触发信号进入脉冲发生器；</li>
+<li>脉冲发生器产生硬件脉冲，直接触发ADC开始采样（无需CPU干预）。</li>
+</ol>
+<ul>
+<li><strong>核心特点</strong></li>
+<li>EXTI的关键价值是“中断+事件”双路径设计：既可以通过中断让CPU处理异步请求，也可以通过事件实现外设间的硬件联动，大幅提升系统效率。</li>
+</ul>
+<h4 id="755-基于stm32f103c8t6对射式红外传感器计次">7.5.5 基于STM32F103C8T6对射式红外传感器计次</h4>
+<h5 id="7551-对射式红外传感器模块讲解">7.5.5.1 对射式红外传感器模块讲解</h5>
+<ul>
+<li>
+<p><strong>对射式红外传感器模块</strong>
+<a href="#R-image-641f5d14cc4965c020a562d1bcf6037e" class="lightbox-link"><img alt="对射式红外传感器模块" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%AF%B9%E5%B0%84%E5%BC%8F%E7%BA%A2%E5%A4%96%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-641f5d14cc4965c020a562d1bcf6037e"><img alt="对射式红外传感器模块" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%AF%B9%E5%B0%84%E5%BC%8F%E7%BA%A2%E5%A4%96%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97.png"></a></p>
+</li>
+<li>
+<p><strong>对射式红外传感器的原理</strong></p>
+<ul>
+<li>发射端（红外 LED）持续发射特定波长的红外光（通常为 940nm，人眼不可见）；</li>
+<li>接收端（光电二极管 / 三极管）通过 “是否接收到红外光” 输出不同电平：</li>
+<li>无遮挡时：红外光直射到接收端，接收端内部光电元件导通，输出低电平（或高电平，取决于传感器类型）；</li>
+<li>有遮挡时：目标物体阻断红外光传播，接收端未收到光信号，内部元件截止，输出高电平（或低电平，与无遮挡时相反）；</li>
+</ul>
+</li>
+<li>
+<p><strong>工作流程</strong></p>
+<ul>
+<li>供电初始化：给发射端和接收端通 3.3V 电源，发射端红外 LED 点亮，持续发射红外光；</li>
+<li>无遮挡状态：红外光直射接收端的光电二极管，二极管导通，产生微弱电流；</li>
+<li>信号处理：接收端内部放大电路将电流放大，比较器判断 “光信号有效”，OUT 引脚输出低电平（通常接近 0V）；</li>
+<li>有遮挡状态：物体挡住红外光路，接收端未收到光，光电二极管截止，无电流输出；</li>
+<li>电平翻转：比较器判断 “光信号无效”，OUT 引脚输出高电平；</li>
+</ul>
+</li>
+<li>
+<p>STM32 检测：STM32 通过 GPIO 读取 OUT 引脚的电平，或配置 EXTI 外部中断（检测电平跳变），实现 “实时检测遮挡事件”。</p>
+</li>
+</ul>
+<h5 id="7552-基于stm32f103c8t6对射式红外传感器计次编程">7.5.5.2 基于STM32F103C8T6对射式红外传感器计次编程</h5>
+<ul>
+<li>
+<p><strong>STM32F103C8T6与对射式红外传感器模块硬件连接图</strong>
+<a href="#R-image-1ad224ae1abd212a66195ba7cc584916" class="lightbox-link"><img alt="STM32F103C8T6与对射式红外传感器模块硬件连接图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E4%B8%8E%E5%AF%B9%E5%B0%84%E5%BC%8F%E7%BA%A2%E5%A4%96%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-1ad224ae1abd212a66195ba7cc584916"><img alt="STM32F103C8T6与对射式红外传感器模块硬件连接图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E4%B8%8E%E5%AF%B9%E5%B0%84%E5%BC%8F%E7%BA%A2%E5%A4%96%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>1.复制4-1 OLED显示屏 改名 5-1 对射式红外传感器计次</p>
+</li>
+<li>
+<p>2.在5-1 对射式红外传感器计次 文件中的Hardware文件中创建CountSensor.c和CountSensor.h</p>
+</li>
+<li>
+<p><strong>CountSensor.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片的核心头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint16_t</span> CountSensor_count;             <span style="color:#75715e">// 定义计数变量，用于存储传感器的计数结果（全局变量，中断和主函数均可访问）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  计数传感器初始化函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   配置传感器连接的GPIO引脚、外部中断线及中断控制器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">CountSensor_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 使能GPIO和AFIO的时钟（AFIO用于外部中断引脚映射）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOB, ENABLE);  <span style="color:#75715e">// 使能GPIOB时钟（传感器连接到GPIOB引脚）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_AFIO, ENABLE);   <span style="color:#75715e">// 使能AFIO时钟（外部中断需要AFIO辅助映射）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 配置GPIO引脚（传感器连接到PB14）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitTypeDef GPIO_InitStructure;                   <span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_IPU;          <span style="color:#75715e">// 模式：上拉输入（无信号时引脚为高电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_14;             <span style="color:#75715e">// 引脚：PB14（传感器信号输入脚）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;      <span style="color:#75715e">// 速度：50MHz（输入模式下此参数无效，仅作占位）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOB, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);                 <span style="color:#75715e">// 初始化GPIOB的PB14引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 配置外部中断线映射（将PB14映射到EXTI_Line14）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_EXTILineConfig</span>(GPIO_PortSourceGPIOB, GPIO_PinSource14);  <span style="color:#75715e">// 选择GPIOB的Pin14作为EXTI_Line14的输入源
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 4. 配置外部中断控制器（EXTI）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitTypeDef EXTI_InitStructure;                   <span style="color:#75715e">// 定义EXTI初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_Line <span style="color:#f92672">=</span> EXTI_Line14;            <span style="color:#75715e">// 选择中断线：EXTI_Line14（对应PB14）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_LineCmd <span style="color:#f92672">=</span> ENABLE;              <span style="color:#75715e">// 使能该中断线
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_Mode <span style="color:#f92672">=</span> EXTI_Mode_Interrupt;    <span style="color:#75715e">// 模式：中断模式（区别于事件模式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_Trigger <span style="color:#f92672">=</span> EXTI_Trigger_Rising; <span style="color:#75715e">// 触发方式：上升沿触发（传感器信号从低到高跳变时触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">EXTI_Init</span>(<span style="color:#f92672">&amp;</span>EXTI_InitStructure);                        <span style="color:#75715e">// 初始化EXTI控制器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 5. 配置中断优先级控制器（NVIC）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_PriorityGroupConfig</span>(NVIC_PriorityGroup_2);        <span style="color:#75715e">// 设置NVIC优先级分组为2（2位抢占优先级，2位子优先级）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	NVIC_InitTypeDef NVIC_InitStructure;                   <span style="color:#75715e">// 定义NVIC初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannel <span style="color:#f92672">=</span> EXTI15_10_IRQn;   <span style="color:#75715e">// 中断通道：EXTI15_10_IRQn（管理EXTI_Line10~15的中断）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelCmd <span style="color:#f92672">=</span> ENABLE;        <span style="color:#75715e">// 使能该中断通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>; <span style="color:#75715e">// 抢占优先级：1（数值越小优先级越高）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelSubPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;     <span style="color:#75715e">// 子优先级：1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_Init</span>(<span style="color:#f92672">&amp;</span>NVIC_InitStructure);                        <span style="color:#75715e">// 初始化NVIC控制器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  获取当前计数结果
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 当前计数值（uint16_t类型）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">CountSensor_Get</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">return</span> CountSensor_count;  <span style="color:#75715e">// 返回全局计数变量的值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  EXTI15_10中断服务函数（处理EXTI_Line10~15的中断）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   当PB14（EXTI_Line14）产生上升沿时，此函数会被自动调用
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">EXTI15_10_IRQHandler</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 检查是否是EXTI_Line14触发的中断（过滤其他中断线的干扰）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">EXTI_GetITStatus</span>(EXTI_Line14) <span style="color:#f92672">==</span> SET)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>	    CountSensor_count<span style="color:#f92672">++</span>;                 <span style="color:#75715e">// 计数变量加1（每触发一次中断，计数+1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">EXTI_ClearITPendingBit</span>(EXTI_Line14); <span style="color:#75715e">// 清除EXTI_Line14的中断标志位（必须手动清除，否则会重复触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>CountSensor.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __COUNT_SENSOR_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __COUNT_SENSOR_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片的核心头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">CountSensor_Init</span>(<span style="color:#66d9ef">void</span>);            <span style="color:#75715e">// 计数传感器初始化函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">CountSensor_Get</span>(<span style="color:#66d9ef">void</span>);         <span style="color:#75715e">// 获取当前计数结果函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<p>3.在5-1 对射式红外传感器计次 文件中的User文件中的main.c中编写函数</p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片的寄存器定义等核心头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                      // 包含延时函数的头文件（自定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                       // 包含OLED显示屏驱动函数的头文件（自定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;CountSensor.h&#34;                // 包含计数传感器相关函数的头文件（自定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();	                    <span style="color:#75715e">// 初始化OLED显示屏（初始化引脚、通信方式等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">CountSensor_Init</span>();                 <span style="color:#75715e">// 初始化计数传感器（配置GPIO、外部中断等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Count:&#34;</span>);	<span style="color:#75715e">// 在OLED第1行第1列显示字符串&#34;Count:&#34;（用于提示计数数值）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)                            <span style="color:#75715e">// 主循环（程序在此循环中不断运行）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 在OLED第1行第7列显示计数传感器的当前值，显示5位数字
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">7</span>, <span style="color:#a6e22e">CountSensor_Get</span>(), <span style="color:#ae81ff">5</span>);			
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h3 id="76-旋转编码器计次">7.6 旋转编码器计次</h3>
+<ul>
+<li>
+<p><strong>简介</strong>：旋转编码器：用来测量位置、速度或旋转方向的装置，当其旋转轴旋转时，其输出端可以输出与旋转速度和方向对应的方波信号，读取方波信号的频率和相位信息即可得知旋转轴的速度和方向。</p>
+</li>
+<li>
+<p><strong>类型</strong>：机械触点式、霍尔传感器式、光栅式。</p>
+</li>
+<li>
+<p><strong>旋转编码器模块实物图</strong>
+<a href="#R-image-49d739d5e7451dc34ee75e53d36828c0" class="lightbox-link"><img alt="旋转编码器模块实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8%E6%A8%A1%E5%9D%97%E5%AE%9E%E7%89%A9%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-49d739d5e7451dc34ee75e53d36828c0"><img alt="旋转编码器模块实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8%E6%A8%A1%E5%9D%97%E5%AE%9E%E7%89%A9%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>核心器件：中间的旋转编码器（带金属旋钮），可以 360 度无限旋转，同时按下旋钮还能实现 “按键” 功能。</p>
+</li>
+<li>
+<p>蓝色 PCB 板：集成了电路（电阻、电容），用于信号处理 / 防抖。</p>
+</li>
+<li>
+<p>接口：板上的针脚（或预留焊盘）对应 “电源（VCC）、地（GND）、A 相、B 相、按键”，方便连接单片机。</p>
+</li>
+<li>
+<p>模块的组成零件：</p>
+</li>
+<li>
+<p>金属垫片 + 螺母：用于将编码器固定在外壳 / 面板上。</p>
+</li>
+<li>
+<p>蓝色 PCB 板：模块的电路基板（能看到上面的电阻、电容焊盘）。</p>
+</li>
+<li>
+<p>编码器本体：未组装的核心器件（带旋转轴 + 按键功能）。</p>
+</li>
+<li>
+<p>这个模块的作用是将 “旋转方向 / 角度”“按键按压” 转换为电信号，常用于调节参数（比如音量、亮度）、切换选项等场景</p>
+</li>
+<li>
+<p>正交编码器（增量式编码器）是一种用于检测<strong>旋转方向</strong>和<strong>位移/角度</strong>的传感器，广泛应用于电机控制、机器人、工业自动化等场景。它输出<strong>A、B两相脉冲</strong>，这两相脉冲频率相同，但<strong>相位相差90°（正交）</strong>——正是通过这一相位差，我们能判断旋转方向；通过脉冲计数，能确定旋转的角度或步数。</p>
+</li>
+<li>
+<p><strong>旋转编码器原理图</strong>
+<a href="#R-image-5022e7676506fbee249f81719e486032" class="lightbox-link"><img alt="旋转编码器原理图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8%E5%8E%9F%E7%90%86%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-5022e7676506fbee249f81719e486032"><img alt="旋转编码器原理图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8%E5%8E%9F%E7%90%86%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>正交旋转编码器</strong></p>
+</li>
+<li>
+<p><strong>A、B相引脚</strong>：输出正交方波（对应图中与R1、R2连接的引脚）；</p>
+</li>
+<li>
+<p><strong>公共端（C）</strong>：直接接地（GND），作为信号参考地；</p>
+</li>
+<li>
+<p><strong>按键引脚</strong>：图上方的开关符号（未接外围电路，是编码器的按压按键功能）。</p>
+</li>
+<li>
+<p><strong>外围电路功能</strong></p>
+</li>
+<li>
+<p>上拉电阻（R1、R2，均10KΩ）</p>
+</li>
+<li>
+<p>旋转编码器的A、B相输出通常是<strong>开路/集电极开路形式</strong>，无法主动输出高电平。因此通过R1、R2将A、B相引脚拉到VCC，确保旋转时能输出“高/低”有效电平（无旋转时默认输出高电平）。</p>
+</li>
+<li>
+<p>RC消抖滤波电路（R3、C1；R4、C2）</p>
+</li>
+<li>
+<p>R3/R4（10KΩ）+ C1/C2（0.1μF）组成<strong>低通滤波电路</strong>；</p>
+</li>
+<li>
+<p>作用：消除编码器旋转时的<strong>机械抖动</strong>（旋转时触点会短暂高频通断），让A、B相输出的方波更平滑稳定，避免后续设备误读信号。</p>
+</li>
+<li>
+<p><strong>最终输出</strong></p>
+</li>
+<li>
+<p>经过调理后，A、B引脚输出<strong>稳定的正交方波信号</strong>，可直接连接单片机的IO口，用于识别旋转方向和计数。</p>
+</li>
+<li>
+<p><strong>正交编码器波形图</strong>
+<a href="#R-image-105777a7ccd32223847348ff1bc3ffa7" class="lightbox-link"><img alt="正交编码器波形图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%AD%A3%E4%BA%A4%E7%BC%96%E7%A0%81%E5%99%A8%E6%B3%A2%E5%BD%A2%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-105777a7ccd32223847348ff1bc3ffa7"><img alt="正交编码器波形图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%AD%A3%E4%BA%A4%E7%BC%96%E7%A0%81%E5%99%A8%E6%B3%A2%E5%BD%A2%E5%9B%BE.png"></a></p>
+</li>
+</ul>
+<ol>
+<li>正转波形分析</li>
+</ol>
+<ul>
+<li>A相（黄色）和B相（绿色）脉冲的相位关系：A相的每个<strong>上升沿</strong>到来时，B相处于<strong>低电平</strong>；A相的每个<strong>下降沿</strong>到来时，B相处于<strong>高电平</strong>。</li>
+<li>反过来，B相的<strong>上升沿</strong>到来时，A相处于<strong>高电平</strong>；B相的<strong>下降沿</strong>到来时，A相处于<strong>低电平</strong>。</li>
+</ul>
+<ol start="2">
+<li>反转波形分析</li>
+</ol>
+<ul>
+<li>与正转相反，A相的<strong>上升沿</strong>到来时，B相处于<strong>高电平</strong>；A相的<strong>下降沿</strong>到来时，B相处于<strong>低电平</strong>。</li>
+<li>B相的<strong>上升沿</strong>到来时，A相处于<strong>低电平</strong>；B相的<strong>下降沿</strong>到来时，A相处于<strong>高电平</strong>。</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th>场景</th>
+          <th>边沿</th>
+          <th>另一相状态</th>
+          <th>旋转方向</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>正转</td>
+          <td>A相↑</td>
+          <td>B相低电平</td>
+          <td>正转</td>
+      </tr>
+      <tr>
+          <td>正转</td>
+          <td>A相↓</td>
+          <td>B相高电平</td>
+          <td>正转</td>
+      </tr>
+      <tr>
+          <td>正转</td>
+          <td>B相↑</td>
+          <td>A相高电平</td>
+          <td>正转</td>
+      </tr>
+      <tr>
+          <td>正转</td>
+          <td>B相↓</td>
+          <td>A相低电平</td>
+          <td>正转</td>
+      </tr>
+      <tr>
+          <td>反转</td>
+          <td>A相↑</td>
+          <td>B相高电平</td>
+          <td>反转</td>
+      </tr>
+      <tr>
+          <td>反转</td>
+          <td>A相↓</td>
+          <td>B相低电平</td>
+          <td>反转</td>
+      </tr>
+      <tr>
+          <td>反转</td>
+          <td>B相↑</td>
+          <td>A相低电平</td>
+          <td>反转</td>
+      </tr>
+      <tr>
+          <td>反转</td>
+          <td>B相↓</td>
+          <td>A相高电平</td>
+          <td>反转</td>
+      </tr>
+  </tbody>
+</table>
+<h5 id="761-基于stm32f103c8t6旋转编码器计次">7.6.1 基于STM32F103C8T6旋转编码器计次</h5>
+<ul>
+<li>
+<p><strong>STM32F103C8T6与旋转编码器硬件连接图</strong>
+<a href="#R-image-3fc372fd71c1925f0710b29b6d910805" class="lightbox-link"><img alt="STM32F103C8T6与旋转编码器硬件连接图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E4%B8%8E%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-3fc372fd71c1925f0710b29b6d910805"><img alt="STM32F103C8T6与旋转编码器硬件连接图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E4%B8%8E%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>1.复制 4-1 OLED显示屏 改名 5-2旋转编码器计次</p>
+</li>
+<li>
+<p>2.在5-2旋转编码器计次文件中的Hardware文件夹中创建Encoder.c和Encoder.h编写程序</p>
+</li>
+<li>
+<p><strong>Encoder.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int16_t</span> Encoder_count;  <span style="color:#75715e">// 编码器计数增量（正数为正转，负数为反转）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  编码器初始化函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   配置编码器连接的GPIO引脚、外部中断及中断优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Encoder_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 使能GPIOB和AFIO外设时钟（AFIO用于外部中断引脚映射）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOB, ENABLE);  <span style="color:#75715e">// 使能GPIOB时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_AFIO, ENABLE);   <span style="color:#75715e">// 使能AFIO时钟（外部中断需要）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 配置编码器连接的GPIO引脚（PB0和PB1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitTypeDef GPIO_InitStructure;  <span style="color:#75715e">// GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_IPU;  <span style="color:#75715e">// 上拉输入模式（默认电平为高，旋转时触发低电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1;  <span style="color:#75715e">// 配置PB0和PB1引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;  <span style="color:#75715e">// 引脚翻转速度50MHz
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOB, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);  <span style="color:#75715e">// 初始化GPIOB的PB0和PB1引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 配置外部中断线映射（将PB0映射到EXTI_Line0，PB1映射到EXTI_Line1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_EXTILineConfig</span>(GPIO_PortSourceGPIOB, GPIO_PinSource0);  <span style="color:#75715e">// PB0 -&gt; EXTI_Line0
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_EXTILineConfig</span>(GPIO_PortSourceGPIOB, GPIO_PinSource1);  <span style="color:#75715e">// PB1 -&gt; EXTI_Line1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 4. 配置外部中断（EXTI）参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitTypeDef EXTI_InitStructure;  <span style="color:#75715e">// EXTI初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_Line <span style="color:#f92672">=</span> EXTI_Line0 <span style="color:#f92672">|</span> EXTI_Line1;  <span style="color:#75715e">// 使能EXTI_Line0和EXTI_Line1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_LineCmd <span style="color:#f92672">=</span> ENABLE;  <span style="color:#75715e">// 使能中断线
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_Mode <span style="color:#f92672">=</span> EXTI_Mode_Interrupt;  <span style="color:#75715e">// 配置为中断模式（非事件模式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_Trigger <span style="color:#f92672">=</span> EXTI_Trigger_Falling;  <span style="color:#75715e">// 下降沿触发（电平从高到低时触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">EXTI_Init</span>(<span style="color:#f92672">&amp;</span>EXTI_InitStructure);  <span style="color:#75715e">// 初始化EXTI
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 5. 配置NVIC（嵌套向量中断控制器）中断优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_PriorityGroupConfig</span>(NVIC_PriorityGroup_2);  <span style="color:#75715e">// 设置中断优先级分组为2（2位抢占优先级，2位子优先级）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置EXTI0中断（对应PB0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitTypeDef NVIC_InitStructure;  <span style="color:#75715e">// NVIC初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannel <span style="color:#f92672">=</span> EXTI0_IRQn;  <span style="color:#75715e">// 中断通道：EXTI0中断
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelCmd <span style="color:#f92672">=</span> ENABLE;  <span style="color:#75715e">// 使能该中断通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;  <span style="color:#75715e">// 抢占优先级为1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelSubPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;  <span style="color:#75715e">// 子优先级为1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_Init</span>(<span style="color:#f92672">&amp;</span>NVIC_InitStructure);  <span style="color:#75715e">// 初始化NVIC
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置EXTI1中断（对应PB1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannel <span style="color:#f92672">=</span> EXTI1_IRQn;  <span style="color:#75715e">// 中断通道：EXTI1中断
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelCmd <span style="color:#f92672">=</span> ENABLE;  <span style="color:#75715e">// 使能该中断通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;  <span style="color:#75715e">// 抢占优先级为1（与EXTI0相同）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelSubPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;  <span style="color:#75715e">// 子优先级为1（与EXTI0相同）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_Init</span>(<span style="color:#f92672">&amp;</span>NVIC_InitStructure);  <span style="color:#75715e">// 初始化NVIC
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  获取编码器计数增量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   读取当前计数后清零，返回本次增量（主程序通过累加该值获取总计数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval int16_t：编码器计数增量（正为正转，负为反转）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int16_t</span> <span style="color:#a6e22e">Encoder_Get</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int16_t</span> Temp;  <span style="color:#75715e">// 临时变量存储当前计数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	Temp <span style="color:#f92672">=</span> Encoder_count;  <span style="color:#75715e">// 读取计数增量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	Encoder_count <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;     <span style="color:#75715e">// 清零计数（避免重复累加）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">return</span> Temp;           <span style="color:#75715e">// 返回本次计数增量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  EXTI0中断服务函数（对应PB0引脚）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   当PB0产生下降沿时触发，通过检测PB1电平判断旋转方向
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">EXTI0_IRQHandler</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 检查是否是EXTI_Line0触发的中断（避免误触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">EXTI_GetITStatus</span>(EXTI_Line0) <span style="color:#f92672">==</span> SET)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 若PB1同时为低电平（编码器反转时的相位关系），计数减1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">GPIO_ReadInputDataBit</span>(GPIOB, GPIO_Pin_1) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>		{
+</span></span><span style="display:flex;"><span>			Encoder_count <span style="color:#f92672">--</span>;  <span style="color:#75715e">// 反转计数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		}
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">EXTI_ClearITPendingBit</span>(EXTI_Line0);  <span style="color:#75715e">// 清除EXTI_Line0中断标志位（必须操作，否则会重复触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  EXTI1中断服务函数（对应PB1引脚）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   当PB1产生下降沿时触发，通过检测PB0电平判断旋转方向
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">EXTI1_IRQHandler</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 检查是否是EXTI_Line1触发的中断（避免误触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">EXTI_GetITStatus</span>(EXTI_Line1) <span style="color:#f92672">==</span> SET)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 若PB0同时为低电平（编码器正转时的相位关系），计数加1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">GPIO_ReadInputDataBit</span>(GPIOB, GPIO_Pin_0) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>		{
+</span></span><span style="display:flex;"><span>			Encoder_count <span style="color:#f92672">++</span>;  <span style="color:#75715e">// 正转计数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		}
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">EXTI_ClearITPendingBit</span>(EXTI_Line1);  <span style="color:#75715e">// 清除EXTI_Line1中断标志位（必须操作，否则会重复触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>Encoder.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __ENCODER_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __ENCODER_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 定义编码器计数变量（全局变量，用于存储当前计数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">extern</span> <span style="color:#66d9ef">int16_t</span> Encoder_count;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 初始化编码器（配置GPIO、EXTI、NVIC）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Encoder_Init</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 获取编码器计数增量（主程序通过累加该值获取总计数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">int16_t</span> <span style="color:#a6e22e">Encoder_Get</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<p>3.在5-2旋转编码器计次文件中的User文件夹中的main.c中编写程序</p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数库</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;LED.h&#34;                         // LED驱动库（本例未使用，保留引用）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Key.h&#34;                         // 按键驱动库（本例未使用，保留引用）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                        // OLED显示屏驱动库</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Encoder.h&#34;                     // 编码器驱动库</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int16_t</span> Num;  <span style="color:#75715e">// 用于存储编码器计数结果的全局变量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();        <span style="color:#75715e">// 初始化OLED显示屏
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">Encoder_Init</span>();     <span style="color:#75715e">// 初始化编码器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Num&#34;</span>);  <span style="color:#75715e">// 在OLED第1行第1列显示字符串&#34;Num&#34;（作为计数标题）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)  <span style="color:#75715e">// 主循环
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 累加编码器的计数变化（Encoder_Get()返回本次循环的计数增量）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		Num <span style="color:#f92672">+=</span> <span style="color:#a6e22e">Encoder_Get</span>();
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 在OLED第1行第5列显示有符号整数Num，占5位宽度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowSignedNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">5</span>, Num, <span style="color:#ae81ff">5</span>);
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu">
+            <li class="parent alwaysopen " data-nav-url="/thirdphase/stm32basics/index.html"><a class="padding" href="/thirdphase/stm32basics/index.html">STM32基础入门</a><ul id="R-subsections-d4763c37759b07c3391f88ab603c4762" class="collapsible-menu">
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html">一、课程基础准备</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">二、STM32核心基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">三、软件开发基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">四、GPIO通用输入输出口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html">五、C语言基础补充</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html">六、调试与显示模块</a></li>
+            <li class="active " data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">七、中断系统</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">八、定时器（TIM）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">九、输出比较与PWM</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html">十、输入捕获（IC）与编码器接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">十一、模拟数字转换器（ADC）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html">十二、直接内存访问（DMA）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html">十三、通信接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">十四、RTC实时时钟</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">十五、PWR电源控制</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html">十六、WDG看门狗</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html">十七、FLASH闪存</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/scon/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html">总结</a></li></ul></li></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

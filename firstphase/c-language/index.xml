@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>C语言核心 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link>https://jiayouxiong.github.io/firstphase/c-language/index.html</link>
+    <description>嵌入式开发中C语言的核心知识点，包括基础语法、指针、结构体、枚举等全面教学</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <atom:link href="https://jiayouxiong.github.io/firstphase/c-language/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>C语言学习路线</title>
+      <link>https://jiayouxiong.github.io/firstphase/c-language/learning-path/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/firstphase/c-language/learning-path/index.html</guid>
+      <description>完整的C语言学习路径和建议</description>
+    </item>
+    <item>
+      <title>C语言基础</title>
+      <link>https://jiayouxiong.github.io/firstphase/c-language/basics/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/firstphase/c-language/basics/index.html</guid>
+      <description>C语言的基础语法、数据类型、运算符等核心概念</description>
+    </item>
+    <item>
+      <title>控制流程</title>
+      <link>https://jiayouxiong.github.io/firstphase/c-language/control-flow/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/firstphase/c-language/control-flow/index.html</guid>
+      <description>C语言的条件判断、循环结构等流程控制语句</description>
+    </item>
+    <item>
+      <title>数组与字符串</title>
+      <link>https://jiayouxiong.github.io/firstphase/c-language/arrays/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/firstphase/c-language/arrays/index.html</guid>
+      <description>C语言中数组和字符串的使用方法及常见应用</description>
+    </item>
+    <item>
+      <title>函数</title>
+      <link>https://jiayouxiong.github.io/firstphase/c-language/functions/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/firstphase/c-language/functions/index.html</guid>
+      <description>C语言函数的定义、调用、参数传递及递归等</description>
+    </item>
+    <item>
+      <title>指针与内存操作</title>
+      <link>https://jiayouxiong.github.io/firstphase/c-language/pointers/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/firstphase/c-language/pointers/index.html</guid>
+      <description>嵌入式开发中指针的核心用法，特别是如何用指针操作硬件寄存器</description>
+    </item>
+    <item>
+      <title>枚举类型</title>
+      <link>https://jiayouxiong.github.io/firstphase/c-language/enums/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/firstphase/c-language/enums/index.html</guid>
+      <description>C语言枚举类型的定义、使用及在嵌入式开发中的应用</description>
+    </item>
+    <item>
+      <title>结构体与预处理</title>
+      <link>https://jiayouxiong.github.io/firstphase/c-language/structures/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/firstphase/c-language/structures/index.html</guid>
+      <description>如何用结构体封装外设参数，以及条件编译适配不同硬件</description>
+    </item>
+    <item>
+      <title>C语言易错点</title>
+      <link>https://jiayouxiong.github.io/firstphase/c-language/common-mistakes/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/firstphase/c-language/common-mistakes/index.html</guid>
+      <description>C语言开发中常见的错误、陷阱及解决方案</description>
+    </item>
+  </channel>
+</rss>

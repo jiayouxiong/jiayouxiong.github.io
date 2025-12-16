@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="十四、RTC实时时钟 14.1 Unix时间戳 Unix 时间戳（Unix Timestamp）定义为从 UTC/GMT 的 1970年1月1日0时0分0秒开始所经过的秒数，不考虑闰秒
+时间戳存储在一个秒计数器中，秒计数器为 32位/64位 的整型变量
+世界上所有时区的秒计数器相同，不同时区通过添加偏移来得到当地时间
+时间戳转换器：在线时间戳与日期转换工具
+Unix时间戳示例图 14.2 UTC/GMT GMT（Greenwich Mean Time）格林尼治标准时间是一种以地球自转为基础的时间计量系统。它将地球自转一周的时间间隔等分为24小时，以此确定计时标准
+UTC（Universal Time Coordinated）协调世界时是一种以原子钟为基础的时间计量系统。它规定铯133原子基态的两个超精细能级间在零磁场下跃迁辐射9,192,631,770周所持续的时间为1秒。当原子钟计时一天的时间与地球自转一周的时间相差超过0.9秒时，UTC会执行闰秒来保证其计时与地球自转的协调一致
+14.3 时间戳转换 C语言的 time.h 模块 提供了时间获取和时间戳转换的相关函数，可以方便地进行秒计数器、日期时间和字符串之间的转换 函数 作用 time_t time(time_t*); 获取系统时钟 struct tm* gmtime(const time_t*); 秒计数器转换为日期时间（格林尼治时间） struct tm* localtime(const time_t*); 秒计数器转换为日期时间（当地时间） time_t mktime(struct tm*); 日期时间转换为秒计数器（当地时间） char* ctime(const time_t*); 秒计数器转换为字符串（默认格式） char* asctime(const struct tm*); 日期时间转换为字符串（默认格式） size_t strftime(char*, size_t, const char*, const struct tm*); 日期时间转换为字符串（自定义格式） C 语言中时间处理的核心数据类型与函数转换关系图">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="十四、RTC实时时钟 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="十四、RTC实时时钟 14.1 Unix时间戳 Unix 时间戳（Unix Timestamp）定义为从 UTC/GMT 的 1970年1月1日0时0分0秒开始所经过的秒数，不考虑闰秒
+时间戳存储在一个秒计数器中，秒计数器为 32位/64位 的整型变量
+世界上所有时区的秒计数器相同，不同时区通过添加偏移来得到当地时间
+时间戳转换器：在线时间戳与日期转换工具
+Unix时间戳示例图 14.2 UTC/GMT GMT（Greenwich Mean Time）格林尼治标准时间是一种以地球自转为基础的时间计量系统。它将地球自转一周的时间间隔等分为24小时，以此确定计时标准
+UTC（Universal Time Coordinated）协调世界时是一种以原子钟为基础的时间计量系统。它规定铯133原子基态的两个超精细能级间在零磁场下跃迁辐射9,192,631,770周所持续的时间为1秒。当原子钟计时一天的时间与地球自转一周的时间相差超过0.9秒时，UTC会执行闰秒来保证其计时与地球自转的协调一致
+14.3 时间戳转换 C语言的 time.h 模块 提供了时间获取和时间戳转换的相关函数，可以方便地进行秒计数器、日期时间和字符串之间的转换 函数 作用 time_t time(time_t*); 获取系统时钟 struct tm* gmtime(const time_t*); 秒计数器转换为日期时间（格林尼治时间） struct tm* localtime(const time_t*); 秒计数器转换为日期时间（当地时间） time_t mktime(struct tm*); 日期时间转换为秒计数器（当地时间） char* ctime(const time_t*); 秒计数器转换为字符串（默认格式） char* asctime(const struct tm*); 日期时间转换为字符串（默认格式） size_t strftime(char*, size_t, const char*, const struct tm*); 日期时间转换为字符串（自定义格式） C 语言中时间处理的核心数据类型与函数转换关系图">
+    <meta property="og:url" content="https://jiayouxiong.github.io/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="十四、RTC实时时钟 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="十四、RTC实时时钟 14.1 Unix时间戳 Unix 时间戳（Unix Timestamp）定义为从 UTC/GMT 的 1970年1月1日0时0分0秒开始所经过的秒数，不考虑闰秒
+时间戳存储在一个秒计数器中，秒计数器为 32位/64位 的整型变量
+世界上所有时区的秒计数器相同，不同时区通过添加偏移来得到当地时间
+时间戳转换器：在线时间戳与日期转换工具
+Unix时间戳示例图 14.2 UTC/GMT GMT（Greenwich Mean Time）格林尼治标准时间是一种以地球自转为基础的时间计量系统。它将地球自转一周的时间间隔等分为24小时，以此确定计时标准
+UTC（Universal Time Coordinated）协调世界时是一种以原子钟为基础的时间计量系统。它规定铯133原子基态的两个超精细能级间在零磁场下跃迁辐射9,192,631,770周所持续的时间为1秒。当原子钟计时一天的时间与地球自转一周的时间相差超过0.9秒时，UTC会执行闰秒来保证其计时与地球自转的协调一致
+14.3 时间戳转换 C语言的 time.h 模块 提供了时间获取和时间戳转换的相关函数，可以方便地进行秒计数器、日期时间和字符串之间的转换 函数 作用 time_t time(time_t*); 获取系统时钟 struct tm* gmtime(const time_t*); 秒计数器转换为日期时间（格林尼治时间） struct tm* localtime(const time_t*); 秒计数器转换为日期时间（当地时间） time_t mktime(struct tm*); 日期时间转换为秒计数器（当地时间） char* ctime(const time_t*); 秒计数器转换为字符串（默认格式） char* asctime(const struct tm*); 日期时间转换为字符串（默认格式） size_t strftime(char*, size_t, const char*, const struct tm*); 日期时间转换为字符串（自定义格式） C 语言中时间处理的核心数据类型与函数转换关系图">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="第三阶段：STM32">
+    <meta itemprop="name" content="十四、RTC实时时钟 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="十四、RTC实时时钟 14.1 Unix时间戳 Unix 时间戳（Unix Timestamp）定义为从 UTC/GMT 的 1970年1月1日0时0分0秒开始所经过的秒数，不考虑闰秒
+时间戳存储在一个秒计数器中，秒计数器为 32位/64位 的整型变量
+世界上所有时区的秒计数器相同，不同时区通过添加偏移来得到当地时间
+时间戳转换器：在线时间戳与日期转换工具
+Unix时间戳示例图 14.2 UTC/GMT GMT（Greenwich Mean Time）格林尼治标准时间是一种以地球自转为基础的时间计量系统。它将地球自转一周的时间间隔等分为24小时，以此确定计时标准
+UTC（Universal Time Coordinated）协调世界时是一种以原子钟为基础的时间计量系统。它规定铯133原子基态的两个超精细能级间在零磁场下跃迁辐射9,192,631,770周所持续的时间为1秒。当原子钟计时一天的时间与地球自转一周的时间相差超过0.9秒时，UTC会执行闰秒来保证其计时与地球自转的协调一致
+14.3 时间戳转换 C语言的 time.h 模块 提供了时间获取和时间戳转换的相关函数，可以方便地进行秒计数器、日期时间和字符串之间的转换 函数 作用 time_t time(time_t*); 获取系统时钟 struct tm* gmtime(const time_t*); 秒计数器转换为日期时间（格林尼治时间） struct tm* localtime(const time_t*); 秒计数器转换为日期时间（当地时间） time_t mktime(struct tm*); 日期时间转换为秒计数器（当地时间） char* ctime(const time_t*); 秒计数器转换为字符串（默认格式） char* asctime(const struct tm*); 日期时间转换为字符串（默认格式） size_t strftime(char*, size_t, const char*, const struct tm*); 日期时间转换为字符串（自定义格式） C 语言中时间处理的核心数据类型与函数转换关系图">
+    <meta itemprop="wordCount" content="1028">
+    <title>十四、RTC实时时钟 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/thirdphase\/stm32basics\/stm32basicstiered\/s14rtc\/index.html';
+      window.relearn.relBasePath='..\/..\/..\/..';
+      window.relearn.relBaseUri='..\/..\/..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#十四rtc实时时钟">十四、RTC实时时钟</a>
+      <ul>
+        <li><a href="#141-unix时间戳">14.1 Unix时间戳</a></li>
+        <li><a href="#142-utcgmt">14.2 UTC/GMT</a></li>
+        <li><a href="#143-时间戳转换">14.3 时间戳转换</a></li>
+        <li><a href="#144-bkp简介">14.4 BKP简介</a></li>
+        <li><a href="#145-rtc简介">14.5 RTC简介</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/index.html"><span itemprop="name">第三阶段：STM32</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/stm32basics/index.html"><span itemprop="name">STM32基础入门</span></a><meta itemprop="position" content="3">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">十四、RTC实时时钟</span><meta itemprop="position" content="4"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html" title="十三、通信接口 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html" title="十五、PWR电源控制 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable thirdphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="十四rtc实时时钟">十四、RTC实时时钟</h1>
+
+<h2 id="十四rtc实时时钟">十四、RTC实时时钟</h2>
+<h3 id="141-unix时间戳">14.1 Unix时间戳</h3>
+<ul>
+<li>
+<p><strong>Unix 时间戳</strong>（Unix Timestamp）定义为从 UTC/GMT 的 1970年1月1日0时0分0秒开始所经过的秒数，不考虑闰秒</p>
+</li>
+<li>
+<p><strong>时间戳</strong>存储在一个<strong>秒计数器</strong>中，秒计数器为 32位/64位 的整型变量</p>
+</li>
+<li>
+<p>世界上所有时区的秒计数器相同，<strong>不同时区通过添加偏移来得到当地时间</strong></p>
+</li>
+<li>
+<p><strong>时间戳转换器</strong>：<a href="https://www.jyshare.com/front-end/852/" rel="external">在线时间戳与日期转换工具</a></p>
+</li>
+<li>
+<p><strong>Unix时间戳示例图</strong>
+<a href="#R-image-39b9afe6a16ec727e9be48bf07ebb039" class="lightbox-link"><img alt="Unix时间戳图" class="lazy lightbox figure-image" loading="lazy" src="/images/Unix%E6%97%B6%E9%97%B4%E6%88%B3%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-39b9afe6a16ec727e9be48bf07ebb039"><img alt="Unix时间戳图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/Unix%E6%97%B6%E9%97%B4%E6%88%B3%E5%9B%BE.png"></a></p>
+</li>
+</ul>
+<h3 id="142-utcgmt">14.2 UTC/GMT</h3>
+<ul>
+<li>
+<p><strong>GMT</strong>（Greenwich Mean Time）格林尼治标准时间是一种以地球自转为基础的时间计量系统。它将地球自转一周的时间间隔等分为24小时，以此确定计时标准</p>
+</li>
+<li>
+<p><strong>UTC</strong>（Universal Time Coordinated）协调世界时是一种以原子钟为基础的时间计量系统。它规定铯133原子基态的两个超精细能级间在零磁场下跃迁辐射9,192,631,770周所持续的时间为1秒。当原子钟计时一天的时间与地球自转一周的时间相差超过0.9秒时，UTC会执行闰秒来保证其计时与地球自转的协调一致</p>
+</li>
+</ul>
+<h3 id="143-时间戳转换">14.3 时间戳转换</h3>
+<ul>
+<li>C语言的 <strong>time.h 模块</strong> 提供了时间获取和时间戳转换的相关函数，可以方便地进行秒计数器、日期时间和字符串之间的转换</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th>函数</th>
+          <th>作用</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>time_t time(time_t*);</td>
+          <td>获取系统时钟</td>
+      </tr>
+      <tr>
+          <td>struct tm* gmtime(const time_t*);</td>
+          <td>秒计数器转换为日期时间（格林尼治时间）</td>
+      </tr>
+      <tr>
+          <td>struct tm* localtime(const time_t*);</td>
+          <td>秒计数器转换为日期时间（当地时间）</td>
+      </tr>
+      <tr>
+          <td>time_t mktime(struct tm*);</td>
+          <td>日期时间转换为秒计数器（当地时间）</td>
+      </tr>
+      <tr>
+          <td>char* ctime(const time_t*);</td>
+          <td>秒计数器转换为字符串（默认格式）</td>
+      </tr>
+      <tr>
+          <td>char* asctime(const struct tm*);</td>
+          <td>日期时间转换为字符串（默认格式）</td>
+      </tr>
+      <tr>
+          <td>size_t strftime(char*, size_t, const char*, const struct tm*);</td>
+          <td>日期时间转换为字符串（自定义格式）</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li>
+<p><strong>C 语言中时间处理的核心数据类型与函数转换关系图</strong>
+<a href="#R-image-ade361db9073f23fd61ed6f7b3066929" class="lightbox-link"><img alt="时间处理核心数据类型与函数转换关系图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E4%B8%8E%E5%87%BD%E6%95%B0%E8%BD%AC%E6%8D%A2%E5%85%B3%E7%B3%BB%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-ade361db9073f23fd61ed6f7b3066929"><img alt="时间处理核心数据类型与函数转换关系图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E4%B8%8E%E5%87%BD%E6%95%B0%E8%BD%AC%E6%8D%A2%E5%85%B3%E7%B3%BB%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>C语言中时间处理的核心数据类型与函数转换关系图</strong>，展示了“系统时钟→时间戳→日期结构→字符串”的流转逻辑，下面分模块解析：</p>
+</li>
+<li>
+<p><strong>3个核心数据类型</strong></p>
+</li>
+<li>
+<p>C语言处理时间时，会用到3种关键数据类型：</p>
+<ol>
+<li>秒计数器数据类型time_t</li>
+</ol>
+<ul>
+<li>本质是整数，存储<strong>Unix时间戳</strong>（从1970-01-01 00:00:00 UTC开始的累计秒数），是时间的“数字表示”。</li>
+</ul>
+<ol start="2">
+<li>日期时间数据类型struct tm</li>
+</ol>
+<ul>
+<li>是“人类可读的日期时间结构体”，包含年、月、日、时、分、秒等字段（比如tm_year是从1900年开始的年份偏移，tm_mon是0-11表示月份）。</li>
+</ul>
+<ol start="3">
+<li>字符串数据类型char *</li>
+</ol>
+<ul>
+<li>是“用户可读的时间字符串”（比如&quot;2025-12-14 13:16:07&quot;），用于展示或输出。</li>
+</ul>
+</li>
+<li>
+<p><strong>函数的转换逻辑</strong></p>
+</li>
+<li>
+<p>各函数负责不同数据类型之间的转换，按方向分类：
+<strong>1. 从“系统时钟”到“time_t”</strong></p>
+<ul>
+<li><strong>time()</strong>：从系统时钟中读取当前时间，直接返回对应的time_t类型（即当前Unix时间戳）。</li>
+</ul>
+</li>
+</ul>
+<p><strong>2. “time_t”与“struct tm”的互转</strong>
+- <strong>gmtime()</strong>：将time_t（Unix时间戳）转换为<strong>UTC时区（格林尼治时间）的struct tm</strong>（比如北京是东八区，UTC时间比北京时间晚8小时）。
+- <strong>localtime()</strong>：将time_t转换为<strong>本地时区的struct tm</strong>（比如系统设置为北京时区，就转成北京时间的结构体）。
+- <strong>mktime()</strong>：将<strong>本地时区的struct tm</strong>反向转换为对应的time_t（比如把“2025-12-14 13:16:07（北京）”转成Unix时间戳）。</p>
+<p><strong>3. “struct tm”与“char*字符串”的互转</strong>
+- <strong>asctime()</strong>：将struct tm转换为<strong>固定格式的字符串</strong>（比如&quot;Sun Dec 14 13:16:07 2025&quot;），格式不可自定义。
+- <strong>strftime()</strong>：将struct tm转换为<strong>自定义格式的字符串</strong>（比如通过&quot;%Y-%m-%d %H:%M:%S&quot;得到&quot;2025-12-14 13:16:07&quot;），灵活可控。</p>
+<p><strong>4. “time_t”直接转“char*字符串”</strong>
+- <strong>ctime()</strong>：将time_t直接转换为<strong>本地时区的固定格式字符串</strong>，等价于localtime() + asctime()的组合（比如直接把时间戳转成&quot;Sun Dec 14 13:16:07 2025&quot;）。</p>
+<ul>
+<li><strong>典型使用流程示例</strong></li>
+<li>比如要输出“当前北京时间的自定义格式字符串”：
+<ol>
+<li>用time()获取当前time_t；</li>
+<li>用localtime()转成北京时区的struct tm；</li>
+<li>用strftime()转成自定义格式的char*字符串。</li>
+</ol>
+</li>
+</ul>
+<h3 id="144-bkp简介">14.4 BKP简介</h3>
+<ul>
+<li><strong>BKP</strong>（Backup Registers）<strong>备份寄存器</strong>
+<ul>
+<li>
+<p>是STM32F103C8T6微控制器的一个重要功能模块，用于<strong>存储用户应用程序数据</strong>。</p>
+</li>
+<li>
+<p><strong>BKP可用于存储用户应用程序数据</strong>。当VDD（2.0-3.6V）电源被切断，他们仍然由VBAT（1.8-3.6V）维持供电。当系统在待机模式下被唤醒，或系统复位或电源复位时，他们也不会被复位</p>
+</li>
+<li>
+<p><strong>TAMPER引脚产生的侵入事件将所有备份寄存器内容清除</strong></p>
+</li>
+<li>
+<p><strong>RTC引脚输出RTC校准时钟、RTC闹钟脉冲或者秒脉冲</strong></p>
+</li>
+<li>
+<p><strong>存储RTC时钟校准寄存器</strong></p>
+</li>
+<li>
+<p><strong>用户数据存储容量</strong>：20字节（中容量和小容量）/ 84字节（大容量和互联型）</p>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="1441-bkp基本结构">14.4.1 BKP基本结构</h4>
+<ul>
+<li><strong>BKP基本结构</strong>
+<a href="#R-image-855cb33258d1d13d28012e66f99899d0" class="lightbox-link"><img alt="BKP基本结构" class="lazy lightbox figure-image" loading="lazy" src="/images/BKP%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-855cb33258d1d13d28012e66f99899d0"><img alt="BKP基本结构" class="lazy lightbox lightbox-image" loading="lazy" src="/images/BKP%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png"></a></li>
+</ul>
+<p><strong>BKP（备份寄存器）模块的基本结构</strong>（常见于STM32单片机），其核心作用是实现<strong>数据备份、侵入检测、RTC时钟辅助功能</strong>，以下是结构拆解与功能分析：</p>
+<ul>
+<li><strong>BKP模块的整体组成</strong></li>
+</ul>
+<ol>
+<li>
+<p><strong>VBAT + 电池供电模块</strong></p>
+<ul>
+<li>VBAT是“备用电池引脚”，连接外部备用电池；</li>
+<li>电池供电模块的作用：为主电源掉电时的BKP寄存器（尤其是数据寄存器）提供电源，保证备份数据不丢失。</li>
+</ul>
+</li>
+<li>
+<p><strong>TAMPER + 侵入检测模块</strong></p>
+<ul>
+<li>TAMPER是“侵入检测引脚”；</li>
+<li>侵入检测模块的作用：监测TAMPER引脚电平变化，触发侵入事件（比如清除备份数据、置位状态寄存器标志位），实现系统安全监测。</li>
+</ul>
+</li>
+<li>
+<p><strong>RTC + 时钟输出模块</strong></p>
+<ul>
+<li>RTC是“实时时钟引脚”；</li>
+<li>时钟输出模块的作用：输出RTC的时钟信号（比如秒脉冲、特定频率时钟），为外部设备提供时间基准。</li>
+</ul>
+</li>
+<li>
+<p><strong>数据寄存器（DR）</strong></p>
+<ul>
+<li>结构：包含多个16位寄存器（图中显示DR1-DR42，标注“大容量和互联型”）——不同型号的STM32，数据寄存器数量不同（基础型/增强型可能只有DR1-DR10）。</li>
+<li>作用：存储需要<strong>掉电保持的数据</strong>（主电源断开后，由VBAT供电维持数据），每个DR是16位存储空间。</li>
+</ul>
+</li>
+<li>
+<p><strong>辅助功能寄存器</strong></p>
+<ul>
+<li>控制寄存器：配置BKP的功能（比如侵入检测的触发方式、时钟输出的使能/频率）；</li>
+<li>状态寄存器：记录BKP的当前状态（比如“侵入事件是否发生”“时钟输出是否有效”等标志位）；</li>
+<li>RTC时钟校准寄存器：用于校准RTC的时钟精度（补偿RTC时钟的误差，让实时时钟更准确）。</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>各部分的关联逻辑</strong>
+<ul>
+<li>当主电源正常时，BKP由主电源供电；主电源掉电后，<strong>电池供电模块</strong>通过VBAT维持数据寄存器的内容；</li>
+<li>若TAMPER引脚触发侵入事件，<strong>侵入检测模块</strong>会更新<strong>状态寄存器</strong>的标志位，甚至清除数据寄存器内容；</li>
+<li><strong>RTC时钟校准寄存器</strong>调整RTC时钟后，<strong>时钟输出模块</strong>会输出校准后的时钟信号到RTC引脚。</li>
+</ul>
+</li>
+</ul>
+<h4 id="1442-读写备份寄存器">14.4.2 读写备份寄存器</h4>
+<ul>
+<li>
+<p><strong>STM32F103C8T6读写备份寄存器硬件连接图</strong>
+<a href="#R-image-b7a6ff3060a13431e6d7c55b746c8328" class="lightbox-link"><img alt="STM32F103C8T6读写备份寄存器硬件连接图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-b7a6ff3060a13431e6d7c55b746c8328"><img alt="STM32F103C8T6读写备份寄存器硬件连接图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<ol>
+<li>复制 4-1 OLED显示屏 改名 12-1 读写备份寄存器</li>
+</ol>
+</li>
+<li>
+<ol start="2">
+<li>在12-1 读写备份寄存器文件中的User文件中的main.c文件中，编写读写备份寄存器测试代码</li>
+</ol>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列核心寄存器定义头文件（包含PWR/BKP外设定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                      // 延时函数头文件（按键驱动可能依赖毫秒级延时消抖）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                       // OLED显示屏驱动头文件（用于显示读写数据）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Key.h&#34;                        // 按键驱动头文件（用于获取按键输入，触发数据写入）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint8_t</span> KeyNum;					<span style="color:#75715e">// 全局变量：存储按键键码（0=无按键，1=按键1按下，其他值对应其他按键）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 写数组：存储待写入备份寄存器的测试数据，初始值0x1234、0x5678（16位十六进制数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> ArrayWrite[] <span style="color:#f92672">=</span> {<span style="color:#ae81ff">0x1234</span>, <span style="color:#ae81ff">0x5678</span>};	
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 读数组：存储从备份寄存器读取的回读数据，用于验证写入是否成功
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> ArrayRead[<span style="color:#ae81ff">2</span>];						
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 1. 外设模块初始化 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();				<span style="color:#75715e">// OLED显示屏初始化：配置GPIO/通信方式（I2C/SPI），初始化显示显存
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">Key_Init</span>();					<span style="color:#75715e">// 按键初始化：配置按键引脚为输入模式，初始化消抖逻辑
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 2. 显示静态提示字符串（固定格式，仅初始化时显示一次） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;W:&#34;</span>);	<span style="color:#75715e">// 第1行第1列显示&#34;W:&#34;，提示后续为「写入备份寄存器」的数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;R:&#34;</span>);	<span style="color:#75715e">// 第2行第1列显示&#34;R:&#34;，提示后续为「读取备份寄存器」的数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 3. 开启备份域外设时钟（BKP依赖PWR，必须先开启时钟） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 开启PWR时钟：电源控制外设，管理备份域的电源和访问权限
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_PWR, ENABLE);		
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 开启BKP时钟：备份寄存器外设，存储掉电不丢失的数据（支持VBAT备用电源）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_BKP, ENABLE);		
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 4. 解锁备份寄存器访问（核心步骤！BKP默认写保护，必须解锁才能读写） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">PWR_BackupAccessCmd</span>(ENABLE);						
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 原理说明：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - STM32的备份域（BKP）包含42个16位备份寄存器（DR1~DR42），默认处于写保护状态；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - 需通过PWR外设的BackupAccessCmd函数解锁，否则无法写入BKP寄存器；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - 备份域由VBAT引脚（备用电源，如锂电池）供电，主电源掉电后数据仍保留。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	*/</span>
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 5. 主循环：按键交互 + BKP寄存器读写 + OLED显示 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		KeyNum <span style="color:#f92672">=</span> <span style="color:#a6e22e">Key_GetNum</span>();		<span style="color:#75715e">// 获取按键键码（非阻塞式，0=无按键，1=按键1按下）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#66d9ef">if</span> (KeyNum <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>)			<span style="color:#75715e">// 检测到按键1按下
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		{
+</span></span><span style="display:flex;"><span>			ArrayWrite[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">++</span>;		<span style="color:#75715e">// 写数组第0位自增（测试数据更新）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>			ArrayWrite[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">++</span>;		<span style="color:#75715e">// 写数组第1位自增
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>			
+</span></span><span style="display:flex;"><span>			<span style="color:#75715e">// 将更新后的测试数据写入备份寄存器（BKP_DR1/DR2为16位寄存器，适配uint16_t）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>			<span style="color:#a6e22e">BKP_WriteBackupRegister</span>(BKP_DR1, ArrayWrite[<span style="color:#ae81ff">0</span>]);	
+</span></span><span style="display:flex;"><span>			<span style="color:#a6e22e">BKP_WriteBackupRegister</span>(BKP_DR2, ArrayWrite[<span style="color:#ae81ff">1</span>]);
+</span></span><span style="display:flex;"><span>			
+</span></span><span style="display:flex;"><span>			<span style="color:#75715e">// OLED第1行显示「写入BKP的数据」：3列开始显示4位十六进制数（ArrayWrite[0]）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>			<span style="color:#a6e22e">OLED_ShowHexNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">3</span>, ArrayWrite[<span style="color:#ae81ff">0</span>], <span style="color:#ae81ff">4</span>);		
+</span></span><span style="display:flex;"><span>			<span style="color:#75715e">// OLED第1行8列开始显示4位十六进制数（ArrayWrite[1]）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>			<span style="color:#a6e22e">OLED_ShowHexNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">8</span>, ArrayWrite[<span style="color:#ae81ff">1</span>], <span style="color:#ae81ff">4</span>);
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 实时读取备份寄存器数据（无论是否按按键，持续回读验证数据）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		ArrayRead[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">=</span> <span style="color:#a6e22e">BKP_ReadBackupRegister</span>(BKP_DR1);		
+</span></span><span style="display:flex;"><span>		ArrayRead[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">=</span> <span style="color:#a6e22e">BKP_ReadBackupRegister</span>(BKP_DR2);		
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// OLED第2行显示「读取BKP的数据」：3列开始显示4位十六进制数（ArrayRead[0]）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowHexNum</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>, ArrayRead[<span style="color:#ae81ff">0</span>], <span style="color:#ae81ff">4</span>);				
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// OLED第2行8列开始显示4位十六进制数（ArrayRead[1]）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowHexNum</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">8</span>, ArrayRead[<span style="color:#ae81ff">1</span>], <span style="color:#ae81ff">4</span>);
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 核心验证逻辑：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   1. 按按键1→ArrayWrite自增→写入BKP→OLED W行显示新值，R行同步显示相同值；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   2. 断电重启后→无需按按键，R行仍显示上次最后写入的值（验证BKP掉电保留）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   3. 若未解锁备份域（PWR_BackupAccessCmd(ENABLE)），写入操作无效，R行始终为初始值。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		*/</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h3 id="145-rtc简介">14.5 RTC简介</h3>
+<ul>
+<li>
+<p><strong>RTC</strong>（Real Time Clock）<strong>实时时钟</strong></p>
+</li>
+<li>
+<p><strong>RTC</strong>是一个<strong>独立的定时器</strong>，可为系统提供<strong>时钟和日历</strong>的功能</p>
+</li>
+<li>
+<p><strong>RTC</strong>和<strong>时钟配置系统</strong>处于后备区域，<strong>系统复位时数据不清零</strong>，VDD（2.0-3.6V）断电后可借助VBAT（1.8-3.6V）供电继续走时</p>
+</li>
+<li>
+<p><strong>32位的可编程计数器</strong>，可对应Unix时间戳的秒计数器</p>
+</li>
+<li>
+<p><strong>20位的可编程预分频器</strong>，可适配不同频率的输入时钟</p>
+</li>
+<li>
+<p><strong>可选择三种RTC时钟源</strong></p>
+<ul>
+<li><strong>HSE时钟</strong>除以128（通常为8MHz/128）</li>
+<li><strong>LSE振荡器时钟</strong>（通常为32.768KHz）</li>
+<li><strong>LSI振荡器时钟</strong>（40KHz）</li>
+</ul>
+</li>
+</ul>
+<h4 id="1451-rtc框图">14.5.1 RTC框图</h4>
+<ul>
+<li>
+<p><strong>RTC框图</strong>
+<a href="#R-image-2f178296671e352beca997c1a33dcb68" class="lightbox-link"><img alt="RTC框图" class="lazy lightbox figure-image" loading="lazy" src="/images/RTC%E6%A1%86%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-2f178296671e352beca997c1a33dcb68"><img alt="RTC框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/RTC%E6%A1%86%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>简化的RTC（实时时钟）框图</strong>（以STM32系列为例），RTC的核心是实现<strong>独立计时、闹钟/中断触发、待机唤醒</strong>，以下是结构拆解与功能分析：</p>
+</li>
+<li>
+<p><strong>整体结构与供电特性</strong></p>
+<ul>
+<li>RTC模块分为“待机时维持供电”区域（灰色背景，由备用电池VBAT供电）和“待机时不供电”区域（主电源供电），这是RTC能在系统待机/掉电时持续计时的关键。</li>
+</ul>
+</li>
+<li>
+<p><strong>核心模块拆解</strong></p>
+</li>
+</ul>
+<ol>
+<li>总线与接口（待机时不供电）</li>
+</ol>
+<ul>
+<li><strong>APB1总线 + APB1接口</strong>：
+<ul>
+<li>是CPU与RTC通信的桥梁，CPU通过APB1总线、APB1接口访问RTC的寄存器（配置、读时间等）。</li>
+<li>由系统时钟PCLK1驱动，但<strong>待机时主电源断开，此区域断电</strong>，因此待机时CPU无法通过APB1访问RTC。</li>
+</ul>
+</li>
+</ul>
+<ol start="2">
+<li>时钟与计时核心（待机时维持供电）</li>
+</ol>
+<ul>
+<li>
+<p><strong>这部分是RTC的“计时引擎”，由备用电池供电，待机时持续工作</strong>：</p>
+</li>
+<li>
+<p><strong>RTCCLK</strong>：
+RTC的时钟源（通常是低速外部时钟LSE、低速内部时钟LSI等），是计时的时间基准。</p>
+</li>
+<li>
+<p><strong>RTC预分频器（RTC_PRL + RTC_DIV）</strong>：</p>
+<ul>
+<li>RTC_PRL（重装载寄存器）：设置预分频系数；</li>
+<li>RTC_DIV（分频器）：将RTCCLK分频为<strong>TR_CLK（计时脉冲，通常是1Hz，对应“秒”单位）</strong>，为计数器提供计时节拍。</li>
+</ul>
+</li>
+<li>
+<p><strong>32位可编程计数器（RTC_CNT）</strong>：</p>
+<ul>
+<li>累计TR_CLK的脉冲数，存储当前的“时间值”（比如从某个初始时间开始计数，代表年/月/日/时/分/秒）。</li>
+</ul>
+</li>
+<li>
+<p><strong>闹钟寄存器（RTC_ALR）</strong>：</p>
+<ul>
+<li>存储目标时间对应的计数值；当RTC_CNT的计数值与RTC_ALR相等时，触发<strong>RTC_Alarm（闹钟事件）</strong>。</li>
+</ul>
+</li>
+</ul>
+<ol start="3">
+<li>控制与中断（混合供电）</li>
+</ol>
+<ul>
+<li>
+<p><strong>RTC控制寄存器（RTC_CR，待机时不供电）</strong>：</p>
+</li>
+<li>
+<p>是RTC的“状态/控制中心”，包含多个标志位和中断使能位：</p>
+<ul>
+<li>标志位：SECF（秒事件标志）、OWF（计数器溢出标志）、ALRF（闹钟事件标志）；</li>
+<li>使能位：SECIE（秒中断使能）、OWIE（溢出中断使能）、ALRIE（闹钟中断使能）。</li>
+<li>这些位组合后，会输出中断请求信号。</li>
+</ul>
+</li>
+<li>
+<p><strong>中断与唤醒（部分待机维持供电）</strong>：</p>
+<ul>
+<li>NVIC中断控制器：接收RTC_CR的中断信号，触发CPU中断处理（但NVIC待机时不供电）；</li>
+<li>退出待机模式模块（待机时维持供电）：当RTC_Alarm事件发生，或WKUP pin（唤醒引脚）被触发时，通过 WKP_STDBY信号唤醒系统，退出待机模式。</li>
+</ul>
+</li>
+<li>
+<p><strong>信号流向与工作逻辑</strong></p>
+<ol>
+<li>
+<p>时钟输入：RTCCLK进入预分频器，被分频为1Hz的TR_CLK；</p>
+</li>
+<li>
+<p>计时：TR_CLK驱动RTC_CNT累计计数，记录当前时间；</p>
+</li>
+<li>
+<p>闹钟检测：RTC_CNT与RTC_ALR实时比较，相等时触发RTC_Alarm；</p>
+</li>
+<li>
+<p>事件/中断：秒事件、计数器溢出、闹钟事件分别触发RTC_CR的对应标志位，若使能中断则向NVIC发请求；</p>
+</li>
+<li>
+<p>待机唤醒：闹钟事件或唤醒引脚信号，触发“退出待机模式”，让系统从低功耗状态恢复。</p>
+</li>
+</ol>
+</li>
+</ul>
+<h4 id="1452-rtc基本结构">14.5.2 RTC基本结构</h4>
+<ul>
+<li>
+<p><strong>RTC基本结构图</strong>
+<a href="#R-image-bc476a8e7f36a8fbd23e3584e0215324" class="lightbox-link"><img alt="RTC基本结构图" class="lazy lightbox figure-image" loading="lazy" src="/images/RTC%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-bc476a8e7f36a8fbd23e3584e0215324"><img alt="RTC基本结构图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/RTC%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>RTC（实时时钟）的核心功能结构框图</strong>，主要实现“时钟源选择→时钟分频→计时计数→事件/中断触发”的完整计时逻辑，以下是分模块拆解与功能分析：</p>
+</li>
+<li>
+<p><strong>时钟源选择模块</strong></p>
+</li>
+<li>
+<p>RTC的计时基准（RTCCLK）由<strong>3种可选时钟源</strong>提供，通过选择器输出最终的RTC时钟：</p>
+<ul>
+<li><strong>HSE/128</strong>：外部高速时钟（如8MHz）分频128后的时钟（比如62.5kHz），优点是时钟频率高，缺点是需外部晶振且功耗较高；</li>
+<li><strong>LSE</strong>：外部低速时钟（通常是32.768kHz晶振），是RTC的常用时钟源——精度高、功耗低，适配“秒级计时”的需求；</li>
+<li><strong>LSI</strong>：内部低速时钟（如40kHz RC振荡器），无需外部器件，但精度较差（受温度/电压影响）。</li>
+</ul>
+</li>
+<li>
+<p><strong>预分频器模块（PRL + DIV）</strong></p>
+</li>
+<li>
+<p>预分频器的核心作用是将RTCCLK分频为<strong>1Hz的秒脉冲</strong>（RTC计时的最小单位），由两个寄存器组成：</p>
+<ul>
+<li><strong>PRL（重装寄存器）</strong>：存储预分频的“重载数值”，决定分频的主要系数；</li>
+<li><strong>DIV（余数寄存器）</strong>：处理时钟分频后的余数，保证最终输出稳定的1Hz脉冲。</li>
+<li>若RTCCLK是32.768kHz，预分频器会将其分频为32768分频，最终输出1Hz的脉冲（对应“每秒计数1次”）。</li>
+</ul>
+</li>
+<li>
+<p><strong>计数器模块（CNT + ALR）</strong></p>
+</li>
+<li>
+<p>这是RTC的“计时核心”，实现“当前时间记录+闹钟匹配”：</p>
+<ul>
+<li><strong>CNT（32位计数器）</strong>：接收预分频器输出的1Hz秒脉冲，持续累计计数——计数器的数值对应“当前时间”（比如从初始值开始，每1秒+1，再通过软件换算为年/月/日/时/分/秒）。</li>
+<li><strong>ALR（32位闹钟值寄存器）</strong>：存储“目标闹钟时间”对应的计数值；CNT的当前值会与ALR的值实时比较，当两者相等时，触发<strong>Alarm（闹钟事件）</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>事件与中断输出模块</strong></p>
+</li>
+<li>
+<p>计数器模块会产生3类事件信号，经“中断输出控制”后传递给NVIC（嵌套向量中断控制器），触发CPU的中断处理：</p>
+<ul>
+<li><strong>Second（秒事件）</strong>：每1秒（CNT计数+1时）产生，通常用于“实时更新时间显示”；</li>
+<li><strong>Overflow（溢出事件）</strong>：当32位CNT计数到最大值后溢出时产生（32位计数器最多可计约136年，溢出概率极低）；</li>
+<li><strong>Alarm（闹钟事件）</strong>：CNT与ALR匹配成功时产生，用于触发闹钟任务（如响铃、唤醒系统）。</li>
+</ul>
+</li>
+<li>
+<p><strong>整体工作流程</strong></p>
+</li>
+<li>
+<p>时钟源选择→RTCCLK输入预分频器→分频为1Hz秒脉冲→驱动CNT计数（记录当前时间）→CNT与ALR实时比较（触发闹钟）→秒/溢出/闹钟事件输出中断→NVIC响应并执行对应程序。</p>
+</li>
+</ul>
+<h4 id="1453-rtc硬件电路">14.5.3 RTC硬件电路</h4>
+<ul>
+<li>
+<p><strong>RTC实物图</strong>
+<a href="#R-image-6277e456e634d2777a7e95da09e42749" class="lightbox-link"><img alt="RTC实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/RTC%E5%AE%9E%E7%89%A9%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6277e456e634d2777a7e95da09e42749"><img alt="RTC实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/RTC%E5%AE%9E%E7%89%A9%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>RTC原理图</strong>
+<a href="#R-image-73734516335fd70b3939c2880a6ab6e6" class="lightbox-link"><img alt="RTC原理图" class="lazy lightbox figure-image" loading="lazy" src="/images/RTC%E5%8E%9F%E7%90%86%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-73734516335fd70b3939c2880a6ab6e6"><img alt="RTC原理图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/RTC%E5%8E%9F%E7%90%86%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>STM32 RTC功能的硬件原理图</strong>，包含<strong>备用电池供电电路、外部低速晶振电路、STM32芯片RTC引脚连接</strong>三部分，是RTC实现“掉电持续计时、精确时钟基准”的硬件基础，以下分模块分析：</p>
+</li>
+<li>
+<p><strong>备用电池供电电路</strong></p>
+</li>
+<li>
+<p>作用：为主电源掉电时的RTC模块、备份寄存器提供电源，保证计时不中断、数据不丢失。</p>
+<ul>
+<li>
+<p><strong>简单连接</strong>：仅用1颗3V电池B1直接连接VBAT引脚。</p>
+<ul>
+<li>缺点：无电源隔离，主电源（3V3）与备用电池可能互相倒灌，影响电源稳定性。</li>
+</ul>
+</li>
+<li>
+<p><strong>推荐连接</strong>（实际常用）：</p>
+</li>
+<li>
+<p>元件：3V3主电源、二极管D1/D2、备用电池B2（3V）、滤波电容C3（0.1uF）。</p>
+</li>
+<li>
+<p>逻辑：</p>
+<ul>
+<li>主电源3V3正常时：3V3电压略高于B2的3V，D1导通、D2截止，由3V3给VBAT供电；</li>
+<li>主电源掉电时：B2的3V电压使D2导通、D1截止，由B2给VBAT供电；</li>
+<li>C3的作用：滤波稳压，减少VBAT电压的波动。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>外部低速晶振电路</strong></p>
+<ul>
+<li>作用：为RTC提供<strong>高精度、低功耗的时钟源</strong>（32.768kHz是RTC的标准时钟源，可精准分频得到1Hz秒脉冲）。</li>
+<li><strong>核心元件</strong>：
+<ul>
+<li>X1：32.768kHz石英晶振，是RTC的时钟基准；</li>
+<li>C1/C2（10pF）：晶振的<strong>负载电容</strong>，用于匹配晶振的振荡特性，保证频率稳定；</li>
+<li>接地设计：晶振和电容的公共端接地，保证电路的抗干扰性。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>STM32芯片RTC引脚连接</strong></p>
+</li>
+<li>
+<p>作用：将RTC的时钟源（32.768kHz晶振）与STM32芯片的RTC模块连接起来，实现RTC的时钟输入。</p>
+</li>
+<li>
+<p><strong>核心引脚</strong>：</p>
+<ul>
+<li>VBAT（引脚1）：连接左侧备用电池电路的VBAT节点，是RTC/备份寄存器的备用电源输入引脚；</li>
+<li>OSC32_IN（PC14，引脚3）：连接外部晶振的一端，是RTC时钟的输入引脚；</li>
+<li>OSC32_OUT（PC15，引脚4）：连接外部晶振的另一端，是RTC时钟的输出引脚（配合晶振完成振荡）；</li>
+<li>PA0-WKUP（引脚10）：RTC闹钟事件的唤醒引脚（RTC触发闹钟后，可通过此引脚唤醒待机的STM32）。</li>
+</ul>
+</li>
+<li>
+<p><strong>整体工作逻辑</strong></p>
+<ul>
+<li>主电源正常时：3V3通过D1给VBAT供电，外部32.768kHz晶振为RTC提供时钟，RTC正常计时；</li>
+<li>主电源掉电时：备用电池B2通过D2给VBAT供电，晶振仍维持振荡，RTC继续计时，备份寄存器数据也不会丢失；</li>
+<li>时钟基准：32.768kHz晶振经RTC内部预分频后，得到1Hz的秒脉冲，保证“秒级计时”的精度。</li>
+</ul>
+</li>
+</ul>
+<h4 id="1454-rtc操作注意事项">14.5.4 RTC操作注意事项</h4>
+<ul>
+<li>
+<p>执行以下操作将使能对<strong>BKP和RTC</strong>的访问：</p>
+<ul>
+<li>设置RCC_APB1ENR的PWREN和BKPEN，使能PWR和BKP时钟</li>
+<li>设置PWR_CR的DBP，使能对BKP和RTC的访问</li>
+</ul>
+</li>
+<li>
+<p>若在<strong>读取RTC寄存器</strong>时，RTC的APB1接口曾经处于禁止状态，则软件首先必须等待RTC_CRL寄存器中的RSF位（寄存器同步标志）被硬件置1</p>
+</li>
+<li>
+<p>必须设置<strong>RTC_CRL寄存器</strong>中的CNF位，使RTC进入配置模式后，才能写入RTC_PRL、RTC_CNT、RTC_ALR寄存器</p>
+</li>
+<li>
+<p>对<strong>RTC任何寄存器</strong>的写操作，都必须在前一次写操作结束后进行。可以通过查询RTC_CR寄存器中的RTOFF状态位，判断RTC寄存器是否处于更新中。仅当RTOFF状态位是1时，才可以写入RTC寄存器</p>
+</li>
+</ul>
+<h4 id="1455-stm32f103c8t6实时时钟">14.5.5 STM32F103C8T6实时时钟</h4>
+<ul>
+<li>
+<p><strong>STM32F103C8T6实时时钟硬件连接图</strong>
+<a href="#R-image-a6fddc8fea62af9df8b3e337039108ec" class="lightbox-link"><img alt="STM32F103C8T6实时时钟硬件连接图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-a6fddc8fea62af9df8b3e337039108ec"><img alt="STM32F103C8T6实时时钟硬件连接图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<ol>
+<li>复制 4-1 OLED显示屏 改名 12-2 实时时钟</li>
+</ol>
+</li>
+<li>
+<ol start="2">
+<li>在12-2 实时时钟文件中的System文件中，创建MyRTC.c和MyRTC.h文件</li>
+</ol>
+</li>
+<li>
+<p><strong>MyRTC.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列核心寄存器定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;time.h&gt;                       // 标准时间库头文件（提供time_t/tm结构体、mktime/localtime函数）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 全局时间数组：[0]年 [1]月 [2]日 [3]时 [4]分 [5]秒，初始值2023-01-01 23:59:55
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> MyRTC_Time[] <span style="color:#f92672">=</span> {<span style="color:#ae81ff">2023</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">23</span>, <span style="color:#ae81ff">59</span>, <span style="color:#ae81ff">55</span>};	
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_SetTime</span>(<span style="color:#66d9ef">void</span>);				<span style="color:#75715e">// 函数声明：防止SetTime在Init后定义导致编译报错
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：RTC初始化（默认使用LSE外部低速时钟）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 1. 开启备份域时钟（PWR/BKP），解锁备份域访问；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 2. 通过BKP_DR1标志位判断是否首次初始化：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *    - 首次：配置LSE时钟→设置RTC分频→校准时间→写入标志位；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *    - 非首次：仅同步RTC寄存器（避免重复配置）。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤1：开启备份域外设时钟 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 开启PWR时钟（电源控制外设，管理备份域电源/访问权限）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_PWR, ENABLE);		
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 开启BKP时钟（备份寄存器外设，存储RTC初始化标志/掉电数据）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_BKP, ENABLE);		
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤2：解锁备份域访问（默认写保护，必须解锁才能操作BKP/RTC） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">PWR_BackupAccessCmd</span>(ENABLE);							
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤3：判断是否为RTC首次初始化（通过备份寄存器标志位） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// BKP_DR1是备份寄存器1，写入0xA5A5作为&#34;已初始化&#34;标志
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">BKP_ReadBackupRegister</span>(BKP_DR1) <span style="color:#f92672">!=</span> <span style="color:#ae81ff">0xA5A5</span>)			
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 首次初始化：完整配置RTC时钟源和参数 */</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 开启外部低速时钟LSE（32.768kHz，精准、支持VBAT掉电走时）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RCC_LSEConfig</span>(RCC_LSE_ON);							
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 等待LSE稳定（晶振起振需要时间，约几百ms，超时会卡死在此处）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#66d9ef">while</span> (<span style="color:#a6e22e">RCC_GetFlagStatus</span>(RCC_FLAG_LSERDY) <span style="color:#f92672">!=</span> SET);	
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 选择RTC时钟源为LSE（推荐：精准、低功耗）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RCC_RTCCLKConfig</span>(RCC_RTCCLKSource_LSE);			
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 使能RTC时钟（RTCCLK）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RCC_RTCCLKCmd</span>(ENABLE);								
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 等待RTC核心寄存器与APB总线同步（RTC是独立外设，需同步后操作）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RTC_WaitForSynchro</span>();								
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 等待上一次RTC操作完成（RTC寄存器写入需等待硬件响应）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RTC_WaitForLastTask</span>();								
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 设置RTC预分频器：32768-1 → 32768Hz / 32768 = 1Hz（每秒计数1次）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RTC_SetPrescaler</span>(<span style="color:#ae81ff">32768</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>);						
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">RTC_WaitForLastTask</span>();								
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 校准RTC时间：将全局数组的初始时间写入RTC硬件
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">MyRTC_SetTime</span>();									
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 写入初始化标志位：标记RTC已配置，避免下次上电重复初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">BKP_WriteBackupRegister</span>(BKP_DR1, <span style="color:#ae81ff">0xA5A5</span>);			
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">else</span>													
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 非首次初始化：仅同步RTC寄存器（无需重新配置时钟） */</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">RTC_WaitForSynchro</span>();								
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">RTC_WaitForLastTask</span>();								
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// LSE晶振无法起振时的备用初始化方案（使用LSI内部低速时钟）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">// 注意：LSI（~40kHz）由主电源供电，掉电后RTC停止走时；LSE支持VBAT掉电走时
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">/* 
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">void MyRTC_Init(void)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">{
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	RCC_APB1PeriphClockCmd(RCC_APB1Periph_BKP, ENABLE);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	PWR_BackupAccessCmd(ENABLE);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	if (BKP_ReadBackupRegister(BKP_DR1) != 0xA5A5)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	{
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_LSICmd(ENABLE);					// 开启内部低速时钟LSI（40kHz，无需外部晶振）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		while (RCC_GetFlagStatus(RCC_FLAG_LSIRDY) != SET);	// 等待LSI稳定
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_RTCCLKConfig(RCC_RTCCLKSource_LSI);	// 选择RTC时钟源为LSI
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_RTCCLKCmd(ENABLE);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_WaitForSynchro();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_WaitForLastTask();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_SetPrescaler(40000 - 1);		// 40kHz / 40000 = 1Hz（每秒计数1次）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_WaitForLastTask();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		MyRTC_SetTime();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		BKP_WriteBackupRegister(BKP_DR1, 0xA5A5);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	}
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	else
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	{
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_LSICmd(ENABLE);				// 非首次初始化需重新开启LSI（主电源掉电后LSI关闭）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		while (RCC_GetFlagStatus(RCC_FLAG_LSIRDY) != SET);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_RTCCLKConfig(RCC_RTCCLKSource_LSI);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_RTCCLKCmd(ENABLE);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_WaitForSynchro();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_WaitForLastTask();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	}
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">}*/</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：RTC设置时间（数组→RTC硬件）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 1. 将全局数组的&#34;年月日时分秒&#34;转换为Unix时间戳（秒计数器）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 2. 写入RTC_CNT寄存器，实现时间校准；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 3. 时区调整：东八区→UTC（-8小时）。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_SetTime</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">time_t</span> time_cnt;		<span style="color:#75715e">// Unix时间戳：从1970-01-01 00:00:00到当前的秒数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">struct</span> tm time_date;	<span style="color:#75715e">// 标准时间结构体：存储年月日时分秒（适配C标准库）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 填充时间结构体（tm结构体的特殊格式需适配）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_year <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">-</span> <span style="color:#ae81ff">1900</span>;	<span style="color:#75715e">// tm_year = 年份 - 1900（如2023→123）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_mon <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>;		<span style="color:#75715e">// tm_mon = 月份 - 1（1月→0，12月→11）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_mday <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">2</span>];			<span style="color:#75715e">// 日期（1-31）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_hour <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">3</span>];			<span style="color:#75715e">// 小时（0-23）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_min <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">4</span>];			<span style="color:#75715e">// 分钟（0-59）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_sec <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">5</span>];			<span style="color:#75715e">// 秒（0-59）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 转换为Unix时间戳（UTC时区），-8*3600调整为东八区→UTC
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_cnt <span style="color:#f92672">=</span> <span style="color:#a6e22e">mktime</span>(<span style="color:#f92672">&amp;</span>time_date) <span style="color:#f92672">-</span> <span style="color:#ae81ff">8</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">60</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">60</span>;		
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 将时间戳写入RTC_CNT寄存器（RTC核心计数器，每秒+1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RTC_SetCounter</span>(time_cnt);						
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 等待写入操作完成
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RTC_WaitForLastTask</span>();							
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：RTC读取时间（RTC硬件→数组）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 1. 读取RTC_CNT的秒计数器（Unix时间戳）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 2. 转换为&#34;年月日时分秒&#34;格式，刷新到全局数组；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 3. 时区调整：UTC→东八区（+8小时）。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_ReadTime</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">time_t</span> time_cnt;		<span style="color:#75715e">// Unix时间戳
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">struct</span> tm time_date;	<span style="color:#75715e">// 标准时间结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 读取RTC_CNT寄存器（当前秒计数器），+8*3600调整为东八区
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_cnt <span style="color:#f92672">=</span> <span style="color:#a6e22e">RTC_GetCounter</span>() <span style="color:#f92672">+</span> <span style="color:#ae81ff">8</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">60</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">60</span>;		
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 将时间戳转换为本地时间结构体（东八区）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date <span style="color:#f92672">=</span> <span style="color:#f92672">*</span><span style="color:#a6e22e">localtime</span>(<span style="color:#f92672">&amp;</span>time_cnt);				
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 结构体转换为全局数组（恢复常规时间格式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">=</span> time_date.tm_year <span style="color:#f92672">+</span> <span style="color:#ae81ff">1900</span>;	<span style="color:#75715e">// 年份：123→2023
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">=</span> time_date.tm_mon <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>;		<span style="color:#75715e">// 月份：0→1月
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">2</span>] <span style="color:#f92672">=</span> time_date.tm_mday;			<span style="color:#75715e">// 日期
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">3</span>] <span style="color:#f92672">=</span> time_date.tm_hour;			<span style="color:#75715e">// 小时
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">4</span>] <span style="color:#f92672">=</span> time_date.tm_min;			<span style="color:#75715e">// 分钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">5</span>] <span style="color:#f92672">=</span> time_date.tm_sec;			<span style="color:#75715e">// 秒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}</span></span></code></pre></div>
+<ul>
+<li><strong>MyRTC.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __MYRTC_H  </span><span style="color:#75715e">// 头文件保护宏：防止重复包含导致编译错误
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define __MYRTC_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 声明全局时间数组：允许其他文件（如main.c）访问/修改
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">extern</span> <span style="color:#66d9ef">uint16_t</span> MyRTC_Time[];
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// RTC核心函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_Init</span>(<span style="color:#66d9ef">void</span>);    <span style="color:#75715e">// RTC初始化（配置时钟源+分频）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_SetTime</span>(<span style="color:#66d9ef">void</span>); <span style="color:#75715e">// 设置时间（数组→RTC硬件）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_ReadTime</span>(<span style="color:#66d9ef">void</span>);<span style="color:#75715e">// 读取时间（RTC硬件→数组）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif  </span><span style="color:#75715e">// __MYRTC_H
+</span></span></span></code></pre></div>
+<ul>
+<li>
+<ol start="3">
+<li>在12-2 实时时钟文件中的User文件中的main.c文件中，编写实时时钟测试代码</li>
+</ol>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x核心寄存器定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                      // 延时函数头文件（ms级延时）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                       // OLED显示屏驱动头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;MyRTC.h&#34;                      // 自定义RTC驱动头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 1. 外设模块初始化 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();		<span style="color:#75715e">// OLED显示屏初始化：配置GPIO/通信方式（I2C/SPI）/显示模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">MyRTC_Init</span>();		<span style="color:#75715e">// RTC时钟初始化：配置LSE/LSI、预分频、初始时间
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 2. 显示静态提示字符串（固定格式，仅初始化时显示一次） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Date:XXXX-XX-XX&#34;</span>);	<span style="color:#75715e">// 第1行：日期格式提示
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Time:XX:XX:XX&#34;</span>);	<span style="color:#75715e">// 第2行：时间格式提示
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;CNT :&#34;</span>);			<span style="color:#75715e">// 第3行：RTC秒计数器提示
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;DIV :&#34;</span>);			<span style="color:#75715e">// 第4行：RTC余数寄存器提示
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 3. 主循环：实时刷新RTC时间和寄存器值 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 读取RTC当前时间：将硬件时间刷新到MyRTC_Time全局数组
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">MyRTC_ReadTime</span>();						
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 显示日期（年/月/日）：填充第1行的XXXX-XX-XX
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">6</span>, MyRTC_Time[<span style="color:#ae81ff">0</span>], <span style="color:#ae81ff">4</span>);	<span style="color:#75715e">// 第1行第6列：4位年份（如2023）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">11</span>, MyRTC_Time[<span style="color:#ae81ff">1</span>], <span style="color:#ae81ff">2</span>);	<span style="color:#75715e">// 第1行第11列：2位月份（如01）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">14</span>, MyRTC_Time[<span style="color:#ae81ff">2</span>], <span style="color:#ae81ff">2</span>);	<span style="color:#75715e">// 第1行第14列：2位日期（如01）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 显示时间（时/分/秒）：填充第2行的XX:XX:XX
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">6</span>, MyRTC_Time[<span style="color:#ae81ff">3</span>], <span style="color:#ae81ff">2</span>);	<span style="color:#75715e">// 第2行第6列：2位小时（如23）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">9</span>, MyRTC_Time[<span style="color:#ae81ff">4</span>], <span style="color:#ae81ff">2</span>);	<span style="color:#75715e">// 第2行第9列：2位分钟（如59）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">12</span>, MyRTC_Time[<span style="color:#ae81ff">5</span>], <span style="color:#ae81ff">2</span>);	<span style="color:#75715e">// 第2行第12列：2位秒（如55）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 显示RTC_CNT寄存器：32位秒计数器（从1970-01-01 00:00:00至今的秒数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">6</span>, <span style="color:#a6e22e">RTC_GetCounter</span>(), <span style="color:#ae81ff">10</span>);	
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 显示RTC_DIV寄存器：预分频余数（RTC计数的小数部分，体现1秒内的精度）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">6</span>, <span style="color:#a6e22e">RTC_GetDivider</span>(), <span style="color:#ae81ff">10</span>);	
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 注：主循环无延时，可实时刷新；若需降低刷新频率，可添加Delay_ms(100) */</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu">
+            <li class="parent alwaysopen " data-nav-url="/thirdphase/stm32basics/index.html"><a class="padding" href="/thirdphase/stm32basics/index.html">STM32基础入门</a><ul id="R-subsections-d4763c37759b07c3391f88ab603c4762" class="collapsible-menu">
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html">一、课程基础准备</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">二、STM32核心基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">三、软件开发基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">四、GPIO通用输入输出口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html">五、C语言基础补充</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html">六、调试与显示模块</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">七、中断系统</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">八、定时器（TIM）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">九、输出比较与PWM</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html">十、输入捕获（IC）与编码器接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">十一、模拟数字转换器（ADC）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html">十二、直接内存访问（DMA）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html">十三、通信接口</a></li>
+            <li class="active " data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">十四、RTC实时时钟</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">十五、PWR电源控制</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html">十六、WDG看门狗</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html">十七、FLASH闪存</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/scon/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html">总结</a></li></ul></li></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

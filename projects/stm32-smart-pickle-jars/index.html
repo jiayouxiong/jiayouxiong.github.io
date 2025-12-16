@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="基于STM32微控制器的智能发酵监控系统，用于自动监测和控制泡菜发酵过程中的关键参数">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="STM32智能泡菜坛 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="基于STM32微控制器的智能发酵监控系统，用于自动监测和控制泡菜发酵过程中的关键参数">
+    <meta property="og:url" content="https://jiayouxiong.github.io/projects/stm32-smart-pickle-jars/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="STM32智能泡菜坛 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="基于STM32微控制器的智能发酵监控系统，用于自动监测和控制泡菜发酵过程中的关键参数">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="实战项目">
+    <meta itemprop="name" content="STM32智能泡菜坛 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="基于STM32微控制器的智能发酵监控系统，用于自动监测和控制泡菜发酵过程中的关键参数">
+    <meta itemprop="wordCount" content="346">
+    <title>STM32智能泡菜坛 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/projects\/stm32-smart-pickle-jars\/index.html';
+      window.relearn.relBasePath='..\/..';
+      window.relearn.relBaseUri='..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/projects/stm32-smart-pickle-jars/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#-项目概述">📋 项目概述</a></li>
+    <li><a href="#-核心功能">🎯 核心功能</a></li>
+    <li><a href="#-硬件架构">🔧 硬件架构</a>
+      <ul>
+        <li><a href="#主控系统">主控系统</a></li>
+        <li><a href="#传感器系统">传感器系统</a></li>
+        <li><a href="#执行系统">执行系统</a></li>
+        <li><a href="#电源系统">电源系统</a></li>
+      </ul>
+    </li>
+    <li><a href="#-软件架构">💻 软件架构</a>
+      <ul>
+        <li><a href="#系统架构">系统架构</a></li>
+        <li><a href="#核心算法">核心算法</a></li>
+      </ul>
+    </li>
+    <li><a href="#-工作流程">📊 工作流程</a>
+      <ul>
+        <li><a href="#发酵监控流程">发酵监控流程</a></li>
+        <li><a href="#远程监控流程">远程监控流程</a></li>
+      </ul>
+    </li>
+    <li><a href="#-项目特点">🚀 项目特点</a>
+      <ul>
+        <li><a href="#技术亮点">技术亮点</a></li>
+        <li><a href="#创新之处">创新之处</a></li>
+      </ul>
+    </li>
+    <li><a href="#-接口与扩展">🔌 接口与扩展</a>
+      <ul>
+        <li><a href="#硬件扩展接口">硬件扩展接口</a></li>
+        <li><a href="#软件扩展功能">软件扩展功能</a></li>
+      </ul>
+    </li>
+    <li><a href="#-移动应用">📱 移动应用</a>
+      <ul>
+        <li><a href="#主要功能">主要功能</a></li>
+      </ul>
+    </li>
+    <li><a href="#-开发工具">🛠️ 开发工具</a></li>
+    <li><a href="#-应用场景">🎯 应用场景</a></li>
+    <li><a href="#-未来展望">💡 未来展望</a>
+      <ul>
+        <li><a href="#功能扩展方向">功能扩展方向</a></li>
+        <li><a href="#技术升级路线">技术升级路线</a></li>
+      </ul>
+    </li>
+    <li><a href="#-项目代码结构">🔧 项目代码结构</a></li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/projects/index.html"><span itemprop="name">实战项目</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">STM32智能泡菜坛</span><meta itemprop="position" content="3"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/projects/stm32-multifunctional-watch/index.html" title="多功能手表项目 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/troubleshooting/index.html" title="问题库 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable projects" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="stm32智能泡菜坛">STM32智能泡菜坛</h1>
+
+<h2 id="-项目概述">📋 项目概述</h2>
+<p><strong>STM32智能泡菜坛</strong>是一款创新性的智能发酵监控系统，专为传统发酵食品（如泡菜、酸菜、酱菜等）的制作过程设计。该系统通过多种传感器实时监测发酵环境的关键参数，并能通过算法分析预测发酵状态，提供智能化的发酵控制建议，帮助用户制作出高品质的发酵食品。</p>
+<p><a href="#R-image-0074a5734593d5dd5a54481840e06307" class="lightbox-link"><img alt="智能泡菜坛" class="lazy lightbox figure-image" loading="lazy" src="/images/pickle-jars.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-0074a5734593d5dd5a54481840e06307"><img alt="智能泡菜坛" class="lazy lightbox lightbox-image" loading="lazy" src="/images/pickle-jars.png"></a></p>
+<h2 id="-核心功能">🎯 核心功能</h2>
+<ul>
+<li><strong>环境监测</strong>：实时监测温度、湿度、PH值、溶氧度等关键发酵参数</li>
+<li><strong>发酵控制</strong>：根据监测数据智能调节发酵环境，保持最佳发酵条件</li>
+<li><strong>发酵预测</strong>：基于历史数据和实时监测，预测发酵进度和完成时间</li>
+<li><strong>远程监控</strong>：通过WiFi/蓝牙实现手机APP远程查看和控制</li>
+<li><strong>数据记录</strong>：自动记录发酵全过程数据，生成发酵曲线和报告</li>
+<li><strong>告警提醒</strong>：异常状态自动提醒，防止发酵失败</li>
+<li><strong>多模式支持</strong>：针对不同种类发酵食品提供专用发酵模式</li>
+</ul>
+<h2 id="-硬件架构">🔧 硬件架构</h2>
+<h3 id="主控系统">主控系统</h3>
+<ul>
+<li><strong>微控制器</strong>：STM32F103C8T6</li>
+<li><strong>操作系统</strong>：轻量级RTOS（可选）</li>
+<li><strong>通信模块</strong>：ESP8266 WiFi模块</li>
+</ul>
+<h3 id="传感器系统">传感器系统</h3>
+<ul>
+<li><strong>温度传感器</strong>：DS18B20高精度温度传感器</li>
+<li><strong>湿度传感器</strong>：DHT22温湿度传感器</li>
+<li><strong>PH值传感器</strong>：模拟PH值检测模块</li>
+<li><strong>气体传感器</strong>：MQ-135空气质量传感器（检测发酵气体）</li>
+<li><strong>压力传感器</strong>：检测坛内气压变化</li>
+</ul>
+<h3 id="执行系统">执行系统</h3>
+<ul>
+<li><strong>加热模块</strong>：PTC加热元件，用于温度调节</li>
+<li><strong>制冷模块</strong>：半导体制冷片（可选）</li>
+<li><strong>搅拌装置</strong>：小型步进电机控制搅拌器</li>
+<li><strong>通气系统</strong>：微型气泵和电磁阀组合</li>
+</ul>
+<h3 id="电源系统">电源系统</h3>
+<ul>
+<li><strong>主电源</strong>：AC-DC适配器</li>
+<li><strong>备用电源</strong>：可充电锂电池，支持断电续航</li>
+<li><strong>电源管理</strong>：TPS63070电源管理芯片</li>
+</ul>
+<h2 id="-软件架构">💻 软件架构</h2>
+<h3 id="系统架构">系统架构</h3>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>├── 感知层
+│   ├── 传感器数据采集
+│   ├── 信号处理与校准
+│   └── 数据预处理
+├── 控制层
+│   ├── 主控算法
+│   ├── 发酵模型
+│   └── 控制逻辑
+├── 执行层
+│   ├── 输出控制
+│   ├── 设备驱动
+│   └── 状态监测
+└── 通信层
+    ├── 无线通信
+    ├── 数据传输协议
+    └── 远程控制接口</code></pre></div>
+<h3 id="核心算法">核心算法</h3>
+<h4 id="发酵状态预测算法">发酵状态预测算法</h4>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 发酵状态评估函数示例
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>FermentationStatus_t <span style="color:#a6e22e">EvaluateFermentationStatus</span>(EnvironmentData_t <span style="color:#f92672">*</span>env_data)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    FermentationStatus_t status;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 基于温度、PH值、气体浓度等参数综合评估
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">float</span> score <span style="color:#f92672">=</span> <span style="color:#a6e22e">CalculateFermentationScore</span>(env_data);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 判断发酵阶段
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">if</span> (score <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0.3</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        status.phase <span style="color:#f92672">=</span> FERMENTATION_PHASE_INITIAL;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span> <span style="color:#66d9ef">if</span> (score <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0.7</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        status.phase <span style="color:#f92672">=</span> FERMENTATION_PHASE_ACTIVE;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        status.phase <span style="color:#f92672">=</span> FERMENTATION_PHASE_COMPLETE;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 预测剩余时间
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    status.remaining_hours <span style="color:#f92672">=</span> <span style="color:#a6e22e">PredictRemainingTime</span>(env_data, status.phase);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> status;
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h4 id="智能控制算法">智能控制算法</h4>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 温度控制函数示例
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">ControlTemperature</span>(<span style="color:#66d9ef">float</span> target_temp, <span style="color:#66d9ef">float</span> current_temp)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// PID控制算法
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">float</span> error <span style="color:#f92672">=</span> target_temp <span style="color:#f92672">-</span> current_temp;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">static</span> <span style="color:#66d9ef">float</span> integral <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">static</span> <span style="color:#66d9ef">float</span> last_error <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 计算PID参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    integral <span style="color:#f92672">+=</span> error <span style="color:#f92672">*</span> SAMPLE_TIME;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">float</span> derivative <span style="color:#f92672">=</span> (error <span style="color:#f92672">-</span> last_error) <span style="color:#f92672">/</span> SAMPLE_TIME;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">float</span> output <span style="color:#f92672">=</span> Kp <span style="color:#f92672">*</span> error <span style="color:#f92672">+</span> Ki <span style="color:#f92672">*</span> integral <span style="color:#f92672">+</span> Kd <span style="color:#f92672">*</span> derivative;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 根据PID输出控制加热/制冷设备
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">if</span> (output <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 需要加热
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">SetHeaterPower</span>((<span style="color:#66d9ef">uint8_t</span>)output);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">SetCoolerPower</span>(<span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 需要制冷
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">SetHeaterPower</span>(<span style="color:#ae81ff">0</span>);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">SetCoolerPower</span>((<span style="color:#66d9ef">uint8_t</span>)<span style="color:#a6e22e">abs</span>(output));
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    last_error <span style="color:#f92672">=</span> error;
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h2 id="-工作流程">📊 工作流程</h2>
+<h3 id="发酵监控流程">发酵监控流程</h3>
+<ol>
+<li><strong>初始设置</strong>：用户选择发酵类型和偏好</li>
+<li><strong>环境检测</strong>：系统启动自检，校准传感器</li>
+<li><strong>数据采集</strong>：定时采集各项环境参数</li>
+<li><strong>数据分析</strong>：算法分析发酵状态和进度</li>
+<li><strong>智能调节</strong>：根据分析结果调节环境参数</li>
+<li><strong>数据上传</strong>：将数据发送到手机APP</li>
+<li><strong>完成通知</strong>：发酵完成或异常状态及时通知</li>
+</ol>
+<h3 id="远程监控流程">远程监控流程</h3>
+<ul>
+<li>手机APP实时显示发酵参数和预测</li>
+<li>支持远程调整发酵参数和模式</li>
+<li>提供发酵历史记录查询和分析</li>
+<li>支持多设备管理和数据同步</li>
+</ul>
+<h2 id="-项目特点">🚀 项目特点</h2>
+<h3 id="技术亮点">技术亮点</h3>
+<ul>
+<li><strong>多参数融合</strong>：综合分析多种环境参数，提高预测准确性</li>
+<li><strong>自适应控制</strong>：根据不同发酵阶段自动调整控制策略</li>
+<li><strong>数据可视化</strong>：直观展示发酵过程和变化趋势</li>
+<li><strong>异常检测</strong>：智能识别异常发酵状态，提前预警</li>
+</ul>
+<h3 id="创新之处">创新之处</h3>
+<ul>
+<li>将传统发酵工艺与现代传感器技术相结合</li>
+<li>提供科学的发酵控制方法，降低发酵失败风险</li>
+<li>保存发酵工艺数据，形成个人专属发酵配方库</li>
+<li>支持社区分享和学习交流</li>
+</ul>
+<h2 id="-接口与扩展">🔌 接口与扩展</h2>
+<h3 id="硬件扩展接口">硬件扩展接口</h3>
+<ul>
+<li><strong>I2C/SPI接口</strong>：支持扩展更多传感器</li>
+<li><strong>UART接口</strong>：用于调试和数据导出</li>
+<li><strong>GPIO接口</strong>：预留控制输出接口</li>
+</ul>
+<h3 id="软件扩展功能">软件扩展功能</h3>
+<ul>
+<li><strong>开放式API</strong>：支持第三方应用接入</li>
+<li><strong>云端服务</strong>：支持数据云端存储和分析</li>
+<li><strong>AI模型更新</strong>：可通过OTA更新发酵预测算法</li>
+</ul>
+<h2 id="-移动应用">📱 移动应用</h2>
+<h3 id="主要功能">主要功能</h3>
+<ul>
+<li><strong>实时监测</strong>：查看当前发酵参数和状态</li>
+<li><strong>历史数据</strong>：查看历史发酵记录和曲线</li>
+<li><strong>智能建议</strong>：根据发酵状态提供专业建议</li>
+<li><strong>远程控制</strong>：远程调整发酵设置</li>
+<li><strong>社区分享</strong>：分享发酵成果和经验</li>
+</ul>
+<h2 id="-开发工具">🛠️ 开发工具</h2>
+<ul>
+<li><strong>IDE</strong>：Keil MDK-ARM v5</li>
+<li><strong>调试工具</strong>：ST-Link/V2</li>
+<li><strong>传感器调试</strong>：Arduino临时测试平台</li>
+<li><strong>APP开发</strong>：Android Studio / Flutter</li>
+<li><strong>PCB设计</strong>：立创EDA</li>
+</ul>
+<h2 id="-应用场景">🎯 应用场景</h2>
+<ul>
+<li><strong>家庭发酵</strong>：帮助家庭用户轻松制作各种发酵食品</li>
+<li><strong>小型工坊</strong>：为小型食品作坊提供精准发酵控制</li>
+<li><strong>教学研究</strong>：高校食品工程专业的教学实验平台</li>
+<li><strong>传统工艺数字化</strong>：将传统发酵工艺数字化、标准化</li>
+</ul>
+<h2 id="-未来展望">💡 未来展望</h2>
+<h3 id="功能扩展方向">功能扩展方向</h3>
+<ul>
+<li>集成摄像头，通过图像识别判断发酵状态</li>
+<li>开发专用的发酵知识图谱和智能助手</li>
+<li>支持多设备协同，实现规模化发酵管理</li>
+<li>开发专用的发酵原料检测模块</li>
+</ul>
+<h3 id="技术升级路线">技术升级路线</h3>
+<ul>
+<li>采用更先进的机器学习算法提高预测精度</li>
+<li>开发专用的发酵工艺优化工具</li>
+<li>建立大数据分析平台，实现发酵工艺的持续改进</li>
+<li>开发区块链存证功能，确保发酵食品溯源</li>
+</ul>
+<h2 id="-项目代码结构">🔧 项目代码结构</h2>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0"><code>STM32智能泡菜坛/
+├── Hardware/         # 硬件相关代码
+│   ├── Key.c         # 按键处理
+│   ├── Sensor.c      # 传感器驱动
+│   └── Actuator.c    # 执行器控制
+├── Library/          # 第三方库
+├── System/           # 系统级代码
+│   ├── Delay.c       # 延时函数
+│   ├── Timer.c       # 定时器配置
+│   └── Usart.c       # 串口通信
+└── User/             # 用户应用代码
+    ├── main.c        # 主函数
+    ├── Control.c     # 控制算法
+    └── AppTask.c     # 应用任务</code></pre></div>
+<hr>
+<blockquote>
+<p><strong>项目声明</strong>：本项目旨在将传统发酵工艺与现代技术相结合，推广科学的发酵食品制作方法。项目仍在持续优化和升级中，欢迎技术爱好者共同参与开发和完善。</p></blockquote>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu">
+            <li class="" data-nav-url="/projects/stm32-multifunctional-watch/index.html"><a class="padding" href="/projects/stm32-multifunctional-watch/index.html">多功能手表项目</a></li>
+            <li class="active " data-nav-url="/projects/stm32-smart-pickle-jars/index.html"><a class="padding" href="/projects/stm32-smart-pickle-jars/index.html">STM32智能泡菜坛</a></li></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

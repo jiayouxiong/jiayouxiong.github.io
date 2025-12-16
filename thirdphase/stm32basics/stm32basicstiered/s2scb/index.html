@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="二、STM32核心基础 2.1 STM32简介 定义：STM32是ST公司基于ARM Cortex-M内核开发的32位微控制器，主打嵌入式领域。 应用场景：智能车、无人机、机器人、无线通信、物联网（IoT）、工业控制、消费电子等。 核心优势：功能强（片上资源丰富）、性能优（高频主频）、功耗低（支持低功耗模式）、生态完善（配套工具与社区成熟）。 2.2 ARM与Cortex-M内核 ARM双重属性： 企业：全球领先的半导体IP提供商，95%以上智能手机/平板采用ARM架构。 内核：ARM公司设计ARM内核，半导体厂商完善内核周边电路并生产芯片。 Cortex-M内核定位：面向嵌入式微控制器，侧重低功耗、高性价比，STM32主要采用Cortex-M0&#43;/M3/M4/M7等。 2.3 STM32F103C8T6关键参数 参数 规格 产品系列 主流系列STM32F1 内核 ARM Cortex-M3 主频 72MHz 存储资源 RAM：20K SRAM；ROM：64K Flash 供电电压 2.0~3.6V（标准3.3V） 封装形式 LQFP48（48引脚贴片） 核心外设支持 ADC、TIM、USART、I2C、SPI、GPIO等 2.4 片上资源/外设 英文缩写 名称 英文缩写 名称 NVIC 嵌套向量中断控制器 CAN CAN通信 SysTick 系统滴答定时器 USB USB通信 RCC 复位和时钟控制 RTC 实时时钟 GPIO 通用IO口 CRC CRC校验 AFIO 复用IO口 PWR 电源控制 EXTI 外部中断 BKP 备份寄存器 TIM 定时器 IWDG 独立看门狗 ADC 模数转换器 WWDG 窗口看门狗 DMA 直接内存访问 DAC 数模转换器 USART 同步/异步串口通信 SDIO SD卡接口 I2C I2C通信 FSMC 可变静态存储控制器 SPI SPI通信 USB OTG USB主机接口 外设功能介绍（按表格顺序） NVIC（嵌套向量中断控制器）：管理STM32的中断系统，负责中断优先级分配、中断嵌套控制和中断向量表管理，是实现异步事件响应的核心组件。">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="二、STM32核心基础 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="二、STM32核心基础 2.1 STM32简介 定义：STM32是ST公司基于ARM Cortex-M内核开发的32位微控制器，主打嵌入式领域。 应用场景：智能车、无人机、机器人、无线通信、物联网（IoT）、工业控制、消费电子等。 核心优势：功能强（片上资源丰富）、性能优（高频主频）、功耗低（支持低功耗模式）、生态完善（配套工具与社区成熟）。 2.2 ARM与Cortex-M内核 ARM双重属性： 企业：全球领先的半导体IP提供商，95%以上智能手机/平板采用ARM架构。 内核：ARM公司设计ARM内核，半导体厂商完善内核周边电路并生产芯片。 Cortex-M内核定位：面向嵌入式微控制器，侧重低功耗、高性价比，STM32主要采用Cortex-M0&#43;/M3/M4/M7等。 2.3 STM32F103C8T6关键参数 参数 规格 产品系列 主流系列STM32F1 内核 ARM Cortex-M3 主频 72MHz 存储资源 RAM：20K SRAM；ROM：64K Flash 供电电压 2.0~3.6V（标准3.3V） 封装形式 LQFP48（48引脚贴片） 核心外设支持 ADC、TIM、USART、I2C、SPI、GPIO等 2.4 片上资源/外设 英文缩写 名称 英文缩写 名称 NVIC 嵌套向量中断控制器 CAN CAN通信 SysTick 系统滴答定时器 USB USB通信 RCC 复位和时钟控制 RTC 实时时钟 GPIO 通用IO口 CRC CRC校验 AFIO 复用IO口 PWR 电源控制 EXTI 外部中断 BKP 备份寄存器 TIM 定时器 IWDG 独立看门狗 ADC 模数转换器 WWDG 窗口看门狗 DMA 直接内存访问 DAC 数模转换器 USART 同步/异步串口通信 SDIO SD卡接口 I2C I2C通信 FSMC 可变静态存储控制器 SPI SPI通信 USB OTG USB主机接口 外设功能介绍（按表格顺序） NVIC（嵌套向量中断控制器）：管理STM32的中断系统，负责中断优先级分配、中断嵌套控制和中断向量表管理，是实现异步事件响应的核心组件。">
+    <meta property="og:url" content="https://jiayouxiong.github.io/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="二、STM32核心基础 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="二、STM32核心基础 2.1 STM32简介 定义：STM32是ST公司基于ARM Cortex-M内核开发的32位微控制器，主打嵌入式领域。 应用场景：智能车、无人机、机器人、无线通信、物联网（IoT）、工业控制、消费电子等。 核心优势：功能强（片上资源丰富）、性能优（高频主频）、功耗低（支持低功耗模式）、生态完善（配套工具与社区成熟）。 2.2 ARM与Cortex-M内核 ARM双重属性： 企业：全球领先的半导体IP提供商，95%以上智能手机/平板采用ARM架构。 内核：ARM公司设计ARM内核，半导体厂商完善内核周边电路并生产芯片。 Cortex-M内核定位：面向嵌入式微控制器，侧重低功耗、高性价比，STM32主要采用Cortex-M0&#43;/M3/M4/M7等。 2.3 STM32F103C8T6关键参数 参数 规格 产品系列 主流系列STM32F1 内核 ARM Cortex-M3 主频 72MHz 存储资源 RAM：20K SRAM；ROM：64K Flash 供电电压 2.0~3.6V（标准3.3V） 封装形式 LQFP48（48引脚贴片） 核心外设支持 ADC、TIM、USART、I2C、SPI、GPIO等 2.4 片上资源/外设 英文缩写 名称 英文缩写 名称 NVIC 嵌套向量中断控制器 CAN CAN通信 SysTick 系统滴答定时器 USB USB通信 RCC 复位和时钟控制 RTC 实时时钟 GPIO 通用IO口 CRC CRC校验 AFIO 复用IO口 PWR 电源控制 EXTI 外部中断 BKP 备份寄存器 TIM 定时器 IWDG 独立看门狗 ADC 模数转换器 WWDG 窗口看门狗 DMA 直接内存访问 DAC 数模转换器 USART 同步/异步串口通信 SDIO SD卡接口 I2C I2C通信 FSMC 可变静态存储控制器 SPI SPI通信 USB OTG USB主机接口 外设功能介绍（按表格顺序） NVIC（嵌套向量中断控制器）：管理STM32的中断系统，负责中断优先级分配、中断嵌套控制和中断向量表管理，是实现异步事件响应的核心组件。">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="第三阶段：STM32">
+    <meta itemprop="name" content="二、STM32核心基础 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="二、STM32核心基础 2.1 STM32简介 定义：STM32是ST公司基于ARM Cortex-M内核开发的32位微控制器，主打嵌入式领域。 应用场景：智能车、无人机、机器人、无线通信、物联网（IoT）、工业控制、消费电子等。 核心优势：功能强（片上资源丰富）、性能优（高频主频）、功耗低（支持低功耗模式）、生态完善（配套工具与社区成熟）。 2.2 ARM与Cortex-M内核 ARM双重属性： 企业：全球领先的半导体IP提供商，95%以上智能手机/平板采用ARM架构。 内核：ARM公司设计ARM内核，半导体厂商完善内核周边电路并生产芯片。 Cortex-M内核定位：面向嵌入式微控制器，侧重低功耗、高性价比，STM32主要采用Cortex-M0&#43;/M3/M4/M7等。 2.3 STM32F103C8T6关键参数 参数 规格 产品系列 主流系列STM32F1 内核 ARM Cortex-M3 主频 72MHz 存储资源 RAM：20K SRAM；ROM：64K Flash 供电电压 2.0~3.6V（标准3.3V） 封装形式 LQFP48（48引脚贴片） 核心外设支持 ADC、TIM、USART、I2C、SPI、GPIO等 2.4 片上资源/外设 英文缩写 名称 英文缩写 名称 NVIC 嵌套向量中断控制器 CAN CAN通信 SysTick 系统滴答定时器 USB USB通信 RCC 复位和时钟控制 RTC 实时时钟 GPIO 通用IO口 CRC CRC校验 AFIO 复用IO口 PWR 电源控制 EXTI 外部中断 BKP 备份寄存器 TIM 定时器 IWDG 独立看门狗 ADC 模数转换器 WWDG 窗口看门狗 DMA 直接内存访问 DAC 数模转换器 USART 同步/异步串口通信 SDIO SD卡接口 I2C I2C通信 FSMC 可变静态存储控制器 SPI SPI通信 USB OTG USB主机接口 外设功能介绍（按表格顺序） NVIC（嵌套向量中断控制器）：管理STM32的中断系统，负责中断优先级分配、中断嵌套控制和中断向量表管理，是实现异步事件响应的核心组件。">
+    <meta itemprop="wordCount" content="752">
+    <title>二、STM32核心基础 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/thirdphase\/stm32basics\/stm32basicstiered\/s2scb\/index.html';
+      window.relearn.relBasePath='..\/..\/..\/..';
+      window.relearn.relBaseUri='..\/..\/..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#二stm32核心基础">二、STM32核心基础</a>
+      <ul>
+        <li><a href="#21-stm32简介">2.1 STM32简介</a></li>
+        <li><a href="#22-arm与cortex-m内核">2.2 ARM与Cortex-M内核</a></li>
+        <li><a href="#23-stm32f103c8t6关键参数">2.3 STM32F103C8T6关键参数</a></li>
+        <li><a href="#24-片上资源外设">2.4 片上资源/外设</a></li>
+        <li><a href="#25-stm32命名规则">2.5 STM32命名规则</a></li>
+        <li><a href="#26-系统结构">2.6 系统结构</a></li>
+        <li><a href="#27-引脚定义">2.7 引脚定义</a></li>
+        <li><a href="#28-启动配置">2.8 启动配置</a></li>
+        <li><a href="#29-最小系统电路">2.9 最小系统电路</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/index.html"><span itemprop="name">第三阶段：STM32</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/stm32basics/index.html"><span itemprop="name">STM32基础入门</span></a><meta itemprop="position" content="3">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">二、STM32核心基础</span><meta itemprop="position" content="4"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html" title="一、课程基础准备 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html" title="三、软件开发基础 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable thirdphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="二stm32核心基础">二、STM32核心基础</h1>
+
+<h2 id="二stm32核心基础">二、STM32核心基础</h2>
+<h3 id="21-stm32简介">2.1 STM32简介</h3>
+<ul>
+<li><strong>定义</strong>：STM32是ST公司基于ARM Cortex-M内核开发的32位微控制器，主打嵌入式领域。</li>
+<li><strong>应用场景</strong>：智能车、无人机、机器人、无线通信、物联网（IoT）、工业控制、消费电子等。</li>
+<li><strong>核心优势</strong>：功能强（片上资源丰富）、性能优（高频主频）、功耗低（支持低功耗模式）、生态完善（配套工具与社区成熟）。</li>
+</ul>
+<h3 id="22-arm与cortex-m内核">2.2 ARM与Cortex-M内核</h3>
+<ul>
+<li><strong>ARM双重属性</strong>：
+<ul>
+<li>企业：全球领先的半导体IP提供商，95%以上智能手机/平板采用ARM架构。</li>
+<li>内核：ARM公司设计ARM内核，半导体厂商完善内核周边电路并生产芯片。</li>
+</ul>
+</li>
+<li><strong>Cortex-M内核定位</strong>：面向嵌入式微控制器，侧重低功耗、高性价比，STM32主要采用Cortex-M0+/M3/M4/M7等。</li>
+</ul>
+<h3 id="23-stm32f103c8t6关键参数">2.3 STM32F103C8T6关键参数</h3>
+<p><a href="#R-image-91e02480ca930089b8d7bdd4f7a2adc5" class="lightbox-link"><img alt="STM32F103C8T6芯片图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E8%8A%AF%E7%89%87%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-91e02480ca930089b8d7bdd4f7a2adc5"><img alt="STM32F103C8T6芯片图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E8%8A%AF%E7%89%87%E5%9B%BE.png"></a></p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>参数</strong></th>
+          <th><strong>规格</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>产品系列</td>
+          <td>主流系列STM32F1</td>
+      </tr>
+      <tr>
+          <td>内核</td>
+          <td>ARM Cortex-M3</td>
+      </tr>
+      <tr>
+          <td>主频</td>
+          <td>72MHz</td>
+      </tr>
+      <tr>
+          <td>存储资源</td>
+          <td>RAM：20K SRAM；ROM：64K Flash</td>
+      </tr>
+      <tr>
+          <td>供电电压</td>
+          <td>2.0~3.6V（标准3.3V）</td>
+      </tr>
+      <tr>
+          <td>封装形式</td>
+          <td>LQFP48（48引脚贴片）</td>
+      </tr>
+      <tr>
+          <td>核心外设支持</td>
+          <td>ADC、TIM、USART、I2C、SPI、GPIO等</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="24-片上资源外设">2.4 片上资源/外设</h3>
+<table>
+  <thead>
+      <tr>
+          <th><strong>英文缩写</strong></th>
+          <th><strong>名称</strong></th>
+          <th><strong>英文缩写</strong></th>
+          <th><strong>名称</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>NVIC</td>
+          <td>嵌套向量中断控制器</td>
+          <td>CAN</td>
+          <td>CAN通信</td>
+      </tr>
+      <tr>
+          <td>SysTick</td>
+          <td>系统滴答定时器</td>
+          <td>USB</td>
+          <td>USB通信</td>
+      </tr>
+      <tr>
+          <td>RCC</td>
+          <td>复位和时钟控制</td>
+          <td>RTC</td>
+          <td>实时时钟</td>
+      </tr>
+      <tr>
+          <td>GPIO</td>
+          <td>通用IO口</td>
+          <td>CRC</td>
+          <td>CRC校验</td>
+      </tr>
+      <tr>
+          <td>AFIO</td>
+          <td>复用IO口</td>
+          <td>PWR</td>
+          <td>电源控制</td>
+      </tr>
+      <tr>
+          <td>EXTI</td>
+          <td>外部中断</td>
+          <td>BKP</td>
+          <td>备份寄存器</td>
+      </tr>
+      <tr>
+          <td>TIM</td>
+          <td>定时器</td>
+          <td>IWDG</td>
+          <td>独立看门狗</td>
+      </tr>
+      <tr>
+          <td>ADC</td>
+          <td>模数转换器</td>
+          <td>WWDG</td>
+          <td>窗口看门狗</td>
+      </tr>
+      <tr>
+          <td>DMA</td>
+          <td>直接内存访问</td>
+          <td>DAC</td>
+          <td>数模转换器</td>
+      </tr>
+      <tr>
+          <td>USART</td>
+          <td>同步/异步串口通信</td>
+          <td>SDIO</td>
+          <td>SD卡接口</td>
+      </tr>
+      <tr>
+          <td>I2C</td>
+          <td>I2C通信</td>
+          <td>FSMC</td>
+          <td>可变静态存储控制器</td>
+      </tr>
+      <tr>
+          <td>SPI</td>
+          <td>SPI通信</td>
+          <td>USB OTG</td>
+          <td>USB主机接口</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li><strong>外设功能介绍（按表格顺序）</strong></li>
+</ul>
+<ol>
+<li>
+<p><strong>NVIC（嵌套向量中断控制器）</strong>：管理STM32的中断系统，负责中断优先级分配、中断嵌套控制和中断向量表管理，是实现异步事件响应的核心组件。</p>
+</li>
+<li>
+<p><strong>SysTick（系统滴答定时器）</strong>：Cortex-M内核内置的24位递减定时器，主要用于生成操作系统的时间基准，也可用于精确延时。</p>
+</li>
+<li>
+<p><strong>RCC（复位和时钟控制）</strong>：负责管理STM32的所有时钟源和时钟分配，包括系统时钟、外设时钟的使能和配置，是系统稳定运行的基础。</p>
+</li>
+<li>
+<p><strong>GPIO（通用IO口）</strong>：STM32最基础的外设，用于数字信号的输入和输出，可配置为推挽/开漏输出、上拉/下拉输入等多种模式。</p>
+</li>
+<li>
+<p><strong>AFIO（复用IO口）</strong>：用于将GPIO引脚复用为其他功能（如串口、定时器等），实现引脚功能的灵活配置和扩展。</p>
+</li>
+<li>
+<p><strong>EXTI（外部中断）</strong>：管理外部触发事件的中断控制器，支持GPIO引脚的上升沿/下降沿/双边沿触发，实现外部事件的异步响应。</p>
+</li>
+<li>
+<p><strong>TIM（定时器）</strong>：STM32的定时器系统包括基本定时器、通用定时器和高级定时器，可实现定时中断、PWM输出、输入捕获、正交解码等功能。</p>
+</li>
+<li>
+<p><strong>ADC（模数转换器）</strong>：将模拟信号转换为数字信号，用于采集传感器数据、电压监测等模拟量处理应用。</p>
+</li>
+<li>
+<p><strong>DMA（直接内存访问）</strong>：实现外设与内存、内存与内存之间的数据传输，无需CPU干预，提高系统效率。</p>
+</li>
+<li>
+<p><strong>USART（同步/异步串口通信）</strong>：实现设备间的串行通信，支持异步和同步模式，常用于调试信息输出、设备间数据传输。</p>
+</li>
+<li>
+<p><strong>I2C（I2C通信）</strong>：两线式串行总线，用于连接低速外设（如传感器、EEPROM等），支持多主机通信。</p>
+</li>
+<li>
+<p><strong>SPI（SPI通信）</strong>：高速同步串行通信接口，用于连接高速外设（如显示屏、Flash等），支持全双工通信。</p>
+</li>
+<li>
+<p><strong>CAN（CAN通信）</strong>：控制器局域网总线，主要用于工业控制和汽车电子领域，支持多节点、远距离通信。</p>
+</li>
+<li>
+<p><strong>USB（USB通信）</strong>：通用串行总线接口，用于设备与计算机的高速数据传输，支持多种USB设备类。</p>
+</li>
+<li>
+<p><strong>RTC（实时时钟）</strong>：提供精确的时间和日期信息，即使在系统断电时也能通过备用电源继续运行。</p>
+</li>
+<li>
+<p><strong>CRC（CRC校验）</strong>：循环冗余校验模块，用于数据完整性检查，确保数据传输和存储的可靠性。</p>
+</li>
+<li>
+<p><strong>PWR（电源控制）</strong>：管理STM32的电源系统，包括低功耗模式控制、电源监测和电压调节等功能。</p>
+</li>
+<li>
+<p><strong>BKP（备份寄存器）</strong>：用于存储需要在系统复位或断电时保持的数据，由备用电源供电。</p>
+</li>
+<li>
+<p><strong>IWDG（独立看门狗）</strong>：独立于系统时钟的看门狗定时器，用于监测系统运行状态，防止系统死机。</p>
+</li>
+<li>
+<p><strong>WWDG（窗口看门狗）</strong>：窗口式看门狗定时器，要求在特定时间窗口内喂狗，提供更严格的系统监控。</p>
+</li>
+<li>
+<p><strong>DAC（数模转换器）</strong>：将数字信号转换为模拟信号，用于生成模拟电压输出，如音频信号、波形生成等。</p>
+</li>
+<li>
+<p><strong>SDIO（SD卡接口）</strong>：安全数字输入输出接口，用于连接SD卡、MMC卡等存储设备，实现大容量数据存储。</p>
+</li>
+<li>
+<p><strong>FSMC（可变静态存储控制器）</strong>：用于连接外部静态存储器，如SRAM、Nor Flash等，扩展系统存储容量。</p>
+</li>
+<li>
+<p><strong>USB OTG（USB主机接口）</strong>：USB On-The-Go接口，使STM32既能作为USB设备，也能作为USB主机，实现设备间的直接通信。</p>
+</li>
+</ol>
+<h3 id="25-stm32命名规则">2.5 STM32命名规则</h3>
+<p><a href="#R-image-d95ed2e2d212ac91bfdd2be30b7b60c8" class="lightbox-link"><img alt="STM32F103C8T6命名规则" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E5%91%BD%E5%90%8D%E8%A7%84%E5%88%99.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-d95ed2e2d212ac91bfdd2be30b7b60c8"><img alt="STM32F103C8T6命名规则" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E5%91%BD%E5%90%8D%E8%A7%84%E5%88%99.png"></a></p>
+<p>以<strong>STM32 F 103 C 8 T 6</strong>为例，各字段含义：</p>
+<ol>
+<li><strong>前缀</strong>：STM32 → 基于ARM核心的32位微控制器。</li>
+<li><strong>产品类型</strong>：F → 通用类型（其他如L = 低功耗、H = 高性能、G = 主流）。</li>
+<li><strong>产品子系列</strong>：103 → 增强型（101 = 基本型、102 = USB基本型、105/107 = 互联型）。</li>
+<li><strong>引脚数目</strong>：C → 48脚（T = 36脚、R = 64脚、V = 100脚、Z = 144脚）。</li>
+<li><strong>闪存容量</strong>：8 → 64K字节（4 = 16K、6 = 32K、B = 128K、C = 256K等）。</li>
+<li><strong>封装</strong>：T → LQFP（H = BGA、U = VFQFPN、Y = WLCSP64）。</li>
+<li><strong>温度范围</strong>：6=工业级（-40℃~85℃）；7=工业级（-40℃~105℃）。</li>
+</ol>
+<h3 id="26-系统结构">2.6 系统结构</h3>
+<ul>
+<li><strong>STM32F103系统结构框图</strong>：</li>
+</ul>
+<p><a href="#R-image-0b7f51a922e8227a0d90b15219b3ce56" class="lightbox-link"><img alt="STM32F103系统结构框图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103%E7%B3%BB%E7%BB%9F%E7%BB%93%E6%9E%84%E6%A1%86%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-0b7f51a922e8227a0d90b15219b3ce56"><img alt="STM32F103系统结构框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103%E7%B3%BB%E7%BB%9F%E7%BB%93%E6%9E%84%E6%A1%86%E5%9B%BE.png"></a></p>
+<h4 id="261-核心模块cortex-m3-处理器">2.6.1 核心模块：Cortex-M3 处理器</h4>
+<ul>
+<li><strong>功能定位</strong>：作为系统的 <strong>&ldquo;大脑&rdquo;</strong>，负责指令执行、任务调度、系统控制，通过多组总线与其他模块交互。</li>
+<li><strong>总线接口</strong>：
+<ul>
+<li><strong>ICode 总线</strong>：专门用于从 Flash 中读取程序指令，保障指令的高速获取。</li>
+<li><strong>DCode 总线</strong>：用于读取 Flash 中的常量数据或指令（如分支指令），也可访问 SRAM。</li>
+<li><strong>System 总线</strong>：用于访问外设寄存器、SRAM等，是处理器与系统外设交互的核心路径。</li>
+<li><strong>DMA 总线</strong>：与 DMA 控制器通信，支持处理器对 DMA 传输的配置与监控。</li>
+</ul>
+</li>
+</ul>
+<h4 id="262-总线架构分层式总线矩阵">2.6.2 总线架构：分层式总线矩阵</h4>
+<ul>
+<li><strong>架构特点</strong>：系统采用 <strong>&ldquo;总线矩阵 + AHB/APB 分层总线&rdquo;</strong> 架构，实现不同速率设备的高效通信。</li>
+<li><strong>总线组成</strong>：
+<ul>
+<li><strong>总线矩阵</strong>：作为 <strong>&ldquo;交通枢纽&rdquo;</strong>，负责仲裁和路由 <strong>主设备（Cortex-M3、DMA1、DMA2）与从设备（Flash 接口、SRAM、FSMC、SDIO、AHB 系统总线）</strong> 之间的访问请求。</li>
+<li><strong>AHB 系统总线</strong>：高性能总线，连接高速设备（如 RCC、SDIO、FSMC），由 &ldquo;桥接 1 / 桥接 2&rdquo; 转换为低速的 APB 总线。</li>
+<li><strong>APB1/APB2 总线</strong>：外设总线，连接各类功能外设：
+<ul>
+<li><strong>APB1</strong>：挂接中低速外设（如 TIM2-TIM7、UART2-UART5、I2C、SPI2/3、CAN、USB 等）。</li>
+<li><strong>APB2</strong>：挂接高速/高频外设（如 ADC、USART1、SPI1、TIM1/TIM8、GPIO、EXTI 等）。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="263-功能分区详解">2.6.3 功能分区详解</h4>
+<h5 id="2631-存储器子系统">2.6.3.1 存储器子系统</h5>
+<ul>
+<li><strong>Flash 接口 + Flash</strong>：存储程序代码，是系统 <strong>&ldquo;只读指令仓库&rdquo;</strong>，通过 ICode/DCode 总线与处理器交互。</li>
+<li><strong>SRAM</strong>：运行时的 <strong>&ldquo;数据/程序暂存区&rdquo;</strong>，用于存储变量、栈、堆及临时程序，通过总线矩阵与处理器、外设高速通信。</li>
+<li><strong>FSMC（灵活静态存储控制器）</strong>：扩展外部存储器（如外部 SRAM、NOR Flash），满足大容量存储需求。</li>
+<li><strong>SDIO（安全数字输入输出）</strong>：连接 SD 卡/MMC 卡，实现外部存储扩展或数据交互。</li>
+</ul>
+<h5 id="2632-dma-控制器dma1dma2">2.6.3.2 DMA 控制器（DMA1、DMA2）</h5>
+<ul>
+<li><strong>核心功能</strong>：无 CPU 干预下，实现 <strong>&ldquo;外设↔存储器&quot;&ldquo;存储器↔存储器&rdquo;</strong> 的数据直接传输，大幅减轻处理器负担。</li>
+<li><strong>结构特点</strong>：
+<ul>
+<li><strong>DMA1</strong>：含 7 个通道，可同时响应多个外设的DMA 请求（如 ADC 采样、UART 接收、SPI 传输等）。</li>
+<li><strong>DMA2</strong>：含 5 个通道，提供额外的数据传输能力。</li>
+</ul>
+</li>
+</ul>
+<h5 id="2633-复位与时钟控制rcc">2.6.3.3 复位与时钟控制（RCC）</h5>
+<ul>
+<li><strong>时钟管理</strong>：生成系统各模块的时钟（如 AHB、APB1、APB2 时钟，外设专属时钟），是系统 <strong>&ldquo;心跳发生器&rdquo;</strong>。</li>
+<li><strong>复位控制</strong>：管理系统全局复位与外设复位，确保系统稳定启动与故障恢复。</li>
+</ul>
+<h5 id="2634-外设集群apb1apb2-挂载设备">2.6.3.4 外设集群（APB1/APB2 挂载设备）</h5>
+<ul>
+<li><strong>功能概述</strong>：外设覆盖数字输入输出、模拟转换、通信接口、定时控制、电源管理等功能，是系统与外部世界交互的 <strong>&ldquo;接口集合&rdquo;</strong>。</li>
+<li><strong>主要外设</strong>：
+<ul>
+<li><strong>GPIO（GPIOA-GPIOG）</strong>：通用输入输出引脚，用于 LED、按键、传感器等硬件的直接控制。</li>
+<li><strong>ADC（ADC1-ADC3）</strong>：模数转换器，将模拟信号（如电压、温度）转换为数字信号供系统处理。</li>
+<li><strong>USART/UART（USART1-USART3、UART4-UART5）</strong>：串行通信接口，支持串口调试、设备间异步通信（如传感器数据传输）。</li>
+<li><strong>SPI（SPI1-SPI3）</strong>：高速同步串行接口，用于连接 SPI 设备（如高速 Flash、传感器）。</li>
+<li><strong>I2C（I2C1-I2C2）</strong>：两线式串行总线，用于短距离低速通信（如 EEPROM、温湿度传感器）。</li>
+<li><strong>TIM（TIM1-TIM8）</strong>：定时器/计数器，支持精准定时、PWM 输出（如电机调速、LED 呼吸灯）、事件计数。</li>
+<li><strong>DAC</strong>：数模转换器，将数字信号转换为模拟信号（如波形生成、模拟电压输出）。</li>
+<li><strong>EXTI（外部中断）</strong>：处理 GPIO 的外部中断请求，实现按键中断、传感器触发等异步事件响应。</li>
+<li><strong>电源与监控（PWR、BKP、IWDG、WWDG）</strong>：负责电源管理、备份数据存储、系统看门狗监控（防止程序跑飞）。</li>
+</ul>
+</li>
+</ul>
+<h4 id="265-数据流向与系统逻辑">2.6.5 数据流向与系统逻辑</h4>
+<ul>
+<li><strong>程序执行流</strong>：Cortex-M3 通过 ICode 总线从 Flash 读取指令 → 执行指令时，通过 DCode/System 总线访问 SRAM 或外设 → 外设数据可通过 DMA 直接传输到 SRAM，无需 CPU 干预。</li>
+<li><strong>外设数据流</strong>：以 <strong>&ldquo;ADC 采集&rdquo;</strong> 为例 → ADC 发起 DMA 请求 → DMA 控制器将采样数据直接传输到 SRAM → CPU 按需读取 SRAM 数据进行处理，大幅提升效率。</li>
+</ul>
+<p><strong>总结</strong>：该系统结构图展现了一款基于Cortex-M3 内核的典型嵌入式系统架构，通过分层总线、DMA 加速、丰富外设的协同设计，实现了 <strong>&ldquo;高性能运算 + 灵活外设扩展 + 高效数据传输&rdquo;</strong> 的综合能力，是 STM32 等主流单片机系统的核心架构缩影。</p>
+<h3 id="27-引脚定义">2.7 引脚定义</h3>
+<p><strong>引脚定义图</strong>：
+<a href="#R-image-113ea0caac1648343acfc5939691850f" class="lightbox-link"><img alt="STM32F103C8T6引脚定义图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E5%BC%95%E8%84%9A%E5%AE%9A%E4%B9%89%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-113ea0caac1648343acfc5939691850f"><img alt="STM32F103C8T6引脚定义图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E5%BC%95%E8%84%9A%E5%AE%9A%E4%B9%89%E5%9B%BE.png"></a></p>
+<p>备注：初学时建议优先使用表格中加粗的引脚，这些引脚功能较为基础，使用频率较高,没有加粗的引脚可能需要配置或者兼具其他功能。</p>
+<p>STM32F103C8T6采用LQFP48封装，共48个引脚，按功能可分为<strong>电源/接地类、时钟/复位/启动类、GPIO及功能复用类</strong>，以下是1~48号引脚的详细解析：</p>
+<p><strong>引脚类型（指引脚的功能方向，即信号传输的单向/双向属性）</strong></p>
+<ul>
+<li><strong>S</strong>：电源/接地类引脚，无输入/输出功能，仅用于芯片供电或接地（如VDD、VSS、VDDA、VBAT等）。</li>
+<li><strong>I</strong>：输入型引脚，仅支持信号输入（无法配置为输出），如晶振输入脚OSC_IN、复位脚NRST。</li>
+<li><strong>O</strong>：输出型引脚，仅支持信号输出（无法配置为输入），如晶振输出脚OSC_OUT。</li>
+<li><strong>I/O</strong>：双向输入输出引脚，可通过寄存器配置为输入或输出模式（STM32的大部分GPIO引脚，如PA0、PB1等都属于此类）。</li>
+</ul>
+<p><strong>V/O电平（指引脚支持的输入/输出电压范围，即电平兼容性）</strong></p>
+<ul>
+<li><strong>V</strong>：仅支持3.3V电平，输入/输出电压范围为0~3.3V，无5V兼容性；外接5V外设时，需通过分压电阻、电平转换芯片等适配。</li>
+<li><strong>FT</strong>：5V容错引脚，支持3.3V/5V电平兼容；输入可直接接收5V信号，输出可直接驱动5V外设，无需额外电平转换。</li>
+</ul>
+<h4 id="271-电源接地类引脚共9个">2.7.1 电源/接地类引脚（共9个）</h4>
+<p>负责芯片供电与电平参考，分为数字电源、模拟电源、备用电源三类：</p>
+<table>
+  <thead>
+      <tr>
+          <th>引脚号</th>
+          <th>引脚名</th>
+          <th>类型</th>
+          <th>V/O电平</th>
+          <th>功能说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>1</td>
+          <td>VBAT</td>
+          <td>S</td>
+          <td>V</td>
+          <td>备用电源输入（接3V纽扣电池），维持RTC/备份寄存器掉电数据不丢失</td>
+      </tr>
+      <tr>
+          <td>8</td>
+          <td>VSSA</td>
+          <td>S</td>
+          <td>S</td>
+          <td>模拟地，需与数字地单点共地，减少模拟模块（ADC/RTC）干扰</td>
+      </tr>
+      <tr>
+          <td>9</td>
+          <td>VDDA</td>
+          <td>S</td>
+          <td>S</td>
+          <td>模拟电源（3.3V），给ADC/RTC等模拟模块供电</td>
+      </tr>
+      <tr>
+          <td>23</td>
+          <td>VSS1</td>
+          <td>S</td>
+          <td>S</td>
+          <td>数字地，芯片数字电路接地端</td>
+      </tr>
+      <tr>
+          <td>24</td>
+          <td>VDD1</td>
+          <td>S</td>
+          <td>S</td>
+          <td>数字电源（3.3V），芯片数字电路供电端</td>
+      </tr>
+      <tr>
+          <td>36</td>
+          <td>VSS2</td>
+          <td>S</td>
+          <td>S</td>
+          <td>数字地，芯片数字电路接地端</td>
+      </tr>
+      <tr>
+          <td>37</td>
+          <td>VDD2</td>
+          <td>S</td>
+          <td>S</td>
+          <td>数字电源（3.3V），芯片数字电路供电端</td>
+      </tr>
+      <tr>
+          <td>47</td>
+          <td>VSS3</td>
+          <td>S</td>
+          <td>S</td>
+          <td>数字地，芯片数字电路接地端</td>
+      </tr>
+      <tr>
+          <td>48</td>
+          <td>VDD3</td>
+          <td>S</td>
+          <td>S</td>
+          <td>数字电源（3.3V），芯片数字电路供电端</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="272-时钟复位启动配置类引脚共6个">2.7.2 时钟/复位/启动配置类引脚（共6个）</h4>
+<p>负责芯片时钟输入、复位控制、启动模式选择：</p>
+<table>
+  <thead>
+      <tr>
+          <th>引脚号</th>
+          <th>引脚名</th>
+          <th>类型</th>
+          <th>V/O电平</th>
+          <th>功能说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>3</td>
+          <td>PC14-OSC32-IN</td>
+          <td>I</td>
+          <td>V</td>
+          <td>低速外部晶振（32.768kHz）输入脚，为RTC提供时钟；禁用LSE后可作普通GPIO</td>
+      </tr>
+      <tr>
+          <td>4</td>
+          <td>PC15-OSC32-OUT</td>
+          <td>O</td>
+          <td>V</td>
+          <td>低速外部晶振（32.768kHz）输出脚；禁用LSE后可作普通GPIO</td>
+      </tr>
+      <tr>
+          <td>5</td>
+          <td>OSC_IN</td>
+          <td>I</td>
+          <td>V</td>
+          <td>高速外部晶振（8MHz）输入脚，为系统提供主时钟</td>
+      </tr>
+      <tr>
+          <td>6</td>
+          <td>OSC_OUT</td>
+          <td>O</td>
+          <td>V</td>
+          <td>高速外部晶振（8MHz）输出脚，配合OSC_IN组成高速晶振电路</td>
+      </tr>
+      <tr>
+          <td>7</td>
+          <td>NRST</td>
+          <td>I</td>
+          <td>V</td>
+          <td>硬件复位输入脚（低电平触发），通常外接复位按键（需10k上拉电阻到3.3V）</td>
+      </tr>
+      <tr>
+          <td>20</td>
+          <td>PB2（BOOT1）</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>启动模式配置脚（与BOOT0配合）；正常运行时可作普通GPIO</td>
+      </tr>
+      <tr>
+          <td>44</td>
+          <td>BOOT0</td>
+          <td>I</td>
+          <td>V</td>
+          <td>启动模式配置脚：0=主闪存启动，1=系统存储器启动</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="273-gpio及功能复用类引脚共33个">2.7.3 GPIO及功能复用类引脚（共33个）</h4>
+<p>分为PA、PB、PC端口，支持普通GPIO、串口/ SPI/ I2C通信、ADC采集、定时器等复用功能，其中<strong>FT类型为5V容错引脚</strong>（可直接接5V外设）：</p>
+<h5 id="pa端口pa0pa15共16个">PA端口（PA0~PA15，共16个）</h5>
+<table>
+  <thead>
+      <tr>
+          <th>引脚号</th>
+          <th>引脚名</th>
+          <th>类型</th>
+          <th>V/O电平</th>
+          <th>核心功能（主+复用）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>10</td>
+          <td>PA0-WKUP</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO；低功耗唤醒；USART2_CTS；ADC1/2_IN0；TIM2_CH1/ETR（脉冲计数）</td>
+      </tr>
+      <tr>
+          <td>11</td>
+          <td>PA1</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO；USART2_RTS；ADC1/2_IN1；TIM2_CH2（PWM）</td>
+      </tr>
+      <tr>
+          <td>12</td>
+          <td>PA2</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO；USART2_TX（串口2发送）；ADC1/2_IN2；TIM2_CH3</td>
+      </tr>
+      <tr>
+          <td>13</td>
+          <td>PA3</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO；USART2_RX（串口2接收）；ADC1/2_IN3；TIM2_CH4</td>
+      </tr>
+      <tr>
+          <td>14</td>
+          <td>PA4</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO；SPI1_NSS（SPI1片选）；ADC1/2_IN4；TIM2_CH1</td>
+      </tr>
+      <tr>
+          <td>15</td>
+          <td>PA5</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO；SPI1_SCK（SPI1时钟）；ADC1/2_IN5；TIM2_CH2</td>
+      </tr>
+      <tr>
+          <td>16</td>
+          <td>PA6</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO；SPI1_MISO（SPI1输入）；ADC1/2_IN6；TIM3_CH1（PWM）</td>
+      </tr>
+      <tr>
+          <td>17</td>
+          <td>PA7</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO；SPI1_MOSI（SPI1输出）；ADC1/2_IN7；TIM3_CH2（PWM）</td>
+      </tr>
+      <tr>
+          <td>29</td>
+          <td>PA8</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；USART1_CK；TIM1_CH1（高级PWM）；MCO（时钟输出）</td>
+      </tr>
+      <tr>
+          <td>30</td>
+          <td>PA9</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；USART1_TX（串口1发送）；TIM1_CH2</td>
+      </tr>
+      <tr>
+          <td>31</td>
+          <td>PA10</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；USART1_RX（串口1接收）；TIM1_CH3</td>
+      </tr>
+      <tr>
+          <td>32</td>
+          <td>PA11</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；USART1_CTS；USB_DM；CAN_Rx；TIM1_CH4</td>
+      </tr>
+      <tr>
+          <td>33</td>
+          <td>PA12</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；USART1_RTS；USB_DP；CAN_Tx；TIM1_ETR</td>
+      </tr>
+      <tr>
+          <td>34</td>
+          <td>PA13</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>默认SWD调试SWDIO脚（占用）/JTAG调试JTMS引脚；解除调试后可作普通GPIO</td>
+      </tr>
+      <tr>
+          <td>35</td>
+          <td>PA14</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>默认SWD调试SWCLK脚（占用）/JTAG调试JTCK引脚；解除调试后可作普通GPIO</td>
+      </tr>
+      <tr>
+          <td>38</td>
+          <td>PA15</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>默认JTAG调试JTDI脚（占用）；解除调试后可作SPI1_NSS/TIM2_ETR</td>
+      </tr>
+  </tbody>
+</table>
+<h5 id="pb端口pb0pb15共15个">PB端口（PB0~PB15，共15个）</h5>
+<table>
+  <thead>
+      <tr>
+          <th>引脚号</th>
+          <th>引脚名</th>
+          <th>类型</th>
+          <th>V/O电平</th>
+          <th>核心功能（主+复用）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>18</td>
+          <td>PB0</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO；ADC1/2_IN8；TIM3_CH3；TIM1_CH1N（互补PWM）</td>
+      </tr>
+      <tr>
+          <td>19</td>
+          <td>PB1</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO；ADC1/2_IN9；TIM3_CH4；TIM1_CH2N（互补PWM）</td>
+      </tr>
+      <tr>
+          <td>21</td>
+          <td>PB10</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；I2C2_SCL；USART3_TX；TIM2_CH3</td>
+      </tr>
+      <tr>
+          <td>22</td>
+          <td>PB11</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；I2C2_SDA；USART3_RX；TIM2_CH4</td>
+      </tr>
+      <tr>
+          <td>25</td>
+          <td>PB12</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；SPI2_NSS；I2C2_SMBA；USART3_CK；TIM1_BKIN（刹车）</td>
+      </tr>
+      <tr>
+          <td>26</td>
+          <td>PB13</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；SPI2_SCK；USART3_TX；TIM1_CH1N</td>
+      </tr>
+      <tr>
+          <td>27</td>
+          <td>PB14</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；SPI2_MISO；USART3_RX；TIM1_CH2N</td>
+      </tr>
+      <tr>
+          <td>28</td>
+          <td>PB15</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；SPI2_MOSI；USART3_CK；TIM1_CH3N</td>
+      </tr>
+      <tr>
+          <td>39</td>
+          <td>PB3</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>默认JTAG调试JTDO脚（占用）；解除调试后可作SPI1_SCK/TIM2_CH2</td>
+      </tr>
+      <tr>
+          <td>40</td>
+          <td>PB4</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>默认JTAG调试NJTRST脚（占用）；解除调试后可作SPI1_MISO/TIM3_CH1</td>
+      </tr>
+      <tr>
+          <td>41</td>
+          <td>PB5</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；SPI1_MOSI；TIM3_CH2</td>
+      </tr>
+      <tr>
+          <td>42</td>
+          <td>PB6</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；I2C1_SCL（I2C通信时钟）；TIM4_CH1；USART1_TX</td>
+      </tr>
+      <tr>
+          <td>43</td>
+          <td>PB7</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；I2C1_SDA（I2C通信数据）；TIM4_CH2；USART1_RX</td>
+      </tr>
+      <tr>
+          <td>45</td>
+          <td>PB8</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；TIM4_CH3；I2C1_SCL；CAN_Rx</td>
+      </tr>
+      <tr>
+          <td>46</td>
+          <td>PB9</td>
+          <td>IO</td>
+          <td>FT</td>
+          <td>普通GPIO（5V容错）；TIM4_CH4；I2C1_SDA；CAN_Tx</td>
+      </tr>
+  </tbody>
+</table>
+<h5 id="pc端口pc13pc15共2个">PC端口（PC13~PC15，共2个）</h5>
+<p>归属备份域（VBAT供电），驱动能力较弱（无5V容错）：</p>
+<table>
+  <thead>
+      <tr>
+          <th>引脚号</th>
+          <th>引脚名</th>
+          <th>类型</th>
+          <th>V/O电平</th>
+          <th>核心功能（主+复用）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>2</td>
+          <td>PC13-TAMPER-RTC</td>
+          <td>IO</td>
+          <td>V</td>
+          <td>普通GPIO（弱驱动）；RTC秒脉冲输出；入侵检测触发脚</td>
+      </tr>
+      <tr>
+          <td>3</td>
+          <td>PC14-OSC32-IN</td>
+          <td>I</td>
+          <td>V</td>
+          <td>低速晶振输入（见“时钟类”）；禁用LSE后可作普通GPIO</td>
+      </tr>
+      <tr>
+          <td>4</td>
+          <td>PC15-OSC32-OUT</td>
+          <td>O</td>
+          <td>V</td>
+          <td>低速晶振输出（见“时钟类”）；禁用LSE后可作普通GPIO</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="28-启动配置">2.8 启动配置</h3>
+<p><a href="#R-image-242430114a7f03732492842782f1a798" class="lightbox-link"><img alt="STM32F103C8T6启动配置图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E5%90%AF%E5%8A%A8%E9%85%8D%E7%BD%AE%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-242430114a7f03732492842782f1a798"><img alt="STM32F103C8T6启动配置图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E5%90%AF%E5%8A%A8%E9%85%8D%E7%BD%AE%E5%9B%BE.png"></a></p>
+<p><strong>STM32F103系列芯片的BOOT启动模式选择规则</strong>，核心是通过<strong>BOOT1</strong>和<strong>BOOT0</strong>两个引脚的电平组合，决定芯片复位后从哪个存储区域加载程序运行，以下是详细拆解：</p>
+<h4 id="281-启动模式的基础逻辑">2.8.1 启动模式的基础逻辑</h4>
+<p>STM32F103复位后，会在<strong>系统时钟（SYSCLK）的第4个上升沿</strong>锁存<strong>BOOT1</strong>和<strong>BOOT0</strong>引脚的电平状态，然后从对应的存储区域启动程序；锁存后再修改BOOT引脚电平不会改变当前启动模式，系统默认为普通I/O引脚，需重新复位才会重新检测。</p>
+<h4 id="282-三种启动模式的详细说明对应表格内容">2.8.2 三种启动模式的详细说明（对应表格内容）</h4>
+<p>表格中通过<strong>BOOT1</strong>和<strong>BOOT0</strong>的电平组合，定义了3种启动模式：</p>
+<table>
+  <thead>
+      <tr>
+          <th>BOOT1电平</th>
+          <th>BOOT0电平</th>
+          <th>启动模式</th>
+          <th>存储区域特性</th>
+          <th>实际应用场景</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>X（任意）</td>
+          <td>0</td>
+          <td>主闪存存储器</td>
+          <td>芯片内置的Flash（通常64KB/128KB），掉电数据不丢失，是程序的默认存储区</td>
+          <td>产品正常运行模式：平时下载的程序存于此，复位后直接运行</td>
+      </tr>
+      <tr>
+          <td>0</td>
+          <td>1</td>
+          <td>系统存储器</td>
+          <td>芯片出厂固化的<strong>ISP引导程序（Bootloader）</strong>，用户无法修改此区域内容</td>
+          <td>程序烧录/恢复：当主闪存程序损坏时，通过串口（USART1）给主闪存重新下载程序</td>
+      </tr>
+      <tr>
+          <td>1</td>
+          <td>1</td>
+          <td>内置SRAM</td>
+          <td>芯片内置的内存（通常20KB），速度快但<strong>掉电数据丢失</strong></td>
+          <td>调试/测试：临时将程序下载到RAM中运行，用于调试程序（避免频繁擦写Flash）</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="283-关键补充说明">2.8.3 关键补充说明</h4>
+<ol>
+<li><strong>“X”的含义</strong>：当<strong>BOOT0=0</strong>时，<strong>BOOT1</strong>的电平不影响启动模式（无论BOOT1是0还是1，都默认从主闪存启动）；</li>
+<li><strong>系统存储器的限制</strong>：该区域的Bootloader仅支持特定通信方式（STM32F103默认支持USART1），需搭配厂家提供的烧录工具（如STM32CubeProgrammer）使用；</li>
+<li><strong>SRAM启动的注意事项</strong>：SRAM容量有限，且程序掉电即失，仅用于调试，不能作为产品的最终启动方式。</li>
+</ol>
+<h3 id="29-最小系统电路">2.9 最小系统电路</h3>
+<p><strong>STM32F103C8T6最小系统电路图</strong>：</p>
+<p><a href="#R-image-3ce96c666098730bbe73ead08ea65850" class="lightbox-link"><img alt="STM32F103C8T6最小系统电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E6%9C%80%E5%B0%8F%E7%B3%BB%E7%BB%9F%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-3ce96c666098730bbe73ead08ea65850"><img alt="STM32F103C8T6最小系统电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E6%9C%80%E5%B0%8F%E7%B3%BB%E7%BB%9F%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+<h4 id="291-复位模块硬件复位电路">2.9.1 复位模块（硬件复位电路）</h4>
+<p>负责控制STM32的“上电复位”和“手动复位”，核心是<strong>电容充放电的时序逻辑</strong>：</p>
+<ul>
+<li><strong>元件组成</strong>：10kΩ上拉电阻（R1）、0.1uF电容（C3）、复位按键（K1）、3V3电源、GND。</li>
+<li><strong>连接关系</strong>：R1一端接3V3，另一端接STM32的<strong>NRST</strong>引脚（引脚7）；C3并联在K1两端，一端接<strong>NRST</strong>，另一端接GND。</li>
+<li><strong>上电工作流程</strong>：
+<ol>
+<li><strong>上电瞬间</strong>：电容C3相当于“短路”（电容电压不能突变），<strong>NRST</strong>引脚被直接拉到GND（低电平），触发STM32硬件复位；</li>
+<li><strong>充电过程</strong>：3V3电源通过R1给C3充电，电容电压逐渐上升；</li>
+<li><strong>稳定阶段</strong>：C3充满电后相当于“开路”，此时R1的上拉作用让<strong>NRST</strong>保持3.3V高电平，STM32结束复位，开始执行启动程序；</li>
+<li><strong>手动复位</strong>：按下K1，C3通过按键放电，<strong>NRST</strong>再次拉低，芯片重启，松开后C3重新充电，恢复高电平。</li>
+</ol>
+</li>
+</ul>
+<h4 id="292-晶振模块高速hse低速lse双时钟源">2.9.2 晶振模块（高速HSE+低速LSE双时钟源）</h4>
+<p>STM32需要两种晶振：“高速晶振”供系统运行，“低速晶振”供RTC实时时钟，图中包含高速晶振，补充低速晶振的标准电路：</p>
+<ol>
+<li>外部高速晶振（HSE，8MHz）</li>
+</ol>
+<ul>
+<li><strong>元件组成</strong>：8MHz无源晶振（X1）、2个20pF陶瓷电容（C1、C2）、GND。</li>
+<li><strong>连接关系</strong>：晶振两端接STM32的<strong>OSC_IN</strong>（引脚5）、<strong>OSC_OUT</strong>（引脚6）；C1、C2一端接晶振，另一端接地。</li>
+<li><strong>工作流程</strong>：上电后，晶振在C1、C2的“负载电容”匹配下，产生8MHz稳定时钟信号，作为STM32的主时钟源（后续经内部锁相环倍频可倍频到72MHz，驱动系统运行）。</li>
+</ul>
+<ol start="2">
+<li>外部低速晶振（LSE，32.768kHz）
+（你的图中未画出，但STM32最小系统通常包含，用于RTC）</li>
+</ol>
+<ul>
+<li><strong>元件组成</strong>：32.768kHz无源晶振、2个20pF陶瓷电容、GND。</li>
+<li><strong>连接关系</strong>：晶振两端接STM32的<strong>OSC32_IN</strong>（PC14引脚3）、<strong>OSC32_OUT</strong>（PC15引脚4）；电容一端接晶振，另一端接地。</li>
+<li><strong>工作流程</strong>：32.768kHz是RTC（实时时钟）的专用时钟源，即使主电源掉电，只要VBAT（纽扣电池）供电，LSE仍能维持RTC的秒/分/时计数。</li>
+</ul>
+<h4 id="293-启动配置模块boot模式选择">2.9.3 启动配置模块（BOOT模式选择）</h4>
+<p>通过<strong>BOOT0</strong>/<strong>BOOT1</strong>的电平组合，决定STM32复位后从哪个区域启动：</p>
+<ul>
+<li><strong>元件组成</strong>：2位拨码开关（H1）、2个100kΩ下拉电阻（R2、R3）、3V3电源、GND。</li>
+<li><strong>连接关系</strong>：<strong>BOOT0</strong>（STM32引脚44）接R2（下拉到GND）+ H1拨码（可选接3V3）；<strong>BOOT1</strong>（STM32引脚20）接R3（下拉到GND）+ H1拨码（可选接3V3）。</li>
+<li><strong>工作流程</strong>：
+复位时，STM32锁存<strong>BOOT0</strong>/<strong>BOOT1</strong>的电平：
+<ul>
+<li>拨码全断→<strong>BOOT0=0、BOOT1=0</strong>→从主闪存（程序存储区）启动（正常运行模式）；</li>
+<li><strong>BOOT0=1、BOOT1=0</strong>→从系统存储器（内置Bootloader）启动（烧录模式）。</li>
+</ul>
+</li>
+</ul>
+<h4 id="294-下载端口模块swd调试接口">2.9.4 下载端口模块（SWD调试接口）</h4>
+<p>这是STM32的主流调试/下载通道：</p>
+<ul>
+<li><strong>元件组成</strong>：4针接口 3.3V供电、GND、SWDIO（引脚34）、SWCLK（引脚37）。</li>
+<li><strong>连接关系</strong>：接口<strong>SWDIO</strong>接STM32的PA13引脚（引脚34），<strong>SWCLK</strong>接PA14引脚（引脚37），接口接地端接系统GND。</li>
+<li><strong>工作流程</strong>：连接ST-Link调试器后，<strong>SWCLK</strong>提供调试时钟，<strong>SWDIO</strong>传输数据，实现程序下载、在线调试、寄存器读写等功能。</li>
+</ul>
+<h4 id="295-stm32及供电模块核心供电去耦">2.9.5 STM32及供电模块（核心供电+去耦）</h4>
+<p>负责给芯片提供稳定电源：</p>
+<ul>
+<li><strong>供电电路</strong>：STM32的VDD1（引脚24）、VDD2（引脚37）、VDD3（引脚48）接3V3；VSS1（引脚23）、VSS2（引脚36）、VSS3（引脚47）接GND，为芯片数字电路供电；VDDA（引脚9）接3V3、VSSA（引脚8）接GND，为ADC/RTC等模拟模块供电。</li>
+<li><strong>去耦电容</strong>：C4、C5、C6、C7（0.1uF）靠近电源引脚与GND连接，<strong>上电时过滤电源高频噪声</strong>，避免电压波动干扰芯片运行。</li>
+</ul>
+<h4 id="296-整体上电工作流程">2.9.6 整体上电工作流程</h4>
+<ol>
+<li>接通3V3电源→复位电路的C3短路，NRST拉低，STM32进入复位；</li>
+<li>高速晶振（8MHz）+ 低速晶振（32.768kHz）在负载电容匹配下起振，输出时钟；</li>
+<li>C3充满电后，NRST变高，STM32结束复位，锁存BOOT0/BOOT1电平，选择启动模式；</li>
+<li>从对应存储区加载程序，通过SWD接口可实时调试，系统开始运行。</li>
+</ol>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu">
+            <li class="parent alwaysopen " data-nav-url="/thirdphase/stm32basics/index.html"><a class="padding" href="/thirdphase/stm32basics/index.html">STM32基础入门</a><ul id="R-subsections-d4763c37759b07c3391f88ab603c4762" class="collapsible-menu">
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html">一、课程基础准备</a></li>
+            <li class="active " data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">二、STM32核心基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">三、软件开发基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">四、GPIO通用输入输出口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html">五、C语言基础补充</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html">六、调试与显示模块</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">七、中断系统</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">八、定时器（TIM）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">九、输出比较与PWM</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html">十、输入捕获（IC）与编码器接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">十一、模拟数字转换器（ADC）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html">十二、直接内存访问（DMA）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html">十三、通信接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">十四、RTC实时时钟</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">十五、PWR电源控制</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html">十六、WDG看门狗</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html">十七、FLASH闪存</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/scon/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html">总结</a></li></ul></li></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

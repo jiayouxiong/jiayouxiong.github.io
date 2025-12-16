@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="八、定时器（TIM） 8.1 TIM简介 TIM（Timer）定时器，对输入的时钟进行计数，并在计数值达到设定值时触发中断。 16位计数器（CNT）、预分频器（PSC）、自动重装寄存器（ARR）的时基单元，在72MHz计数时钟下可以实现最大59.65s的定时，STM32定时器支持级联模式，一个定时器的输出可以当作另一个定时器的输入。 不仅具备基本的定时中断功能，而且还包含内外时钟源选择、输入捕获、输出比较、编码器接口、主从触发模式等多种功能。 根据复杂度和应用场景分为了高级定时器、通用定时器、基本定时器三种类型 8.2 定时器类型 类型 编号 挂载总线 核心功能 高级定时器 TIM1、TIM8 APB2 含通用定时器功能，额外支持：
+- 重复计数器
+- 死区生成
+- 互补输出
+- 刹车输入（用于电机控制） 通用定时器 TIM2、TIM3、TIM4 APB1 含基本定时器功能，支持：
+- 内外时钟源选择
+- 输入捕获
+- 输出比较
+- 编码器接口 基本定时器 TIM6、TIM7 APB1 仅支持：
+- 定时中断
+- 主模式触发DAC STM32F103C8T6定时器资源：TIM1（高级定时器）、TIM2、TIM3、TIM4（通用定时器） 8.2.1 基本定时器框图 基本定时器框图 时钟源（来自RCC的TIMxCLK）
+STM32的时钟由复位和时钟控制器（RCC）统一管理，基本定时器的输入时钟TIMxCLK由RCC分配。该时钟进入定时器后，作为内部时钟（CK_INT） 供给触发控制器，是定时器运行的基础时钟源。 触发控制器
+接收CK_INT时钟，负责定时器的全局控制，包括复位、使能、计数模式选择等核心操作。 产生TRGO（触发输出信号，可输出至DAC（数模转换器），实现“定时触发DAC转换”的功能（例如周期性输出模拟波形）。 预分频器（PSC）
+是一个16位可编程寄存器，输入时钟为CK_PSC（由触发控制器分配的时钟），输出时钟为CK_CNT。 分频系数为 PSC寄存器的值 &#43; 1，因此分频范围是1~65536。例如：若PSC=0，则分频系数为1（时钟频率不变）；若PSC=99，则分频系数为100（时钟频率降为原频率的1/100）。 作用：调整计数器CNT的计数频率，实现不同的定时精度。 计数器（CNT）
+是16位递增计数器（基本定时器仅支持递增计数模式），输入时钟为CK_CNT（预分频器的输出）。 计数过程：从0开始递增，当计数值等于自动重装载寄存器（ARR）的值时，产生更新事件（UI），同时计数器自动清零（若使能自动重装），进入下一轮计数。 自动重装载寄存器（ARR）
+是16位可编程寄存器，存储计数器的“溢出阈值”。 当CNT计数值等于ARR的值时，触发更新事件（UI）。该事件会触发一系列操作： 若使能中断，会产生定时器更新中断； 若使能DMA，会产生DMA请求； 反馈至触发控制器，同步其他操作（如TRGO信号的产生）。 工作流程总结
+RCC提供TIMxCLK → 触发控制器使能时钟并控制操作 → 预分频器PSC对时钟分频 → 计数器CNT按分频后的时钟递增计数 → CNT计数值达到ARR值时产生更新事件 → 触发中断、DMA或TRGO等操作，同时CNT清零并开始下一轮计数。 工作流程总结">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="八、定时器（TIM） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="八、定时器（TIM） 8.1 TIM简介 TIM（Timer）定时器，对输入的时钟进行计数，并在计数值达到设定值时触发中断。 16位计数器（CNT）、预分频器（PSC）、自动重装寄存器（ARR）的时基单元，在72MHz计数时钟下可以实现最大59.65s的定时，STM32定时器支持级联模式，一个定时器的输出可以当作另一个定时器的输入。 不仅具备基本的定时中断功能，而且还包含内外时钟源选择、输入捕获、输出比较、编码器接口、主从触发模式等多种功能。 根据复杂度和应用场景分为了高级定时器、通用定时器、基本定时器三种类型 8.2 定时器类型 类型 编号 挂载总线 核心功能 高级定时器 TIM1、TIM8 APB2 含通用定时器功能，额外支持：
+- 重复计数器
+- 死区生成
+- 互补输出
+- 刹车输入（用于电机控制） 通用定时器 TIM2、TIM3、TIM4 APB1 含基本定时器功能，支持：
+- 内外时钟源选择
+- 输入捕获
+- 输出比较
+- 编码器接口 基本定时器 TIM6、TIM7 APB1 仅支持：
+- 定时中断
+- 主模式触发DAC STM32F103C8T6定时器资源：TIM1（高级定时器）、TIM2、TIM3、TIM4（通用定时器） 8.2.1 基本定时器框图 基本定时器框图 时钟源（来自RCC的TIMxCLK）
+STM32的时钟由复位和时钟控制器（RCC）统一管理，基本定时器的输入时钟TIMxCLK由RCC分配。该时钟进入定时器后，作为内部时钟（CK_INT） 供给触发控制器，是定时器运行的基础时钟源。 触发控制器
+接收CK_INT时钟，负责定时器的全局控制，包括复位、使能、计数模式选择等核心操作。 产生TRGO（触发输出信号，可输出至DAC（数模转换器），实现“定时触发DAC转换”的功能（例如周期性输出模拟波形）。 预分频器（PSC）
+是一个16位可编程寄存器，输入时钟为CK_PSC（由触发控制器分配的时钟），输出时钟为CK_CNT。 分频系数为 PSC寄存器的值 &#43; 1，因此分频范围是1~65536。例如：若PSC=0，则分频系数为1（时钟频率不变）；若PSC=99，则分频系数为100（时钟频率降为原频率的1/100）。 作用：调整计数器CNT的计数频率，实现不同的定时精度。 计数器（CNT）
+是16位递增计数器（基本定时器仅支持递增计数模式），输入时钟为CK_CNT（预分频器的输出）。 计数过程：从0开始递增，当计数值等于自动重装载寄存器（ARR）的值时，产生更新事件（UI），同时计数器自动清零（若使能自动重装），进入下一轮计数。 自动重装载寄存器（ARR）
+是16位可编程寄存器，存储计数器的“溢出阈值”。 当CNT计数值等于ARR的值时，触发更新事件（UI）。该事件会触发一系列操作： 若使能中断，会产生定时器更新中断； 若使能DMA，会产生DMA请求； 反馈至触发控制器，同步其他操作（如TRGO信号的产生）。 工作流程总结
+RCC提供TIMxCLK → 触发控制器使能时钟并控制操作 → 预分频器PSC对时钟分频 → 计数器CNT按分频后的时钟递增计数 → CNT计数值达到ARR值时产生更新事件 → 触发中断、DMA或TRGO等操作，同时CNT清零并开始下一轮计数。 工作流程总结">
+    <meta property="og:url" content="https://jiayouxiong.github.io/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="八、定时器（TIM） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="八、定时器（TIM） 8.1 TIM简介 TIM（Timer）定时器，对输入的时钟进行计数，并在计数值达到设定值时触发中断。 16位计数器（CNT）、预分频器（PSC）、自动重装寄存器（ARR）的时基单元，在72MHz计数时钟下可以实现最大59.65s的定时，STM32定时器支持级联模式，一个定时器的输出可以当作另一个定时器的输入。 不仅具备基本的定时中断功能，而且还包含内外时钟源选择、输入捕获、输出比较、编码器接口、主从触发模式等多种功能。 根据复杂度和应用场景分为了高级定时器、通用定时器、基本定时器三种类型 8.2 定时器类型 类型 编号 挂载总线 核心功能 高级定时器 TIM1、TIM8 APB2 含通用定时器功能，额外支持：
+- 重复计数器
+- 死区生成
+- 互补输出
+- 刹车输入（用于电机控制） 通用定时器 TIM2、TIM3、TIM4 APB1 含基本定时器功能，支持：
+- 内外时钟源选择
+- 输入捕获
+- 输出比较
+- 编码器接口 基本定时器 TIM6、TIM7 APB1 仅支持：
+- 定时中断
+- 主模式触发DAC STM32F103C8T6定时器资源：TIM1（高级定时器）、TIM2、TIM3、TIM4（通用定时器） 8.2.1 基本定时器框图 基本定时器框图 时钟源（来自RCC的TIMxCLK）
+STM32的时钟由复位和时钟控制器（RCC）统一管理，基本定时器的输入时钟TIMxCLK由RCC分配。该时钟进入定时器后，作为内部时钟（CK_INT） 供给触发控制器，是定时器运行的基础时钟源。 触发控制器
+接收CK_INT时钟，负责定时器的全局控制，包括复位、使能、计数模式选择等核心操作。 产生TRGO（触发输出信号，可输出至DAC（数模转换器），实现“定时触发DAC转换”的功能（例如周期性输出模拟波形）。 预分频器（PSC）
+是一个16位可编程寄存器，输入时钟为CK_PSC（由触发控制器分配的时钟），输出时钟为CK_CNT。 分频系数为 PSC寄存器的值 &#43; 1，因此分频范围是1~65536。例如：若PSC=0，则分频系数为1（时钟频率不变）；若PSC=99，则分频系数为100（时钟频率降为原频率的1/100）。 作用：调整计数器CNT的计数频率，实现不同的定时精度。 计数器（CNT）
+是16位递增计数器（基本定时器仅支持递增计数模式），输入时钟为CK_CNT（预分频器的输出）。 计数过程：从0开始递增，当计数值等于自动重装载寄存器（ARR）的值时，产生更新事件（UI），同时计数器自动清零（若使能自动重装），进入下一轮计数。 自动重装载寄存器（ARR）
+是16位可编程寄存器，存储计数器的“溢出阈值”。 当CNT计数值等于ARR的值时，触发更新事件（UI）。该事件会触发一系列操作： 若使能中断，会产生定时器更新中断； 若使能DMA，会产生DMA请求； 反馈至触发控制器，同步其他操作（如TRGO信号的产生）。 工作流程总结
+RCC提供TIMxCLK → 触发控制器使能时钟并控制操作 → 预分频器PSC对时钟分频 → 计数器CNT按分频后的时钟递增计数 → CNT计数值达到ARR值时产生更新事件 → 触发中断、DMA或TRGO等操作，同时CNT清零并开始下一轮计数。 工作流程总结">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="第三阶段：STM32">
+    <meta itemprop="name" content="八、定时器（TIM） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="八、定时器（TIM） 8.1 TIM简介 TIM（Timer）定时器，对输入的时钟进行计数，并在计数值达到设定值时触发中断。 16位计数器（CNT）、预分频器（PSC）、自动重装寄存器（ARR）的时基单元，在72MHz计数时钟下可以实现最大59.65s的定时，STM32定时器支持级联模式，一个定时器的输出可以当作另一个定时器的输入。 不仅具备基本的定时中断功能，而且还包含内外时钟源选择、输入捕获、输出比较、编码器接口、主从触发模式等多种功能。 根据复杂度和应用场景分为了高级定时器、通用定时器、基本定时器三种类型 8.2 定时器类型 类型 编号 挂载总线 核心功能 高级定时器 TIM1、TIM8 APB2 含通用定时器功能，额外支持：
+- 重复计数器
+- 死区生成
+- 互补输出
+- 刹车输入（用于电机控制） 通用定时器 TIM2、TIM3、TIM4 APB1 含基本定时器功能，支持：
+- 内外时钟源选择
+- 输入捕获
+- 输出比较
+- 编码器接口 基本定时器 TIM6、TIM7 APB1 仅支持：
+- 定时中断
+- 主模式触发DAC STM32F103C8T6定时器资源：TIM1（高级定时器）、TIM2、TIM3、TIM4（通用定时器） 8.2.1 基本定时器框图 基本定时器框图 时钟源（来自RCC的TIMxCLK）
+STM32的时钟由复位和时钟控制器（RCC）统一管理，基本定时器的输入时钟TIMxCLK由RCC分配。该时钟进入定时器后，作为内部时钟（CK_INT） 供给触发控制器，是定时器运行的基础时钟源。 触发控制器
+接收CK_INT时钟，负责定时器的全局控制，包括复位、使能、计数模式选择等核心操作。 产生TRGO（触发输出信号，可输出至DAC（数模转换器），实现“定时触发DAC转换”的功能（例如周期性输出模拟波形）。 预分频器（PSC）
+是一个16位可编程寄存器，输入时钟为CK_PSC（由触发控制器分配的时钟），输出时钟为CK_CNT。 分频系数为 PSC寄存器的值 &#43; 1，因此分频范围是1~65536。例如：若PSC=0，则分频系数为1（时钟频率不变）；若PSC=99，则分频系数为100（时钟频率降为原频率的1/100）。 作用：调整计数器CNT的计数频率，实现不同的定时精度。 计数器（CNT）
+是16位递增计数器（基本定时器仅支持递增计数模式），输入时钟为CK_CNT（预分频器的输出）。 计数过程：从0开始递增，当计数值等于自动重装载寄存器（ARR）的值时，产生更新事件（UI），同时计数器自动清零（若使能自动重装），进入下一轮计数。 自动重装载寄存器（ARR）
+是16位可编程寄存器，存储计数器的“溢出阈值”。 当CNT计数值等于ARR的值时，触发更新事件（UI）。该事件会触发一系列操作： 若使能中断，会产生定时器更新中断； 若使能DMA，会产生DMA请求； 反馈至触发控制器，同步其他操作（如TRGO信号的产生）。 工作流程总结
+RCC提供TIMxCLK → 触发控制器使能时钟并控制操作 → 预分频器PSC对时钟分频 → 计数器CNT按分频后的时钟递增计数 → CNT计数值达到ARR值时产生更新事件 → 触发中断、DMA或TRGO等操作，同时CNT清零并开始下一轮计数。 工作流程总结">
+    <meta itemprop="wordCount" content="1106">
+    <title>八、定时器（TIM） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/thirdphase\/stm32basics\/stm32basicstiered\/s8tim\/index.html';
+      window.relearn.relBasePath='..\/..\/..\/..';
+      window.relearn.relBaseUri='..\/..\/..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#八定时器tim">八、定时器（TIM）</a>
+      <ul>
+        <li><a href="#81-tim简介">8.1 TIM简介</a></li>
+        <li><a href="#82-定时器类型">8.2 定时器类型</a></li>
+        <li><a href="#83-定时器中断基本结构">8.3 定时器中断基本结构</a></li>
+        <li><a href="#84-时基单元与时序">8.4 时基单元与时序</a></li>
+        <li><a href="#85-rcc时钟树">8.5 RCC时钟树</a></li>
+        <li><a href="#86-定时器定时中断">8.6 定时器定时中断</a></li>
+        <li><a href="#87-定时器外部时钟">8.7 定时器外部时钟</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/index.html"><span itemprop="name">第三阶段：STM32</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/stm32basics/index.html"><span itemprop="name">STM32基础入门</span></a><meta itemprop="position" content="3">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">八、定时器（TIM）</span><meta itemprop="position" content="4"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html" title="七、中断系统 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html" title="九、输出比较与PWM (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable thirdphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="八定时器tim">八、定时器（TIM）</h1>
+
+<h2 id="八定时器tim">八、定时器（TIM）</h2>
+<h3 id="81-tim简介">8.1 TIM简介</h3>
+<ul>
+<li><strong>TIM（Timer）定时器</strong>，对输入的时钟进行计数，并在计数值达到设定值时触发中断。</li>
+<li>16位计数器（CNT）、预分频器（PSC）、自动重装寄存器（ARR）的时基单元，在72MHz计数时钟下可以实现最大59.65s的定时，STM32定时器支持级联模式，一个定时器的输出可以当作另一个定时器的输入。</li>
+<li>不仅具备基本的定时中断功能，而且还包含内外时钟源选择、输入捕获、输出比较、编码器接口、主从触发模式等多种功能。</li>
+<li>根据复杂度和应用场景分为了<strong>高级定时器、通用定时器、基本定时器</strong>三种类型</li>
+</ul>
+<h3 id="82-定时器类型">8.2 定时器类型</h3>
+<table>
+  <thead>
+      <tr>
+          <th>类型</th>
+          <th>编号</th>
+          <th>挂载总线</th>
+          <th>核心功能</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>高级定时器</td>
+          <td>TIM1、TIM8</td>
+          <td>APB2</td>
+          <td>含通用定时器功能，额外支持：<br>- 重复计数器<br>- 死区生成<br>- 互补输出<br>- 刹车输入（用于电机控制）</td>
+      </tr>
+      <tr>
+          <td>通用定时器</td>
+          <td>TIM2、TIM3、TIM4</td>
+          <td>APB1</td>
+          <td>含基本定时器功能，支持：<br>- 内外时钟源选择<br>- 输入捕获<br>- 输出比较<br>- 编码器接口</td>
+      </tr>
+      <tr>
+          <td>基本定时器</td>
+          <td>TIM6、TIM7</td>
+          <td>APB1</td>
+          <td>仅支持：<br>- 定时中断<br>- 主模式触发DAC</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li>STM32F103C8T6定时器资源：TIM1（高级定时器）、TIM2、TIM3、TIM4（通用定时器）</li>
+</ul>
+<h4 id="821-基本定时器框图">8.2.1 基本定时器框图</h4>
+<ul>
+<li>
+<p><strong>基本定时器框图</strong>
+<a href="#R-image-7014303d54029a766b7dfdd47e36ea1a" class="lightbox-link"><img alt="基本定时器框图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%9F%BA%E6%9C%AC%E5%AE%9A%E6%97%B6%E5%99%A8%E6%A1%86%E5%9B%BE1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-7014303d54029a766b7dfdd47e36ea1a"><img alt="基本定时器框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%9F%BA%E6%9C%AC%E5%AE%9A%E6%97%B6%E5%99%A8%E6%A1%86%E5%9B%BE1.png"></a></p>
+</li>
+<li>
+<p><strong>时钟源（来自RCC的TIMxCLK）</strong></p>
+<ul>
+<li>STM32的时钟由<strong>复位和时钟控制器（RCC）<strong>统一管理，基本定时器的输入时钟TIMxCLK由RCC分配。该时钟进入定时器后，作为</strong>内部时钟（CK_INT）</strong> 供给触发控制器，是定时器运行的基础时钟源。</li>
+</ul>
+</li>
+<li>
+<p><strong>触发控制器</strong></p>
+<ul>
+<li>接收CK_INT时钟，负责定时器的<strong>全局控制</strong>，包括<strong>复位、使能、计数模式选择</strong>等核心操作。</li>
+<li>产生<strong>TRGO</strong>（触发输出信号，可输出至DAC（数模转换器），实现“定时触发DAC转换”的功能（例如周期性输出模拟波形）。</li>
+</ul>
+</li>
+<li>
+<p><strong>预分频器（PSC）</strong></p>
+<ul>
+<li>是一个<strong>16位可编程寄存器</strong>，输入时钟为CK_PSC（由触发控制器分配的时钟），输出时钟为CK_CNT。</li>
+<li>分频系数为 PSC寄存器的值 + 1，因此分频范围是<strong>1~65536</strong>。例如：若PSC=0，则分频系数为1（时钟频率不变）；若PSC=99，则分频系数为100（时钟频率降为原频率的1/100）。</li>
+<li>作用：调整计数器CNT的计数频率，实现不同的定时精度。</li>
+</ul>
+</li>
+<li>
+<p><strong>计数器（CNT）</strong></p>
+<ul>
+<li>是<strong>16位递增计数器</strong>（基本定时器仅支持递增计数模式），输入时钟为CK_CNT（预分频器的输出）。</li>
+<li>计数过程：从0开始递增，当计数值等于<strong>自动重装载寄存器（ARR）<strong>的值时，产生</strong>更新事件（UI）</strong>，同时计数器自动清零（若使能自动重装），进入下一轮计数。</li>
+</ul>
+</li>
+<li>
+<p><strong>自动重装载寄存器（ARR）</strong></p>
+<ul>
+<li>是<strong>16位可编程寄存器</strong>，存储计数器的“溢出阈值”。</li>
+<li>当CNT计数值等于ARR的值时，触发<strong>更新事件（UI）</strong>。该事件会触发一系列操作：
+<ul>
+<li>若使能中断，会产生<strong>定时器更新中断</strong>；</li>
+<li>若使能DMA，会产生<strong>DMA请求</strong>；</li>
+<li>反馈至触发控制器，同步其他操作（如TRGO信号的产生）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>工作流程总结</strong></p>
+<ul>
+<li>RCC提供TIMxCLK → 触发控制器使能时钟并控制操作 → 预分频器PSC对时钟分频 → 计数器CNT按分频后的时钟递增计数 → CNT计数值达到ARR值时产生更新事件 → 触发中断、DMA或TRGO等操作，同时CNT清零并开始下一轮计数。</li>
+</ul>
+</li>
+<li>
+<p><strong>工作流程总结</strong></p>
+</li>
+<li>
+<p>通过以上模块的协作，基本定时器可实现<strong>精准定时、周期中断、DAC触发</strong>等功能，是STM32时序控制的核心外设之一。</p>
+</li>
+</ul>
+<h4 id="822-通用定时器框图">8.2.2 通用定时器框图</h4>
+<ul>
+<li>
+<p><strong>通用定时器框图</strong>
+<a href="#R-image-6eba195b311a3a1e98cd94a28acb2477" class="lightbox-link"><img alt="通用定时器框图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E9%80%9A%E7%94%A8%E5%AE%9A%E6%97%B6%E5%99%A8%E6%A1%86%E5%9B%BE1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6eba195b311a3a1e98cd94a28acb2477"><img alt="通用定时器框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E9%80%9A%E7%94%A8%E5%AE%9A%E6%97%B6%E5%99%A8%E6%A1%86%E5%9B%BE1.png"></a></p>
+</li>
+<li>
+<p><strong>时钟源时钟与触发控制模块</strong></p>
+</li>
+<li>
+<p><strong>时钟源</strong>：与基本定时器一致，由RCC提供TIMxCLK，作为内部时钟CK_INT输入定时器。</p>
+</li>
+<li>
+<p><strong>外部触发输入（ETR）</strong>：</p>
+<ul>
+<li>引脚TIMx_ETR输入的外部信号，经<strong>极性选择、边沿检测和预分频器</strong>处理后，进入<strong>输入滤波</strong>模块，最终作为触发源之一参与定时器控制。</li>
+</ul>
+</li>
+<li>
+<p><strong>内部触发输入（ITR0~ITR3）</strong>：</p>
+<ul>
+<li>来自其他定时器的内部触发信号（如TIM2触发TIM3），用于实现定时器间的同步协作。</li>
+</ul>
+</li>
+<li>
+<p><strong>触发控制器 + 从模式控制器</strong>：</p>
+<ul>
+<li>负责选择触发源（外部ETR、内部ITR、编码器信号等），并控制定时器的 **复位、使能、计数方向（向上/向下）**等核心操作；“从模式控制器”支持定时器以“从设备”身份响应外部/内部触发（如触发后启动计数）。</li>
+</ul>
+</li>
+<li>
+<p><strong>编码器接口</strong>：</p>
+<ul>
+<li>接收TI1FP1、TI2FP2（来自编码器的正交信号），用于解码电机编码器的<strong>旋转方向、脉冲数</strong>，实现电机速度/位置的精准控制。</li>
+</ul>
+</li>
+<li>
+<p><strong>预分频器（PSC）</strong></p>
+<ul>
+<li>与基本定时器的预分频器功能一致：</li>
+<li>是<strong>16位可编程寄存器</strong>，分频系数为 PSC寄存器值 + 1（范围1~65536）。</li>
+<li>输入时钟为CK_PSC（来自触发控制模块的时钟），输出时钟CK_CNT供给计数器，用于调整计数频率，实现不同定时精度。</li>
+</ul>
+</li>
+<li>
+<p><strong>计数器（CNT）</strong></p>
+<ul>
+<li>是<strong>16位寄存器</strong>，支持<strong>向上计数、向下计数、中央对齐计数（向上+向下）</strong> 三种模式（基本定时器仅支持向上计数）。</li>
+<li>输入时钟为CK_CNT（预分频器输出），计数过程中与“自动重装载寄存器（ARR）”“捕获/比较寄存器”进行数值比对，触发相应事件。</li>
+</ul>
+</li>
+<li>
+<p><strong>自动重装载寄存器（ARR）</strong></p>
+<ul>
+<li>是<strong>16位可编程寄存器</strong>，存储计数器的“周期阈值”。</li>
+<li>当CNT计数值与ARR匹配时，产生<strong>更新事件（UI）</strong>，可触发中断、DMA请求，同时计数器根据计数模式重置（如向上计数时清零，向下计数时重置为ARR值）。</li>
+</ul>
+</li>
+<li>
+<p><strong>捕获/比较通道（CC1~CC4）</strong></p>
+</li>
+<li>
+<p>通用定时器的核心功能模块，共4个独立通道，每个通道可实现<strong>输入捕获</strong>或<strong>输出比较</strong>（含PWM生成）功能：</p>
+<ul>
+<li>
+<p><strong>输入捕获流程（以CH1为例）</strong></p>
+<ul>
+<li>引脚TIMx_CH1输入外部信号 → 经<strong>输入滤波器（滤除噪声）<strong>和</strong>边沿检测器（选择上升沿/下降沿/双边沿）</strong> → 生成TI1信号 → 可选“异或逻辑”（用于特殊模式） → 进入<strong>捕获预分频器（IC1PS，选择捕获频率，如每2个脉冲捕获一次）</strong> → 最终捕获CNT的当前值，存储至<strong>捕获/比较1寄存器（CCR1）</strong> → 据此可计算外部信号的<strong>频率、占空比、时间差</strong>等参数。</li>
+</ul>
+</li>
+<li>
+<p><strong>输出比较（PWM生成）流程（以CH1为例）</strong></p>
+<ul>
+<li>配置<strong>捕获/比较1寄存器（CCR1）<strong>为比较值 → CNT计数过程中，不断与CCR1比对 → 当匹配时，触发</strong>输出控制模块</strong>执行预设动作（如置位、复位、翻转电平） → 最终通过TIMx_CH1引脚输出<strong>PWM波、方波</strong>等时序信号，实现电机调速、LED调光等功能。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>功能总结</strong></p>
+<ul>
+<li>通用定时器通过“多触发源选择、灵活计数模式、4通道捕获/比较”的模块协作，支持 <strong>输入捕获（测频/测时）、输出比较（PWM生成）、编码器接口（电机控制）、定时器同步（多定时器协作）</strong> 等复杂功能，是STM32实现精准时序控制、运动控制的核心外设之一。</li>
+</ul>
+</li>
+</ul>
+<h4 id="823-高级定时器框图">8.2.3 高级定时器框图</h4>
+<ul>
+<li>
+<p><strong>高级定时器框图</strong>
+<a href="#R-image-d2aef6d6182de44c840842d035250251" class="lightbox-link"><img alt="高级定时器框图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E9%AB%98%E7%BA%A7%E5%AE%9A%E6%97%B6%E5%99%A8%E6%A1%86%E5%9B%BE1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-d2aef6d6182de44c840842d035250251"><img alt="高级定时器框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E9%AB%98%E7%BA%A7%E5%AE%9A%E6%97%B6%E5%99%A8%E6%A1%86%E5%9B%BE1.png"></a></p>
+</li>
+<li>
+<p><strong>时钟与触发控制模块（与通用定时器同源，功能扩展）</strong></p>
+<ul>
+<li><strong>时钟源</strong>：由RCC提供TIMxCLK（如TIM1的时钟为CK_TIM18），作为内部时钟CK_INT输入。</li>
+<li><strong>触发输入</strong>：
+<ul>
+<li>外部触发ETR、内部触发ITR0~ITR3（来自其他定时器的同步信号）经<strong>极性选择、边沿检测、预分频、输入滤波</strong>后，进入<strong>触发控制器+从模式控制器</strong>，实现定时器的**复位、使能、计数方向（向上/向下/中央对齐）**控制。</li>
+<li>编码器接口：接收TI1FP1、TI2FP2正交信号，用于电机编码器的<strong>旋转方向、脉冲数解码</strong>（功能与通用定时器一致）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>预分频器（PSC）与计数器（CNT）（新增“重复计数”特性）</strong></p>
+<ul>
+<li><strong>预分频器（PSC）</strong>：与通用定时器完全一致，16位可编程，分频系数为PSC值 + 1（范围1~65536），输出CK_CNT供给计数器。</li>
+<li><strong>计数器（CNT）</strong>：支持<strong>向上、向下、中央对齐</strong>计数模式（与通用定时器一致），但新增<strong>重复计数功能</strong>：
+- 通过<strong>REP寄存器（重复次数计数器）<strong>配置“更新事件的重复次数”。例如，若REP = n，则每n+1次计数周期才会产生一次</strong>更新事件（UI）</strong>，用于需多次周期触发动作的场景（如复杂功率驱动的时序控制）。</li>
+</ul>
+</li>
+<li>
+<p><strong>自动重装载寄存器（ARR）</strong></p>
+<ul>
+<li>功能与通用定时器一致：存储计数“周期阈值”，当CNT与ARR匹配时触发更新事件；但更新事件的触发频率受<strong>REP寄存器的重复计数</strong>影响。</li>
+</ul>
+</li>
+<li>
+<p><strong>捕获/比较通道（CC1~CC4）（新增“死区生成与互补输出”）</strong></p>
+<ul>
+<li>高级定时器的4个捕获/比较通道，在通用定时器“输入捕获/输出比较”基础上，新增<strong>死区生成（DTG）<strong>和</strong>互补输出</strong>功能，专为**功率驱动（如电机控制、逆变器）**设计：</li>
+</ul>
+</li>
+<li>
+<p><strong>输入捕获流程</strong></p>
+<ul>
+<li>与通用定时器完全一致：外部引脚TIMx_CHx输入信号→经<strong>输入滤波、边沿检测、捕获预分频</strong>→捕获CNT当前值并存储至CCR寄存器，实现“测频、测占空比”等功能。</li>
+</ul>
+</li>
+<li>
+<p><strong>输出比较与死区生成（核心增强）</strong></p>
+<ul>
+<li>配置CCR寄存器为比较值→CNT与CCR比对→触发<strong>死区生成模块（DTG）</strong>：</li>
+<li>DTG寄存器配置<strong>死区时间</strong>（防止功率管上下桥臂同时导通的安全时间）。</li>
+<li>生成<strong>互补PWM信号</strong>（如OC1与OC1N、OC2与OC2N），通过TIMx_CHx和TIMx_CHxN引脚输出，驱动功率管的上下桥臂，实现“安全且高效的功率输出”。</li>
+</ul>
+</li>
+<li>
+<p><strong>刹车功能（BRK）（系统级安全保护）</strong></p>
+<ul>
+<li>刹车引脚TIMx_BKIN输入刹车信号→经<strong>极性选择</strong>后，触发<strong>刹车事件（BI）</strong>→可立即关闭所有输出通道，用于<strong>故障保护场景</strong>（如过流、过压时紧急关断功率管），保障系统安全。</li>
+</ul>
+</li>
+<li>
+<p><strong>功能总结</strong></p>
+<ul>
+<li>高级定时器在通用定时器基础上，通过<strong>死区生成、互补输出、重复计数、刹车功能</strong>的增强，成为STM32中大功率驱动、电机控制（如三相BLDC电机）的核心外设。其工作流程可概括为：</li>
+<li>时钟与触发控制→PSC分频+CNT计数（含重复计数）→CCR比较+DTG死区生成→互补PWM输出，同时支持刹车事件的紧急保护，实现“精准时序+安全功率驱动”的双重需求。</li>
+</ul>
+</li>
+</ul>
+<h3 id="83-定时器中断基本结构">8.3 定时器中断基本结构</h3>
+<p><a href="#R-image-6d3fae73f4ef59370c1987d8a7f6a5e5" class="lightbox-link"><img alt="定时器中断基本结构" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%AE%9A%E6%97%B6%E4%B8%AD%E6%96%AD%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6d3fae73f4ef59370c1987d8a7f6a5e5"><img alt="定时器中断基本结构" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%AE%9A%E6%97%B6%E4%B8%AD%E6%96%AD%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png"></a></p>
+<ul>
+<li>
+<p>1.<strong>时钟源选择模块</strong></p>
+</li>
+<li>
+<p>该模块负责为定时器提供<strong>计数时钟的来源</strong>，支持多种模式：</p>
+<ul>
+<li><strong>RCC内部时钟</strong>：由STM32的复位和时钟控制器（RCC）提供的内部系统时钟，是最常用的时钟源（对应“内部时钟模式”）。</li>
+<li><strong>ETR外部时钟</strong>：通过GPIO引脚（如TIMx_ETR）输入的外部时钟信号，用于从外部硬件获取时钟（对应“外部时钟模式2”）。</li>
+<li><strong>ITRx其他定时器</strong>：来自其他定时器的内部触发信号（如TIM2触发TIM3），实现定时器间的<strong>同步或级联</strong>（对应“外部时钟模式1”）。</li>
+<li><strong>TIx捕获通道</strong>：通过GPIO引脚的捕获通道（如TIMx_CH1）输入信号，可用于<strong>编码器模式</strong>（解码电机编码器信号）或外部事件触发。</li>
+</ul>
+</li>
+<li>
+<p>2.<strong>时基单元（定时器核心计数模块）</strong></p>
+</li>
+<li>
+<p>时基单元是定时器实现“定时”功能的核心，包含以下子模块：</p>
+<ul>
+<li>
+<p><strong>PSC预分频器</strong>：</p>
+<ul>
+<li>是一个<strong>16位可编程寄存器</strong>，分频系数为 PSC寄存器值 + 1（范围1~65536）。作用是将输入时钟分频，得到计数器的<strong>计数时钟（CK_CNT）</strong>，公式为：计数器计数频率：<strong>CK_CNT = CK_PSC / (PSC + 1)</strong></li>
+<li>用于调整计数频率，实现不同的定时精度。</li>
+</ul>
+</li>
+<li>
+<p><strong>CNT计数器</strong>：</p>
+<ul>
+<li>是<strong>16位（或32位，依定时器类型而定）<strong>的计数寄存器，支持</strong>向上计数、向下计数、中央对齐计数</strong>三种模式。</li>
+<li>它以<strong>CK_CNT</strong>为时钟递增/递减，当计数值与<strong>ARR自动重装器</strong>匹配时，产生<strong>更新事件</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>ARR自动重装器</strong>：</p>
+<ul>
+<li>是<strong>16位可编程寄存器</strong>，存储计数器的“溢出阈值”。</li>
+<li>当CNT计数值等于ARR时，触发<strong>更新事件</strong>，同时计数器会根据计数模式自动重装（如向上计数时清零，向下计数时重置为ARR值）。</li>
+</ul>
+</li>
+<li>
+<p><strong>运行控制</strong>：</p>
+<ul>
+<li>负责定时器的<strong>启动、停止、复位</strong>等操作，控制时基单元的运行状态（如使能计数、暂停计数）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>3.<strong>中断输出控制</strong></p>
+<ul>
+<li>当时基单元产生<strong>更新事件</strong>（或其他事件，如捕获事件）时，该模块会生成<strong>中断请求信号</strong>，并发送给NVIC。它是“时基单元”与“NVIC”之间的桥梁，决定中断是否使能、优先级等配置。</li>
+</ul>
+</li>
+<li>
+<p>4.<strong>NVIC（嵌套向量中断控制器）</strong></p>
+<ul>
+<li>STM32的中断管理核心，负责：
+<ul>
+<li>对定时器中断请求进行<strong>优先级判断</strong>（抢占优先级、响应优先级）；</li>
+<li>控制中断的<strong>使能/禁用</strong>；</li>
+<li>最终触发对应的<strong>中断服务程序（ISR）</strong> 执行，完成定时中断的业务逻辑（如定时采样、任务调度）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>5.<strong>定时中断的工作流程总结</strong></p>
+<ul>
+<li><strong>时钟源选择</strong>：从RCC内部时钟、ETR外部时钟、ITRx或TIx中选择一个时钟源，输入时基单元。</li>
+<li><strong>时基单元计数</strong>：输入时钟经PSC分频得到<strong>CK_CNT</strong>，CNT以该频率计数，当CNT = ARR时，触发<strong>更新事件</strong>。</li>
+<li><strong>中断请求与响应</strong>：更新事件触发中断输出控制，向NVIC发送中断请求；NVIC响应后，执行对应的中断服务函数。</li>
+</ul>
+</li>
+</ul>
+<h3 id="84-时基单元与时序">8.4 时基单元与时序</h3>
+<h4 id="841-核心参数计算">8.4.1 核心参数计算</h4>
+<ul>
+<li><strong>计数器计数频率</strong>：CK_CNT = CK_PSC / (PSC + 1)（CK_PSC为定时器输入时钟，如72MHz）。</li>
+<li><strong>计数器溢出频率（定时周期）</strong>：CK_CNT_OV = CK_CNT / (ARR + 1) = CK_PSC / (PSC + 1) / (ARR + 1)。</li>
+<li><strong>示例</strong>：CK_PSC = 72MHz，PSC = 7199，ARR = 9999 → 定时周期 = (7199 + 1)×(9999 + 1)/72000000 = 1s。</li>
+</ul>
+<h4 id="842-预分频时序">8.4.2 预分频时序</h4>
+<ul>
+<li>
+<p><strong>计数器预分频器时序图</strong>
+<a href="#R-image-fb33bb4cc36229f66ce4a914a4cadc3d" class="lightbox-link"><img alt="计数器预分频器时序图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%AE%A1%E6%95%B0%E5%99%A8%E9%A2%84%E5%88%86%E9%A2%91%E5%99%A8%E6%97%B6%E5%BA%8F%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-fb33bb4cc36229f66ce4a914a4cadc3d"><img alt="计数器预分频器时序图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%AE%A1%E6%95%B0%E5%99%A8%E9%A2%84%E5%88%86%E9%A2%91%E5%99%A8%E6%97%B6%E5%BA%8F%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>信号定义与功能</strong></p>
+</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th>信号名称</th>
+          <th>功能说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>CK_PSC</td>
+          <td>预分频器的<strong>输入时钟</strong>，是定时器的基础时钟源。</td>
+      </tr>
+      <tr>
+          <td>CNT_EN</td>
+          <td>计数器<strong>使能信号</strong>，高电平表示允许计数器计数。</td>
+      </tr>
+      <tr>
+          <td>定时器时钟（CK_CNT）</td>
+          <td>预分频器的<strong>输出时钟</strong>，即计数器的计数时钟，频率由预分频系数决定。</td>
+      </tr>
+      <tr>
+          <td>计数器寄存器</td>
+          <td>记录TIMx_CNT的计数值，反映计数器的当前状态。</td>
+      </tr>
+      <tr>
+          <td>更新事件（UEV）</td>
+          <td>计数器溢出（或匹配自动重装载值）时产生的事件，用于<strong>同步寄存器更新</strong>（如预分频器、自动重装载寄存器）。</td>
+      </tr>
+      <tr>
+          <td>预分频控制寄存器（TIMx_PSC）</td>
+          <td>软件配置的预分频系数（实际分频系数 = 该值 + 1）。</td>
+      </tr>
+      <tr>
+          <td>预分频缓冲器</td>
+          <td>存储待生效的预分频系数，仅在<strong>更新事件（UEV）</strong> 时加载TIMx_PSC的值。</td>
+      </tr>
+      <tr>
+          <td>预分频计数器</td>
+          <td>内部分频逻辑的计数器，根据分频系数生成<strong>CK_CNT</strong>。</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li><strong>时序过程拆解</strong></li>
+</ul>
+<ol>
+<li>初始阶段（分频系数=1，TIMx_PSC=0）
+<ul>
+<li>预分频控制寄存器和缓冲器均为0，因此<strong>实际分频系数 = 0 + 1 = 1</strong>。</li>
+<li>CNT_EN使能后，CK_PSC直接输出为CK_CNT（分频系数1，时钟频率不变）。</li>
+<li>计数器以CK_CNT的频率从F7开始<strong>递增计数</strong>（F7→F8→F9→FA→FB→FC）。</li>
+<li>当计数器计到FC时，触发<strong>更新事件（UEV）</strong>，计数器清零为00，同时触发寄存器同步机制。</li>
+</ul>
+</li>
+<li>预分频系数更新阶段
+<ul>
+<li>软件向TIMx_PSC写入新值1，此时<strong>预分频控制寄存器立即更新为1，但预分频缓冲器仍保持0</strong>（因缓冲机制，新值不会立即生效）。</li>
+<li>直到<strong>更新事件（UEV）</strong> 发生时，预分频缓冲器才会加载TIMx_PSC的新值1，此时<strong>实际分频系数变为1 + 1 = 2</strong>。</li>
+</ul>
+</li>
+<li>新分频系数生效阶段（分频系数=2）
+<ul>
+<li>分频系数变为2后，预分频计数器以“0→1→0→1…”的规律计数（每2个CK_PSC时钟，产生1个CK_CNT脉冲）。</li>
+<li>CK_CNT的频率变为CK_PSC的1/2，计数器以新的CK_CNT频率继续计数（01→02→03…）。</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li>
+<p><strong>关键知识点总结</strong></p>
+<ol>
+<li><strong>缓冲机制</strong>：STM32预分频器采用“缓冲器”设计，软件写入的TIMx_PSC值不会立即生效，需等待<strong>更新事件（UEV）</strong> 触发后才会加载到实际分频器中，保证时序同步性。</li>
+<li><strong>分频系数计算</strong>：实际分频系数 = TIMx_PSC值 + 1，取值范围为1<del>65536（对应TIMx_PSC为0</del>65535）。</li>
+<li><strong>更新事件的作用</strong>：除同步预分频器配置外，还用于计数器清零、自动重装载寄存器（ARR）同步更新等，是定时器“同步操作”的核心触发信号。</li>
+</ol>
+<ul>
+<li>通过这一时序图，可清晰理解预分频器的“配置-缓冲-生效”逻辑，以及分频系数变化对时钟和计数过程的影响，这是STM32定时器精准时序控制的基础。</li>
+</ul>
+</li>
+</ul>
+<h4 id="843-计数器时序">8.4.3 计数器时序</h4>
+<ul>
+<li>
+<p><strong>计数器时序图</strong>
+<a href="#R-image-f4db357ca81b6c1a28724505debcabfd" class="lightbox-link"><img alt="计数器时序图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%AE%A1%E6%95%B0%E5%99%A8%E6%97%B6%E5%BA%8F.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-f4db357ca81b6c1a28724505debcabfd"><img alt="计数器时序图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%AE%A1%E6%95%B0%E5%99%A8%E6%97%B6%E5%BA%8F.png"></a></p>
+</li>
+<li>
+<p><strong>信号定义与功能</strong></p>
+</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th>信号名称</th>
+          <th>功能说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>CK_INT</td>
+          <td>定时器的<strong>内部输入时钟</strong>，是计数器的基础时钟源，提供连续的时钟脉冲。</td>
+      </tr>
+      <tr>
+          <td>CNT_EN</td>
+          <td>计数器<strong>使能信号</strong>，高电平表示允许计数器开始计数。</td>
+      </tr>
+      <tr>
+          <td>定时器时钟（CK_CNT）</td>
+          <td>经分频后的计数器时钟（此处<strong>分频因子为2</strong>），即 CK_CNT 频率 = CK_INT 频率 / 2。</td>
+      </tr>
+      <tr>
+          <td>计数器寄存器</td>
+          <td>记录TIMx_CNT的计数值，反映计数器的当前状态，支持递增/递减/中央对齐计数模式。</td>
+      </tr>
+      <tr>
+          <td>计数器溢出</td>
+          <td>当计数器计数值达到“溢出阈值”（通常由自动重装载寄存器 ARR 定义）时，产生的溢出事件。</td>
+      </tr>
+      <tr>
+          <td>更新事件（UEV）</td>
+          <td>由计数器溢出触发的同步事件，用于<strong>同步定时器寄存器（如 ARR、PSC）的更新</strong>，保证时序一致性。</td>
+      </tr>
+      <tr>
+          <td>更新中断标志（UIF）</td>
+          <td>计数器溢出时置位的中断标志，若使能中断则触发<strong>定时器更新中断服务程序</strong>。</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li>
+<p><strong>时序过程拆解</strong></p>
+<ol>
+<li>计数使能前（CNT_EN 低电平阶段）
+<ul>
+<li>CNT_EN 为低，计数器处于“禁用”状态，CK_CNT 无时钟脉冲输出。</li>
+<li>计数器寄存器保持初始值 0034，不发生计数操作。</li>
+</ul>
+</li>
+<li>计数使能后（CNT_EN 高电平阶段）
+<ul>
+<li>CNT_EN 跳转为高电平，计数器开始使能。</li>
+<li>因<strong>分频因子为2</strong>，CK_CNT 每2个 CK_INT 脉冲产生1个有效计数时钟。</li>
+<li>计数器从 0034 开始，每个 CK_CNT 脉冲递增1：0034 → 0035 → 0036。</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>计数器溢出与更新事件触发</strong></p>
+<ul>
+<li>当计数器计到 0036 后，下一个 CK_CNT 脉冲使计数器<strong>溢出到 0000</strong>，产生“计数器溢出”信号。</li>
+<li>溢出事件触发<strong>更新事件（UEV）</strong>，用于同步定时器的其他寄存器（如自动重装载寄存器的缓冲更新）。</li>
+<li>同时置位<strong>更新中断标志（UIF）</strong>，若已使能定时器更新中断，则会触发对应的中断服务程序,需要手动清理。</li>
+</ul>
+</li>
+<li>
+<p><strong>关键知识点总结</strong></p>
+<ol>
+<li><strong>分频因子的影响</strong>：分频因子决定 CK_CNT 与 CK_INT 的频率关系（如分频因子为2时，CK_CNT 频率是 CK_INT 的1/2），直接影响计数器的<strong>计数速度</strong>和<strong>定时周期</strong>。</li>
+<li><strong>更新事件的同步作用</strong>：STM32定时器的部分寄存器（如 ARR、PSC）采用“缓冲机制”，只有在<strong>更新事件（UEV）</strong> 发生时才会加载新配置，保证时序一致性。</li>
+<li><strong>中断触发逻辑</strong>：更新中断标志（UIF）是软件判断“定时器是否溢出”的关键，需在中断服务程序中手动清除该标志。</li>
+</ol>
+<ul>
+<li>该时序图直观展示了“时钟分频→计数器递增→溢出→更新事件→中断触发”的完整流程，是理解STM32定时器<strong>定时精度控制、中断同步</strong>的核心依据。</li>
+</ul>
+</li>
+</ul>
+<h4 id="844-计数器无预装时序">8.4.4 计数器无预装时序</h4>
+<ul>
+<li>
+<p><strong>计数器无预装时序图</strong>
+<a href="#R-image-afe2115aedb5f4d415a5039294a9ad33" class="lightbox-link"><img alt="计数器无预装时序图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%AE%A1%E6%95%B0%E5%99%A8%E6%97%A0%E9%A2%84%E8%A3%85%E6%97%B6%E5%BA%8F.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-afe2115aedb5f4d415a5039294a9ad33"><img alt="计数器无预装时序图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%AE%A1%E6%95%B0%E5%99%A8%E6%97%A0%E9%A2%84%E8%A3%85%E6%97%B6%E5%BA%8F.png"></a></p>
+</li>
+<li>
+<p><strong>信号定义与功能</strong></p>
+</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th>信号名称</th>
+          <th>功能说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>CK_INT</td>
+          <td>定时器<strong>内部输入时钟</strong>，是计数器的基础时钟源，提供连续脉冲。</td>
+      </tr>
+      <tr>
+          <td>CNT_EN</td>
+          <td>计数器<strong>使能信号</strong>，高电平表示允许计数器开始计数。</td>
+      </tr>
+      <tr>
+          <td>定时器时钟（CK_CNT）</td>
+          <td>经分频后的计数器时钟（本例中直接由CK_INT驱动，无额外分频）。</td>
+      </tr>
+      <tr>
+          <td>计数器寄存器</td>
+          <td>记录TIMx_CNT的计数值，采用<strong>递增计数模式</strong>。</td>
+      </tr>
+      <tr>
+          <td>计数器溢出</td>
+          <td>计数值达到TIMx_ARR值时触发的溢出事件。</td>
+      </tr>
+      <tr>
+          <td>更新事件（UEV）</td>
+          <td>由溢出触发的同步事件，用于中断、寄存器同步等操作。</td>
+      </tr>
+      <tr>
+          <td>更新中断标志（UIF）</td>
+          <td>溢出时置位的中断标志，使能后触发定时器更新中断。</td>
+      </tr>
+      <tr>
+          <td>自动加载寄存器（TIMx_ARR）</td>
+          <td>存储计数“溢出阈值”，<strong>ARPE=0时，写入新值立即生效</strong>，无预装载缓冲。</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li>
+<p><strong>时序过程拆解</strong></p>
+<ol>
+<li>计数使能前（CNT_EN低电平阶段）
+<ul>
+<li>CNT_EN为低，计数器“禁用”，CK_CNT无时钟输出。</li>
+<li>计数器寄存器保持初始值31，自动加载寄存器初始值为FF（16进制，即255）。</li>
+</ul>
+</li>
+<li>计数使能后（CNT_EN高电平阶段）
+<ul>
+<li>CNT_EN跳转为高，计数器使能，CK_CNT开始输出时钟。</li>
+<li>计数器从31开始，每个CK_CNT脉冲递增1：31→32→33→34→35→36。</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>TIMx_ARR值即时更新（ARPE=0的核心特性）</strong></p>
+<ul>
+<li>在计数过程中，软件向TIMx_ARR写入新值36。</li>
+<li>由于ARPE=0（无预装载），该值<strong>立即生效</strong>，成为新的“溢出阈值”。</li>
+</ul>
+</li>
+<li>
+<p><strong>计数器溢出与更新事件触发</strong></p>
+<ul>
+<li>计数器计到36后，下一个CK_CNT脉冲使计数器<strong>溢出到00</strong>，触发“计数器溢出”信号。</li>
+<li>溢出事件触发<strong>更新事件（UEV）</strong>，用于同步中断、寄存器操作等；同时置位<strong>更新中断标志（UIF）</strong>，若使能中断则触发中断服务程序。</li>
+</ul>
+</li>
+<li>
+<p><strong>后续计数（新ARR值生效）</strong></p>
+<ul>
+<li>溢出后，计数器从00开始，以新的ARR值36为阈值，继续递增计数（00→01→02…）。</li>
+</ul>
+</li>
+<li>
+<p><strong>关键知识点总结</strong></p>
+<ol>
+<li><strong>ARPE=0的即时性</strong>：TIMx_ARR无预装载缓冲，写入的新值<strong>立即生效</strong>，直接改变当前计数周期的“溢出阈值”。</li>
+<li><strong>时序的动态调整</strong>：若在计数过程中修改ARR，会<strong>即时改变下一次溢出的时间点</strong>（如本例中从FF改为36，使溢出提前发生）。</li>
+<li><strong>更新事件的必要性</strong>：即使ARPE=0，更新事件（UEV）仍会在溢出时触发，保证中断、DMA等功能的同步性。</li>
+</ol>
+<ul>
+<li>该时序图直观体现了“无预装载”模式下ARR值的即时生效特性，是理解STM32定时器<strong>动态调整定时周期</strong>的关键依据。</li>
+</ul>
+</li>
+</ul>
+<h4 id="845-计数器有预装时序">8.4.5 计数器有预装时序</h4>
+<ul>
+<li>
+<p><strong>计数器有预装时序图</strong>
+<a href="#R-image-603e7b257b2899e155199834504ff0db" class="lightbox-link"><img alt="计数器有预装时序图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%AE%A1%E6%95%B0%E5%99%A8%E6%9C%89%E9%A2%84%E8%A3%85%E6%97%B6%E5%BA%8F.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-603e7b257b2899e155199834504ff0db"><img alt="计数器有预装时序图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%AE%A1%E6%95%B0%E5%99%A8%E6%9C%89%E9%A2%84%E8%A3%85%E6%97%B6%E5%BA%8F.png"></a></p>
+</li>
+<li>
+<p><strong>信号定义与功能</strong></p>
+</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th>信号名称</th>
+          <th>功能说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>CK_PSC</td>
+          <td>预分频器的<strong>输入时钟</strong>，是定时器的基础时钟源。</td>
+      </tr>
+      <tr>
+          <td>CNT_EN</td>
+          <td>计数器<strong>使能信号</strong>，高电平表示允许计数器开始计数。</td>
+      </tr>
+      <tr>
+          <td>定时器时钟（CK_CNT）</td>
+          <td>预分频后的计数器时钟，驱动TIMx_CNT计数。</td>
+      </tr>
+      <tr>
+          <td>计数器寄存器</td>
+          <td>记录TIMx_CNT的计数值，采用<strong>递增计数模式</strong>。</td>
+      </tr>
+      <tr>
+          <td>自动加载寄存器（TIMx_ARR）</td>
+          <td>存储计数“溢出阈值”，<strong>ARPE=1时支持预装载</strong>，写新值后需等待更新事件生效。</td>
+      </tr>
+      <tr>
+          <td>自动加载影子寄存器</td>
+          <td>预装载的<strong>缓冲寄存器</strong>，仅在<strong>更新事件（UEV）</strong> 时加载TIMx_ARR的新值，保证时序同步。</td>
+      </tr>
+      <tr>
+          <td>计数器溢出</td>
+          <td>计数值等于影子寄存器值时触发的溢出事件。</td>
+      </tr>
+      <tr>
+          <td>更新事件（UEV）</td>
+          <td>溢出触发的同步事件，用于<strong>加载影子寄存器、触发中断</strong>等操作。</td>
+      </tr>
+      <tr>
+          <td>更新中断标志（UIF）</td>
+          <td>溢出时置位的中断标志，使能后触发定时器更新中断服务程序。</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li>
+<p><strong>时序过程拆解</strong></p>
+<ol>
+<li>计数使能前（CNT_EN低电平阶段）
+<ul>
+<li>CNT_EN为低，计数器“禁用”，CK_CNT无时钟输出。</li>
+<li>计数器寄存器保持初始值F0；自动加载寄存器和影子寄存器均为F5（无新值写入时，两者初始一致）。</li>
+</ul>
+</li>
+<li>计数使能后（CNT_EN高电平阶段）
+<ul>
+<li>CNT_EN跳转为高，计数器使能，CK_CNT开始输出时钟。</li>
+<li>计数器以CK_CNT为时钟递增：F0 → F1 → F2 → F3 → F4 → F5。</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>写入新ARR值（预装载机制的核心）</strong></p>
+<ul>
+<li>软件向TIMx_ARR写入新值36：
+<ul>
+<li><strong>自动加载寄存器立即更新为36</strong>，但<strong>影子寄存器仍保持F5</strong>（因ARPE=1，新值需等待“更新事件”才会同步到影子寄存器）。</li>
+<li>计数器继续以影子寄存器的F5为阈值计数，当前周期的计数逻辑不受新值影响。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>计数器溢出与更新事件触发</strong></p>
+<ul>
+<li>计数器计到F5后，下一个CK_CNT脉冲使计数器<strong>溢出到00</strong>，触发“计数器溢出”信号。</li>
+<li>溢出事件触发<strong>更新事件（UEV）</strong>，此时：
+<ul>
+<li>自动加载影子寄存器加载TIMx_ARR的新值36（完成预装载的<strong>同步生效</strong>）；</li>
+<li>更新中断标志（UIF）置位，若使能中断则触发对应的中断服务程序。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>新ARR值生效后的计数</strong></p>
+<ul>
+<li>溢出后，计数器从00开始，以影子寄存器的36为新阈值，继续递增计数：00 → 01 → 02 → 03…</li>
+</ul>
+</li>
+<li>
+<p><strong>关键知识点总结</strong></p>
+<ol>
+<li><strong>ARPE=1的预装载机制</strong>：</li>
+</ol>
+<ul>
+<li>TIMx_ARR的新值并非立即生效，而是先写入自身寄存器，再通过<strong>更新事件（UEV）</strong> 加载到影子寄存器，保证“当前计数周期的阈值不变，下一个周期才使用新阈值”，避免时序混乱。</li>
+</ul>
+<ol start="2">
+<li><strong>影子寄存器的同步作用</strong>：</li>
+</ol>
+<ul>
+<li>仅在UEV时加载新值，确保计数器在<strong>一个完整周期内使用统一的阈值</strong>，适用于对时序同步要求高的场景（如精准PWM生成、多定时器同步计数）。</li>
+</ul>
+<ol start="3">
+<li><strong>更新事件的核心作用</strong>：</li>
+</ol>
+<ul>
+<li>不仅触发中断，还负责ARR、PSC等预装载寄存器的<strong>同步生效</strong>，是定时器“多寄存器同步更新”的关键触发信号。</li>
+<li>该时序图直观体现了“预装载缓冲→更新事件同步生效”的机制，是理解STM32定时器<strong>精准时序控制、多寄存器同步更新</strong>的核心依据。</li>
+</ul>
+</li>
+</ul>
+<h3 id="85-rcc时钟树">8.5 RCC时钟树</h3>
+<ul>
+<li><strong>STM32F1系列RCC时钟树完整图</strong></li>
+</ul>
+<p><a href="#R-image-0036324f0ac5eac3992030fd17209a5a" class="lightbox-link"><img alt="STM32F1系列RCC时钟树完整图" class="lazy lightbox figure-image" loading="lazy" src="/images/RCC%E6%97%B6%E9%92%9F%E6%A0%91.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-0036324f0ac5eac3992030fd17209a5a"><img alt="STM32F1系列RCC时钟树完整图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/RCC%E6%97%B6%E9%92%9F%E6%A0%91.png"></a></p>
+<ul>
+<li>
+<p><strong>时钟源（系统时钟的源头）</strong></p>
+<ul>
+<li>STM32具有4个时钟源，为系统提供基础振荡信号：</li>
+<li><strong>HSE（高速外部时钟）</strong>：通过OSC_IN/OSC_OUT引脚外接4~16MHz的晶振，是高精度时钟的首选（如8MHz晶振常见）。</li>
+<li><strong>HSI（高速内部时钟）</strong>：芯片内部集成的8MHz RC振荡器，精度较低，但无需外接硬件，可快速启动。</li>
+<li><strong>LSE（低速外部时钟）</strong>：通过OSC32_IN/OSC32_OUT引脚外接32.768kHz晶振，专为<strong>RTC（实时时钟）<strong>和</strong>低功耗定时</strong>设计。</li>
+<li><strong>LSI（低速内部时钟）</strong>：芯片内部集成的40kHz RC振荡器，用于<strong>独立看门狗（IWDG）<strong>和</strong>低功耗模式下的定时</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>PLL锁相环（系统时钟的“倍频核心”）</strong></p>
+</li>
+<li>
+<p>PLL用于将基础时钟源倍频到系统所需的高频时钟（如72MHz），流程如下：</p>
+<ol>
+<li><strong>时钟源选择（PLLSRC）</strong>：通过多路选择器选择HSI或HSE作为PLL输入。若选HSE，可通过PLLXTPRE选择是否对HSE二分频（图中未使能，直接输入PLL）。</li>
+<li><strong>倍频配置（PLLMUL）</strong>：PLL可将输入时钟<strong>2~16倍频</strong>（图中为×16）。例如：若HSE为8MHz，倍频后PLL输出为8MHz ×16 = 128MHz？不，实际STM32F1系列PLL最大输出为72MHz，此处需结合芯片规格，通常HSE=8MHz时，PLLMUL=×9，最终输出72MHz（8MHz ×9 = 72MHz）。</li>
+<li><strong>PLL输出（PLLCLK）</strong>：倍频后的时钟作为系统时钟（SYSCLK）的候选源之一。</li>
+</ol>
+<ul>
+<li><strong>CSS（时钟源选择）</strong>：通过RCC寄存器配置，选择PLLCLK、HSI或HSE作为最终系统时钟（SYSCLK）。若PLL未锁定（PLLRDY=0），则默认使用HSI作为SYSCLK。</li>
+</ul>
+</li>
+<li>
+<p><strong>总线时钟分配（AHB、APB1、APB2）</strong></p>
+</li>
+<li>
+<p>系统时钟（SYSCLK）经分频后，为不同总线和外设提供时钟：</p>
+<ul>
+<li><strong>AHB总线时钟（HCLK）</strong>：
+<ul>
+<li>SYSCLK经AHB预分频器（分频系数1、2、4、8、16、64、128、256、512）分频得到。图中SYSCLK为72MHz，AHB预分频器系数为1，因此HCLK = 72MHz，供给<strong>AHB总线、Cortex-M3内核、存储器、DMA</strong>等。</li>
+</ul>
+</li>
+<li><strong>APB1总线时钟（PCLK1）</strong>：
+<ul>
+<li>HCLK经APB1预分频器（分频系数1、2、4、8、16）分频得到。图中APB1预分频器系数为2，因此PCLK1 = 72MHz ÷ 2 = 36MHz，供给<strong>低速外设</strong>（如USART2/3、I2C、TIM2~7等）。</li>
+</ul>
+</li>
+<li><strong>APB2总线时钟（PCLK2）</strong>：
+<ul>
+<li>HCLK经APB2预分频器（分频系数1、2、4、8、16）分频得到。图中APB2预分频器系数为1，因此PCLK2 = 72MHz，供给<strong>高速外设</strong>（如USART1、SPI1、TIM1、ADC、GPIO等）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>外设时钟（各功能模块的时钟供给）</strong></p>
+</li>
+<li>
+<p>不同外设的时钟由对应总线时钟进一步分频或直接供给：</p>
+<ul>
+<li><strong>USB时钟（USBCLK）</strong>：由PLLCLK经USB预分频器（÷1.5）得到，需固定为48MHz（因此PLL配置需满足PLLCLK ÷1.5 = 48MHz，即PLLCLK=72MHz时，72÷1.5=48MHz）。</li>
+<li><strong>ADC时钟（ADCCLK）</strong>：由PCLK2经ADC预分频器（÷2、4、6、8）得到，最大支持14MHz（避免ADC采样失真）。</li>
+<li><strong>RTC时钟（RTCCLK）</strong>：由LSE或LSI经RTCSEL选择供给，用于实时时钟计数。</li>
+<li><strong>其他外设时钟</strong>：如I2S、SDIO、FSMC等，直接由HCLK或对应总线时钟供给，满足各自的时序要求。</li>
+</ul>
+</li>
+<li>
+<p><strong>时钟树工作流程总结</strong></p>
+<ul>
+<li>「时钟源（HSE/HSI）」→「PLL倍频生成PLLCLK」→「选择SYSCLK（PLLCLK或HSI/HSE）」→「AHB分频生成HCLK」→「APB1/APB2分频生成PCLK1/PCLK2」→「外设时钟由总线时钟或专用分频器生成」。</li>
+</ul>
+</li>
+<li>
+<p>该时钟树是STM32“时序驱动”的核心，通过灵活配置分频系数和时钟源，可平衡系统性能与功耗，适配不同外设的时序需求（如高速ADC需低时钟、高速GPIO需高时钟）。</p>
+</li>
+</ul>
+<h3 id="86-定时器定时中断">8.6 定时器定时中断</h3>
+<ul>
+<li>
+<p><strong>STM32F103C8T6定时器定时中断测试硬件连接图</strong>
+<a href="#R-image-1f93e7c9d85908b0745f881f78e99117" class="lightbox-link"><img alt="STM32F103C8T6定时器定时中断测试硬件连接图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E5%AE%9A%E6%97%B6%E5%99%A8%E5%AE%9A%E6%97%B6%E4%B8%AD%E6%96%AD%E6%B5%8B%E8%AF%95%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-1f93e7c9d85908b0745f881f78e99117"><img alt="STM32F103C8T6定时器定时中断测试硬件连接图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E5%AE%9A%E6%97%B6%E5%99%A8%E5%AE%9A%E6%97%B6%E4%B8%AD%E6%96%AD%E6%B5%8B%E8%AF%95%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>1.复制 4-1 OLED显示屏 改名 6-1 定时器定时中断</p>
+</li>
+<li>
+<p>2.在6-1 定时器定时中断文件中的System文件中创建文件Timer.c和Timer.h文件，编写TIM2的定时器中断程序</p>
+</li>
+<li>
+<p><strong>Timer.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 包含STM32F10x系列芯片的设备头文件
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                 </span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 注释行：声明外部全局变量Num（若中断服务函数在本文件实现，需声明以访问Num）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//extern uint16_t Num;
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 定时器2初始化函数：配置定时器时钟、计数参数、中断及NVIC
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Timer_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 使能定时器2的外设时钟（定时器2挂载在APB1总线上）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_TIM2, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 配置定时器2的时钟源为内部时钟（默认也是内部时钟，此处显式配置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_InternalClockConfig</span>(TIM2);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 初始化定时器时基参数（配置计数模式、分频系数、自动重装载值等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置时钟分频因子：TIM_CKD_DIV1表示不分频（定时器时钟 = 内部时钟）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_ClockDivision <span style="color:#f92672">=</span> TIM_CKD_DIV1;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置计数模式：向上计数（从0计数到自动重装载值，溢出后重新计数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_CounterMode <span style="color:#f92672">=</span> TIM_CounterMode_Up;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置自动重装载值：计数到10000-1时触发更新中断（10000个计数周期）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_Period <span style="color:#f92672">=</span> <span style="color:#ae81ff">10000</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置预分频系数：720-1（定时器时钟分频后为72MHz / 720 = 100kHz）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_Prescaler <span style="color:#f92672">=</span> <span style="color:#ae81ff">720</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 重复计数器（高级定时器使用，通用定时器TIM2无需配置，设为0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_RepetitionCounter <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 将配置应用到定时器2
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_TimeBaseInit</span>(TIM2, <span style="color:#f92672">&amp;</span>TIM_TimeBaseInitStructure);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 4. 清除定时器2的更新标志位（初始化后可能残留标志，提前清除避免误触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_ClearFlag</span>(TIM2, TIM_FLAG_Update);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 5. 使能定时器2的更新中断（允许定时器溢出时触发中断）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_ITConfig</span>(TIM2, TIM_IT_Update, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 6. 配置NVIC（嵌套向量中断控制器）：设置中断优先级分组
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// 优先级分组2：抢占优先级占2位（0-3），子优先级占2位（0-3）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_PriorityGroupConfig</span>(NVIC_PriorityGroup_2);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 7. 初始化NVIC结构体：配置定时器2中断的优先级和使能状态
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitTypeDef NVIC_InitStructure;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 指定中断通道：定时器2中断（TIM2_IRQn）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannel <span style="color:#f92672">=</span> TIM2_IRQn;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 使能该中断通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelCmd <span style="color:#f92672">=</span> ENABLE;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置抢占优先级：2（在分组2下，范围0-3）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">2</span>;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置子优先级：1（在分组2下，范围0-3）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelSubPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 将配置应用到NVIC
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_Init</span>(<span style="color:#f92672">&amp;</span>NVIC_InitStructure);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 8. 使能定时器2（启动计数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_Cmd</span>(TIM2, ENABLE);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 注释行：定时器2中断服务函数的另一种实现（若在本文件实现，需取消注释并声明Num）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//void TIM2_IRQHandler(void)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//{
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//	if (TIM_GetITStatus(TIM2,TIM_IT_Update) == SET)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//	{
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//		Num ++;
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//		TIM_ClearITPendingBit(TIM2,TIM_IT_Update);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//	}
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//}
+</span></span></span></code></pre></div>
+<ul>
+<li><strong>Timer.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __TIMER_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __TIMER_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 包含STM32F10x系列芯片的设备头文件
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                 </span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 函数声明：初始化定时器2（配置时钟、计数模式、中断等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Timer_Init</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif </span></span></span></code></pre></div>
+<ul>
+<li>
+<p>3.在6-1 定时器定时中断文件中的User文件中的main.c文件中，编写显示TIM2的定时器中断函数计数功能程序</p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 包含STM32F10x系列芯片的设备头文件，定义了寄存器、外设等底层信息
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  </span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">// 包含延时函数库（用户自定义，提供延时功能）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">// 包含OLED显示库（用户自定义，提供OLED初始化和显示功能）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">// 包含定时器初始化库（用户自定义，提供定时器配置函数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Timer.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 定义全局变量Num，用于记录定时器中断触发次数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> Num;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 初始化OLED显示屏（初始化引脚、通信方式等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_Init</span>();	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 初始化定时器2（配置定时器时钟、计数模式、中断等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">Timer_Init</span>();
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 在OLED第1行第1列显示字符串&#34;Num:&#34;（用于提示后续显示的是计数变量）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Num:&#34;</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 主循环（程序核心运行逻辑）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 在OLED第1行第5列显示Num的值，占5位（实时刷新显示计数结果）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">5</span>, Num, <span style="color:#ae81ff">5</span>);
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 注释行：用于调试时显示定时器2的当前计数值（第2行第5列，占5位）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//		OLED_ShowNum(2, 5, TIM_GetCounter(TIM2), 5);			
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 定时器2中断服务函数（当定时器2触发更新中断时自动调用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">TIM2_IRQHandler</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 检查定时器2的更新中断标志位是否置位（确认是否由更新中断触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">TIM_GetITStatus</span>(TIM2, TIM_IT_Update) <span style="color:#f92672">==</span> SET)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 中断触发时，计数变量Num加1（每触发一次中断，Num递增）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		Num <span style="color:#f92672">++</span>;
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 清除定时器2的更新中断标志位（必须手动清除，否则会持续触发中断）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">TIM_ClearITPendingBit</span>(TIM2, TIM_IT_Update);
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h3 id="87-定时器外部时钟">8.7 定时器外部时钟</h3>
+<ul>
+<li>
+<p><strong>STM32F103C8T6定时器外部时钟测试硬件连接图</strong>
+<a href="#R-image-5e6f366fdea2b7002d996051ab140ebf" class="lightbox-link"><img alt="STM32F103C8T6定时器外部时钟测试硬件连接图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E5%AE%9A%E6%97%B6%E5%99%A8%E5%A4%96%E9%83%A8%E6%97%B6%E9%92%9F%E6%B5%8B%E8%AF%95%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-5e6f366fdea2b7002d996051ab140ebf"><img alt="STM32F103C8T6定时器外部时钟测试硬件连接图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E5%AE%9A%E6%97%B6%E5%99%A8%E5%A4%96%E9%83%A8%E6%97%B6%E9%92%9F%E6%B5%8B%E8%AF%95%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>1.复制 4-1 OLED显示屏 改名 6-2 定时器外部时钟</p>
+</li>
+<li>
+<p>2.在6-2 定时器外部时钟文件中的System文件中创建文件Timer.c和Timer.h文件，编写TIM2的定时器中断程序</p>
+</li>
+<li>
+<p><strong>Timer.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 包含STM32F10x系列芯片的设备头文件
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                 </span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 定时器2初始化函数：配置外部触发时钟、GPIO输入、计数参数及中断
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Timer_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 使能外设时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// 使能定时器2的时钟（TIM2挂载在APB1总线）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_TIM2, ENABLE);
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 使能GPIOA的时钟（PA0作为外部触发信号输入引脚）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);	
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 配置GPIOA的Pin0为外部触发信号输入引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitTypeDef  GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置为上拉输入模式（外部信号未输入时，引脚默认拉高）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_IPU;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 选择引脚：PA0（TIM2的ETR外部触发引脚复用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_0;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置引脚速率（输入模式下无实际意义，默认50MHz）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 应用配置到GPIOA
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 配置定时器2使用外部触发时钟（ETR引脚，即PA0输入的信号作为时钟源）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// 函数说明：TIM_ETRClockMode2Config(定时器, 预分频, 极性, 滤波)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// - TIM_ExtTRGPSC_OFF：外部触发不分频（直接使用PA0输入的信号频率）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// - TIM_ExtTRGPolarity_NonInverted：非反相触发（高电平/上升沿有效，取决于信号类型）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// - 0x00：滤波值为0（不滤波，直接采集信号）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_ETRClockMode2Config</span>(TIM2, TIM_ExtTRGPSC_OFF, TIM_ExtTRGPolarity_NonInverted, <span style="color:#ae81ff">0x00</span>);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 4. 配置定时器2的时基参数（计数规则）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 时钟分频：不分频（定时器时钟 = 外部触发时钟）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_ClockDivision <span style="color:#f92672">=</span> TIM_CKD_DIV1;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 计数模式：向上计数（从0开始，到自动重装载值后溢出）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_CounterMode <span style="color:#f92672">=</span> TIM_CounterMode_Up;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 自动重装载值：计数到10时触发更新中断（范围0~65535）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_Period <span style="color:#f92672">=</span> <span style="color:#ae81ff">10</span>;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 预分频系数：1（不分频，计数器时钟 = 外部触发时钟 / (1+1)？此处实际因外部时钟配置可能无效）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// 注：当使用ETR外部时钟时，预分频器可能被外部触发配置覆盖，此处主要为兼容配置
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_Prescaler <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 重复计数器（高级定时器用，通用定时器TIM2设为0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_RepetitionCounter <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 应用时基配置到定时器2
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_TimeBaseInit</span>(TIM2, <span style="color:#f92672">&amp;</span>TIM_TimeBaseInitStructure);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 5. 清除定时器2的更新标志位（初始化后可能残留标志，避免误触发中断）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_ClearFlag</span>(TIM2, TIM_FLAG_Update);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 6. 使能定时器2的更新中断（允许计数溢出时触发中断）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_ITConfig</span>(TIM2, TIM_IT_Update, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 7. 配置NVIC（嵌套向量中断控制器）：设置中断优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// 优先级分组2：抢占优先级占2位（0~3），子优先级占2位（0~3）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_PriorityGroupConfig</span>(NVIC_PriorityGroup_2);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	NVIC_InitTypeDef NVIC_InitStructure;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置中断通道：定时器2中断（TIM2_IRQn）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannel <span style="color:#f92672">=</span> TIM2_IRQn;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 使能该中断通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelCmd <span style="color:#f92672">=</span> ENABLE;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 抢占优先级：2（在分组2下，数值越小优先级越高）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">2</span>;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 子优先级：1（在抢占优先级相同的情况下，子优先级决定优先级）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelSubPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 应用NVIC配置
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_Init</span>(<span style="color:#f92672">&amp;</span>NVIC_InitStructure);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 8. 使能定时器2（启动计数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_Cmd</span>(TIM2, ENABLE);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 读取定时器2当前计数值的函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">Timer_GetCounter</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 调用库函数返回TIM2的计数器（CNT）当前值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">return</span> <span style="color:#a6e22e">TIM_GetCounter</span>(TIM2);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 注释行：定时器2中断服务函数的备用实现（若在本文件实现需取消注释）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//void TIM2_IRQHandler(void)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//{
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//	if (TIM_GetITStatus(TIM2,TIM_IT_Update) == SET)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//	{
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//		// 可在此处添加中断处理逻辑
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//		TIM_ClearITPendingBit(TIM2,TIM_IT_Update);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//	}
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">//}
+</span></span></span></code></pre></div>
+<ul>
+<li><strong>Timer.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __TIMER_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __TIMER_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 包含STM32F10x系列芯片的设备头文件
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                 </span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 函数声明：定时器2初始化函数（配置外部触发时钟、GPIO输入、计数参数及中断）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Timer_Init</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 函数声明：读取定时器2当前计数值的函数（返回当前CNT寄存器值）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">Timer_GetCounter</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif </span></span></span></code></pre></div>
+<ul>
+<li>
+<p>3.在6-2 定时器外部时钟文件中的User文件中的main.c文件中，编写显示TIM2的定时器中断函数计数功能程序</p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 包含STM32F10x系列芯片的设备头文件，定义底层寄存器和外设信息
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  </span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">// 延时函数库（用户自定义，提供延时功能）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">// OLED显示库（用户自定义，提供OLED初始化和显示控制）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">// 定时器功能库（用户自定义，包含定时器初始化和计数器读取函数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Timer.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 全局变量Num：记录定时器更新中断的触发次数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> Num;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 初始化OLED显示屏（配置引脚、通信协议等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_Init</span>();	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 初始化定时器2（配置外部触发时钟、计数参数、中断等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">Timer_Init</span>();
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 在OLED第1行第1列显示&#34;Num:&#34;（提示显示的是中断计数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Num:&#34;</span>);
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 在OLED第2行第1列显示&#34;CNT:&#34;（提示显示的是定时器当前计数值）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;CNT:&#34;</span>);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 主循环：实时刷新OLED显示
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 在OLED第1行第5列显示Num的值（占5位，显示中断触发次数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">5</span>, Num, <span style="color:#ae81ff">5</span>);
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 在OLED第2行第5列显示定时器2的当前计数值（通过Timer_GetCounter()获取）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">5</span>, <span style="color:#a6e22e">Timer_GetCounter</span>(), <span style="color:#ae81ff">5</span>);			
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 定时器2中断服务函数：当定时器2触发更新中断时自动执行
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">TIM2_IRQHandler</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 检查定时器2的更新中断标志位是否置位（确认中断来源为更新事件）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">TIM_GetITStatus</span>(TIM2, TIM_IT_Update) <span style="color:#f92672">==</span> SET)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 中断触发时，中断计数变量Num加1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		Num <span style="color:#f92672">++</span>;
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 清除定时器2的更新中断标志位（必须手动清除，否则会重复触发中断）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">TIM_ClearITPendingBit</span>(TIM2, TIM_IT_Update);
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu">
+            <li class="parent alwaysopen " data-nav-url="/thirdphase/stm32basics/index.html"><a class="padding" href="/thirdphase/stm32basics/index.html">STM32基础入门</a><ul id="R-subsections-d4763c37759b07c3391f88ab603c4762" class="collapsible-menu">
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html">一、课程基础准备</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">二、STM32核心基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">三、软件开发基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">四、GPIO通用输入输出口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html">五、C语言基础补充</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html">六、调试与显示模块</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">七、中断系统</a></li>
+            <li class="active " data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">八、定时器（TIM）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">九、输出比较与PWM</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html">十、输入捕获（IC）与编码器接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">十一、模拟数字转换器（ADC）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html">十二、直接内存访问（DMA）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html">十三、通信接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">十四、RTC实时时钟</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">十五、PWR电源控制</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html">十六、WDG看门狗</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html">十七、FLASH闪存</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/scon/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html">总结</a></li></ul></li></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

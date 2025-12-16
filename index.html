@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="记录从零开始学习嵌入式开发的完整历程，分享踩坑经验和实战项目">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="记录从零开始学习嵌入式开发的完整历程，分享踩坑经验和实战项目">
+    <meta property="og:url" content="https://jiayouxiong.github.io/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="记录从零开始学习嵌入式开发的完整历程，分享踩坑经验和实战项目">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="website">
+    <meta itemprop="name" content="🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="记录从零开始学习嵌入式开发的完整历程，分享踩坑经验和实战项目">
+    <meta itemprop="wordCount" content="162">
+    <title>🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/index.xml" rel="alternate" type="application/rss+xml" title="🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/index.html';
+      window.relearn.relBasePath='.';
+      window.relearn.relBaseUri='.';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#-学习定位">📖 学习定位</a></li>
+    <li><a href="#-准备工具清单">🛠️ 准备工具清单</a>
+      <ul>
+        <li><a href="#硬件设备">硬件设备</a></li>
+        <li><a href="#软件工具">软件工具</a></li>
+      </ul>
+    </li>
+    <li><a href="#-学习路线导航">🗺️ 学习路线导航</a>
+      <ul>
+        <li><a href="#第一阶段c-语言--嵌入式的地基工程">第一阶段：C 语言 —— 嵌入式的&quot;地基&quot;工程</a></li>
+        <li><a href="#第二阶段51-单片机--第一次掌控硬件">第二阶段：51 单片机 —— 第一次&quot;掌控&quot;硬件</a></li>
+        <li><a href="#硬件基础电子电路知识">硬件基础：电子电路知识</a></li>
+        <li><a href="#第三阶段stm32--进入32位嵌入式世界">第三阶段：STM32 —— 进入32位嵌入式世界</a></li>
+        <li><a href="#第四阶段freertos--解决多任务难题">第四阶段：FreeRTOS —— 解决&quot;多任务&quot;难题</a></li>
+        <li><a href="#第五阶段linux开发--系统级开发入门">第五阶段：Linux开发 —— 系统级开发入门</a></li>
+      </ul>
+    </li>
+    <li><a href="#-问题库与资源">🔧 问题库与资源</a>
+      <ul>
+        <li><a href="#常见问题">常见问题</a></li>
+        <li><a href="#附录资源">附录资源</a></li>
+      </ul>
+    </li>
+    <li><a href="#-实战项目">🚀 实战项目</a></li>
+    <li><a href="#-学习总结">📝 学习总结</a></li>
+    <li><a href="#-核心学习要点">💡 核心学习要点</a></li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span><meta itemprop="position" content="1"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><span class="topbar-control"><i class="fa-fw fas fa-chevron-left"></i></span>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/hardwarebasics/index.html" title="硬件基础 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable page" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="-我的嵌入式开发学习日志从-0-到-1-进阶之路">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</h1>
+
+<p>欢迎来到我的嵌入式开发学习之旅！这里记录了我从完全零基础到能够独立开发嵌入式项目的完整学习过程。</p>
+<h2 id="-学习定位">📖 学习定位</h2>
+<p><strong>适用人群</strong>：嵌入式入门新手，自用复习+项目复盘</p>
+<p><strong>为什么选择嵌入式开发？</strong></p>
+<ul>
+<li>喜欢&quot;代码控制硬件&quot;的真实感</li>
+<li>职业规划向物联网和智能硬件方向发展</li>
+<li>享受从底层到应用的全栈开发体验</li>
+</ul>
+<p><strong>学习路线规划思路</strong>
+按照 &ldquo;C→51→STM32→FreeRTOS→Linux&rdquo; 的路径推进：</p>
+<ul>
+<li>从简单硬件入手，逐步解决复杂问题</li>
+<li>先掌握基础，再学习高级特性</li>
+<li>理论与实践相结合，边学边做项目</li>
+</ul>
+<p><strong>博客系列定位</strong></p>
+<ul>
+<li>记录学习细节、踩坑经验</li>
+<li>给同入门的朋友避坑</li>
+<li>建立完整的学习知识体系</li>
+</ul>
+<h2 id="-准备工具清单">🛠️ 准备工具清单</h2>
+<h3 id="硬件设备">硬件设备</h3>
+<ul>
+<li><strong>电脑</strong>：Windows/Linux/Mac 均可，建议内存8GB+</li>
+<li><strong>51单片机开发板</strong>：STC89C52或AT89S52</li>
+<li><strong>STM32开发板</strong>：STM32F103C8T6最小系统板</li>
+<li><strong>调试器</strong>：ST-Link V2或J-Link</li>
+<li><strong>面包板、杜邦线、LED、电阻</strong>等基础元件</li>
+</ul>
+<h3 id="软件工具">软件工具</h3>
+<ul>
+<li><strong>Keil C51</strong>：51单片机开发环境</li>
+<li><strong>Keil MDK-ARM</strong>：STM32开发环境</li>
+<li><strong>STM32CubeMX</strong>：可视化配置工具</li>
+<li><strong>串口调试助手</strong>：用于串口通信测试</li>
+<li><strong>Git</strong>：版本控制工具</li>
+</ul>
+<h2 id="-学习路线导航">🗺️ 学习路线导航</h2>
+<h3 id="第一阶段c-语言--嵌入式的地基工程">第一阶段：C 语言 —— 嵌入式的&quot;地基&quot;工程</h3>
+<p><strong>掌握嵌入式开发的基础语言技能</strong></p>
+<ul>
+<li><a href="/firstphase/c-language/index.html">C语言核心语法</a>
+<ul>
+<li><a href="/firstphase/c-language/learning-path/index.html">学习路线</a></li>
+<li><a href="/firstphase/c-language/basics/index.html">1. C语言基础</a></li>
+<li><a href="/firstphase/c-language/control-flow/index.html">2. 控制流程</a></li>
+<li><a href="/firstphase/c-language/arrays/index.html">3. 数组与字符串</a></li>
+<li><a href="/firstphase/c-language/functions/index.html">4. 函数</a></li>
+<li><a href="/firstphase/c-language/pointers/index.html">5. 指针与内存</a></li>
+<li><a href="/firstphase/c-language/enums/index.html">6. 枚举类型</a></li>
+<li><a href="/firstphase/c-language/structures/index.html">7. 结构体与预处理</a></li>
+<li><a href="/firstphase/c-language/common-mistakes/index.html">8. C语言易错点</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="第二阶段51-单片机--第一次掌控硬件">第二阶段：51 单片机 —— 第一次&quot;掌控&quot;硬件</h3>
+<p><strong>从软件到硬件的跨越，理解单片机基本工作原理</strong></p>
+<ul>
+<li><a href="/secondphase/51-basics/index.html">51单片机基础</a></li>
+</ul>
+<h3 id="硬件基础电子电路知识">硬件基础：电子电路知识</h3>
+<p><strong>深入理解嵌入式系统的硬件基础</strong></p>
+<ul>
+<li><a href="/hardwarebasics/01_basic-components/index.html">01. 基础电子元件</a></li>
+<li><a href="/hardwarebasics/02_core-circuits/index.html">02. 核心电路原理</a></li>
+<li><a href="/hardwarebasics/03_application-circuits/index.html">03. 实用应用电路</a></li>
+<li><a href="/hardwarebasics/04_circuit-safety/index.html">04. 电路设计安全</a></li>
+<li><a href="/hardwarebasics/05_pcb-design/index.html">05. PCB设计与立创EDA</a></li>
+</ul>
+<h3 id="第三阶段stm32--进入32位嵌入式世界">第三阶段：STM32 —— 进入32位嵌入式世界</h3>
+<p><strong>掌握现代32位MCU编程技术</strong></p>
+<ul>
+<li><a href="/thirdphase/stm32basics/index.html">STM32基础</a></li>
+<li><a href="/ThirdPhase/stm32basics/stm32basicstiered/">STM32基础分级</a>
+<ul>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html">1. 课程基础准备</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">2. STM32核心基础</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">3. 软件开发基础</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">4. GPIO编程</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html">5. 时钟与启动配置</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html">6. 调试与下载模式</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">7. 中断系统</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">8. 定时器</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">9. 输出捕获与PWM</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html">10. 输入捕获与编码器接口</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">11. ADC转换</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html">12. DMA传输</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html">13. 通信接口</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">14. RTC实时时钟</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">15. 电源管理</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html">16. 看门狗</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html">17. FLASH操作</a></li>
+<li><a href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html">总结</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="第四阶段freertos--解决多任务难题">第四阶段：FreeRTOS —— 解决&quot;多任务&quot;难题</h3>
+<p><strong>学习实时操作系统在嵌入式系统中的应用</strong></p>
+<ul>
+<li><a href="/fourthphase/index.html">FreeRTOS基础</a></li>
+</ul>
+<h3 id="第五阶段linux开发--系统级开发入门">第五阶段：Linux开发 —— 系统级开发入门</h3>
+<p><strong>从裸机到操作系统，探索高级嵌入式开发</strong></p>
+<ul>
+<li><a href="/fifthphase/app/index.html">Linux应用</a></li>
+<li><a href="/fifthphase/driver/index.html">驱动开发</a></li>
+<li><a href="/fifthphase/cross-compile/index.html">交叉编译</a></li>
+</ul>
+<h2 id="-问题库与资源">🔧 问题库与资源</h2>
+<h3 id="常见问题">常见问题</h3>
+<ul>
+<li><a href="/troubleshooting/hardware-bugs/index.html">硬件Bug</a></li>
+<li><a href="/troubleshooting/software-errors/index.html">软件报错</a></li>
+<li><a href="/troubleshooting/debug-tips/index.html">调试技巧</a></li>
+</ul>
+<h3 id="附录资源">附录资源</h3>
+<ul>
+<li><a href="/appendix/manuals/index.html">参考手册</a></li>
+<li><a href="/appendix/downloads/index.html">工具下载</a></li>
+<li><a href="/appendix/resources/index.html">学习资源</a></li>
+</ul>
+<h2 id="-实战项目">🚀 实战项目</h2>
+<p><strong>将理论知识应用到实际项目中</strong></p>
+<ul>
+<li><a href="/projects/index.html">实战项目首页</a></li>
+<li><a href="/projects/stm32-multifunctional-watch/index.html">多功能手表项目</a></li>
+<li><a href="/projects/stm32-smart-pickle-jars/index.html">智能泡菜罐项目</a></li>
+</ul>
+<h2 id="-学习总结">📝 学习总结</h2>
+<ul>
+<li><a href="/learning-summary/index.html">学习总结</a></li>
+</ul>
+<h2 id="-核心学习要点">💡 核心学习要点</h2>
+<ol>
+<li><strong>理论与实践并重</strong>：每学一个概念都要动手实践</li>
+<li><strong>循序渐进</strong>：不要跳跃式学习，基础很重要</li>
+<li><strong>项目驱动</strong>：每个阶段都要完成一个完整项目</li>
+<li><strong>记录总结</strong>：及时记录踩坑经验，形成知识体系</li>
+<li><strong>持续学习</strong>：嵌入式技术更新快，保持学习热情</li>
+</ol>
+<hr>
+<p><strong>开始你的嵌入式开发之旅吧！</strong> 🎯</p>
+<blockquote>
+<p>记住：从点亮第一个LED开始，每一个小进步都值得庆祝！</p></blockquote>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="active " data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

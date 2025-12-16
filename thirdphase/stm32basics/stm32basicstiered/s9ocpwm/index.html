@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="九、输出比较与PWM 9.1 输出比较（OC）简介 定义：Output Compare（输出比较），通过比较CNT与CCR寄存器值的关系，来对输出电平进行置1、置0或翻转的操作，用于输出一定频率和占空比的PWM波形。 通道：高级/通用定时器各含4个OC通道，高级定时器前3通道支持死区生成与互补输出。 9.2 PWM简介 定义：Pulse Width Modulation（脉冲宽度调制），在具有惯性的系统中，可以通过对一系列脉冲的宽度进行调制，来等效地获得所需要的模拟参量，常应用于电机控速等领域。
+核心参数：
+频率：Freq = 1 / TS（TS为脉冲周期）。 占空比：Duty = TON / TS（TON为高电平时间）。 分辨率：Reso = 1 / (ARR &#43; 1)（占空比变化步距）。 PWM波形示意图： PWM 输出逻辑：载波与调制波比较后，输出脉冲的宽度随调制波幅值变化—— 调制波幅值越高，正脉冲（&#43;Uₙ）的宽度越宽、负脉冲（-Uₙ）的宽度越窄；反之则正脉冲变窄、负脉冲变宽。
+通过这种 “脉冲宽度随信号变化” 的方式，实现用数字脉冲携带模拟信号的信息。
+PWM 的核心是占空比（Duty），即 D = Tₒₙ / Tₛ（TON为高电平时间，TS为脉冲周期）。占空比的变化对应调制信号的幅值变化，以此实现信号传输或功率调节（比如调电压、调速度）。
+9.3 输出比较通道(通用) 输出比较通道通用电路图 9.3.1 模块功能与信号流向 图中输出比较通道的核心模块可分为输出模式控制器、极性控制逻辑、输出使能电路三部分，各模块的功能与信号流向如下： 输出模式控制器 输入： CNT &gt; CCR1、CNT = CCR1：计数器（CNT）与捕获/比较寄存器1（CCR1）的比较结果，是输出比较的核心触发条件。 OC1M[2:0]（来自TIMx_CCMR1寄存器）：配置输出模式（如普通输出、PWM模式1/2等），决定比较结果如何转化为输出信号。 ETRF：外部触发相关信号，用于同步或触发输出动作（可选）。 输出：oc1ref（输出参考信号），是内部生成的逻辑电平，后续经极性和使能控制后输出到引脚。 极性控制与多路选择器 CC1P（来自TIMx_CCER寄存器）：配置输出极性。CC1P=0为“正常极性”（oc1ref直接输出）；CC1P=1为“反向极性”（oc1ref经反相器后输出）。 多路选择器：根据CC1P选择oc1ref或其反相版本，作为输出使能电路的输入。 输出使能电路 CC1E（来自TIMx_CCER寄存器）：使能该输出通道。仅当CC1E=1时，最终信号才会输出到OC1引脚；CC1E=0时通道输出被禁用。 9.3.2 关键寄存器与配置 寄存器 作用与配置要点 TIMx_CCMR1 - 配置OC1M[2:0]（输出模式）：
+- 011：PWM模式1（CNT&lt;CCR1时oc1ref为高）；
+- 111：PWM模式2（CNT&gt;CCR1时oc1ref为高）；
+- 其他模式：普通输出、强制输出等。 TIMx_CCER - CC1E：使能通道1输出；
+- CC1P：配置输出极性（正常/反向）。 TIMx_CCR1 存储比较阈值，与CNT比较后触发输出动作，决定PWM占空比或输出时间点。 TIMx_ARR 自动重装载值，决定计数周期（即PWM周期），公式：周期 = (ARR &#43; 1) × 计数时钟周期。 9.3.3 工作流程（以PWM输出为例） 以“生成占空比50%的PWM波”为例，流程如下： 配置输出模式：TIMx_CCMR1中设置OC1M=011（PWM模式1）。 配置极性与使能：TIMx_CCER中设置CC1P=0（正常极性）、CC1E=1（使能通道）。 设置周期与占空比：TIMx_ARR=99（周期100个计数）、TIMx_CCR1=50（占空比50%）。 计数器运行：CNT从0开始递增计数： 当CNT &lt; 50时，oc1ref为高； 当CNT ≥ 50时，oc1ref为低； 经极性控制（无反转）和使能后，OC1引脚输出占空比50%的PWM波。 9.3.4 应用场景 输出比较通道的典型应用包括： PWM生成：用于电机调速（如直流电机、步进电机）、LED调光、开关电源控制等。 精准定时触发：通过“CNT=CCR1时触发输出动作”，生成精准的时间脉冲（如触发ADC采样、外部设备同步）。 输出比较中断：当CNT=CCR1时触发中断，实现高精度定时任务（如周期性数据采集）。 9.4 输出比较通道(高级) 输出比较通道高级电路图 9.4.1 模块组成与功能 高级定时器的输出比较通道（通道1）由输出模式控制器、死区发生器、极性控制/多路选择器、双路输出使能电路组成，核心是“死区生成与互补输出”，适配功率驱动场景： 输出模式控制器">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="九、输出比较与PWM :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="九、输出比较与PWM 9.1 输出比较（OC）简介 定义：Output Compare（输出比较），通过比较CNT与CCR寄存器值的关系，来对输出电平进行置1、置0或翻转的操作，用于输出一定频率和占空比的PWM波形。 通道：高级/通用定时器各含4个OC通道，高级定时器前3通道支持死区生成与互补输出。 9.2 PWM简介 定义：Pulse Width Modulation（脉冲宽度调制），在具有惯性的系统中，可以通过对一系列脉冲的宽度进行调制，来等效地获得所需要的模拟参量，常应用于电机控速等领域。
+核心参数：
+频率：Freq = 1 / TS（TS为脉冲周期）。 占空比：Duty = TON / TS（TON为高电平时间）。 分辨率：Reso = 1 / (ARR &#43; 1)（占空比变化步距）。 PWM波形示意图： PWM 输出逻辑：载波与调制波比较后，输出脉冲的宽度随调制波幅值变化—— 调制波幅值越高，正脉冲（&#43;Uₙ）的宽度越宽、负脉冲（-Uₙ）的宽度越窄；反之则正脉冲变窄、负脉冲变宽。
+通过这种 “脉冲宽度随信号变化” 的方式，实现用数字脉冲携带模拟信号的信息。
+PWM 的核心是占空比（Duty），即 D = Tₒₙ / Tₛ（TON为高电平时间，TS为脉冲周期）。占空比的变化对应调制信号的幅值变化，以此实现信号传输或功率调节（比如调电压、调速度）。
+9.3 输出比较通道(通用) 输出比较通道通用电路图 9.3.1 模块功能与信号流向 图中输出比较通道的核心模块可分为输出模式控制器、极性控制逻辑、输出使能电路三部分，各模块的功能与信号流向如下： 输出模式控制器 输入： CNT &gt; CCR1、CNT = CCR1：计数器（CNT）与捕获/比较寄存器1（CCR1）的比较结果，是输出比较的核心触发条件。 OC1M[2:0]（来自TIMx_CCMR1寄存器）：配置输出模式（如普通输出、PWM模式1/2等），决定比较结果如何转化为输出信号。 ETRF：外部触发相关信号，用于同步或触发输出动作（可选）。 输出：oc1ref（输出参考信号），是内部生成的逻辑电平，后续经极性和使能控制后输出到引脚。 极性控制与多路选择器 CC1P（来自TIMx_CCER寄存器）：配置输出极性。CC1P=0为“正常极性”（oc1ref直接输出）；CC1P=1为“反向极性”（oc1ref经反相器后输出）。 多路选择器：根据CC1P选择oc1ref或其反相版本，作为输出使能电路的输入。 输出使能电路 CC1E（来自TIMx_CCER寄存器）：使能该输出通道。仅当CC1E=1时，最终信号才会输出到OC1引脚；CC1E=0时通道输出被禁用。 9.3.2 关键寄存器与配置 寄存器 作用与配置要点 TIMx_CCMR1 - 配置OC1M[2:0]（输出模式）：
+- 011：PWM模式1（CNT&lt;CCR1时oc1ref为高）；
+- 111：PWM模式2（CNT&gt;CCR1时oc1ref为高）；
+- 其他模式：普通输出、强制输出等。 TIMx_CCER - CC1E：使能通道1输出；
+- CC1P：配置输出极性（正常/反向）。 TIMx_CCR1 存储比较阈值，与CNT比较后触发输出动作，决定PWM占空比或输出时间点。 TIMx_ARR 自动重装载值，决定计数周期（即PWM周期），公式：周期 = (ARR &#43; 1) × 计数时钟周期。 9.3.3 工作流程（以PWM输出为例） 以“生成占空比50%的PWM波”为例，流程如下： 配置输出模式：TIMx_CCMR1中设置OC1M=011（PWM模式1）。 配置极性与使能：TIMx_CCER中设置CC1P=0（正常极性）、CC1E=1（使能通道）。 设置周期与占空比：TIMx_ARR=99（周期100个计数）、TIMx_CCR1=50（占空比50%）。 计数器运行：CNT从0开始递增计数： 当CNT &lt; 50时，oc1ref为高； 当CNT ≥ 50时，oc1ref为低； 经极性控制（无反转）和使能后，OC1引脚输出占空比50%的PWM波。 9.3.4 应用场景 输出比较通道的典型应用包括： PWM生成：用于电机调速（如直流电机、步进电机）、LED调光、开关电源控制等。 精准定时触发：通过“CNT=CCR1时触发输出动作”，生成精准的时间脉冲（如触发ADC采样、外部设备同步）。 输出比较中断：当CNT=CCR1时触发中断，实现高精度定时任务（如周期性数据采集）。 9.4 输出比较通道(高级) 输出比较通道高级电路图 9.4.1 模块组成与功能 高级定时器的输出比较通道（通道1）由输出模式控制器、死区发生器、极性控制/多路选择器、双路输出使能电路组成，核心是“死区生成与互补输出”，适配功率驱动场景： 输出模式控制器">
+    <meta property="og:url" content="https://jiayouxiong.github.io/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="九、输出比较与PWM :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="九、输出比较与PWM 9.1 输出比较（OC）简介 定义：Output Compare（输出比较），通过比较CNT与CCR寄存器值的关系，来对输出电平进行置1、置0或翻转的操作，用于输出一定频率和占空比的PWM波形。 通道：高级/通用定时器各含4个OC通道，高级定时器前3通道支持死区生成与互补输出。 9.2 PWM简介 定义：Pulse Width Modulation（脉冲宽度调制），在具有惯性的系统中，可以通过对一系列脉冲的宽度进行调制，来等效地获得所需要的模拟参量，常应用于电机控速等领域。
+核心参数：
+频率：Freq = 1 / TS（TS为脉冲周期）。 占空比：Duty = TON / TS（TON为高电平时间）。 分辨率：Reso = 1 / (ARR &#43; 1)（占空比变化步距）。 PWM波形示意图： PWM 输出逻辑：载波与调制波比较后，输出脉冲的宽度随调制波幅值变化—— 调制波幅值越高，正脉冲（&#43;Uₙ）的宽度越宽、负脉冲（-Uₙ）的宽度越窄；反之则正脉冲变窄、负脉冲变宽。
+通过这种 “脉冲宽度随信号变化” 的方式，实现用数字脉冲携带模拟信号的信息。
+PWM 的核心是占空比（Duty），即 D = Tₒₙ / Tₛ（TON为高电平时间，TS为脉冲周期）。占空比的变化对应调制信号的幅值变化，以此实现信号传输或功率调节（比如调电压、调速度）。
+9.3 输出比较通道(通用) 输出比较通道通用电路图 9.3.1 模块功能与信号流向 图中输出比较通道的核心模块可分为输出模式控制器、极性控制逻辑、输出使能电路三部分，各模块的功能与信号流向如下： 输出模式控制器 输入： CNT &gt; CCR1、CNT = CCR1：计数器（CNT）与捕获/比较寄存器1（CCR1）的比较结果，是输出比较的核心触发条件。 OC1M[2:0]（来自TIMx_CCMR1寄存器）：配置输出模式（如普通输出、PWM模式1/2等），决定比较结果如何转化为输出信号。 ETRF：外部触发相关信号，用于同步或触发输出动作（可选）。 输出：oc1ref（输出参考信号），是内部生成的逻辑电平，后续经极性和使能控制后输出到引脚。 极性控制与多路选择器 CC1P（来自TIMx_CCER寄存器）：配置输出极性。CC1P=0为“正常极性”（oc1ref直接输出）；CC1P=1为“反向极性”（oc1ref经反相器后输出）。 多路选择器：根据CC1P选择oc1ref或其反相版本，作为输出使能电路的输入。 输出使能电路 CC1E（来自TIMx_CCER寄存器）：使能该输出通道。仅当CC1E=1时，最终信号才会输出到OC1引脚；CC1E=0时通道输出被禁用。 9.3.2 关键寄存器与配置 寄存器 作用与配置要点 TIMx_CCMR1 - 配置OC1M[2:0]（输出模式）：
+- 011：PWM模式1（CNT&lt;CCR1时oc1ref为高）；
+- 111：PWM模式2（CNT&gt;CCR1时oc1ref为高）；
+- 其他模式：普通输出、强制输出等。 TIMx_CCER - CC1E：使能通道1输出；
+- CC1P：配置输出极性（正常/反向）。 TIMx_CCR1 存储比较阈值，与CNT比较后触发输出动作，决定PWM占空比或输出时间点。 TIMx_ARR 自动重装载值，决定计数周期（即PWM周期），公式：周期 = (ARR &#43; 1) × 计数时钟周期。 9.3.3 工作流程（以PWM输出为例） 以“生成占空比50%的PWM波”为例，流程如下： 配置输出模式：TIMx_CCMR1中设置OC1M=011（PWM模式1）。 配置极性与使能：TIMx_CCER中设置CC1P=0（正常极性）、CC1E=1（使能通道）。 设置周期与占空比：TIMx_ARR=99（周期100个计数）、TIMx_CCR1=50（占空比50%）。 计数器运行：CNT从0开始递增计数： 当CNT &lt; 50时，oc1ref为高； 当CNT ≥ 50时，oc1ref为低； 经极性控制（无反转）和使能后，OC1引脚输出占空比50%的PWM波。 9.3.4 应用场景 输出比较通道的典型应用包括： PWM生成：用于电机调速（如直流电机、步进电机）、LED调光、开关电源控制等。 精准定时触发：通过“CNT=CCR1时触发输出动作”，生成精准的时间脉冲（如触发ADC采样、外部设备同步）。 输出比较中断：当CNT=CCR1时触发中断，实现高精度定时任务（如周期性数据采集）。 9.4 输出比较通道(高级) 输出比较通道高级电路图 9.4.1 模块组成与功能 高级定时器的输出比较通道（通道1）由输出模式控制器、死区发生器、极性控制/多路选择器、双路输出使能电路组成，核心是“死区生成与互补输出”，适配功率驱动场景： 输出模式控制器">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="第三阶段：STM32">
+    <meta itemprop="name" content="九、输出比较与PWM :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="九、输出比较与PWM 9.1 输出比较（OC）简介 定义：Output Compare（输出比较），通过比较CNT与CCR寄存器值的关系，来对输出电平进行置1、置0或翻转的操作，用于输出一定频率和占空比的PWM波形。 通道：高级/通用定时器各含4个OC通道，高级定时器前3通道支持死区生成与互补输出。 9.2 PWM简介 定义：Pulse Width Modulation（脉冲宽度调制），在具有惯性的系统中，可以通过对一系列脉冲的宽度进行调制，来等效地获得所需要的模拟参量，常应用于电机控速等领域。
+核心参数：
+频率：Freq = 1 / TS（TS为脉冲周期）。 占空比：Duty = TON / TS（TON为高电平时间）。 分辨率：Reso = 1 / (ARR &#43; 1)（占空比变化步距）。 PWM波形示意图： PWM 输出逻辑：载波与调制波比较后，输出脉冲的宽度随调制波幅值变化—— 调制波幅值越高，正脉冲（&#43;Uₙ）的宽度越宽、负脉冲（-Uₙ）的宽度越窄；反之则正脉冲变窄、负脉冲变宽。
+通过这种 “脉冲宽度随信号变化” 的方式，实现用数字脉冲携带模拟信号的信息。
+PWM 的核心是占空比（Duty），即 D = Tₒₙ / Tₛ（TON为高电平时间，TS为脉冲周期）。占空比的变化对应调制信号的幅值变化，以此实现信号传输或功率调节（比如调电压、调速度）。
+9.3 输出比较通道(通用) 输出比较通道通用电路图 9.3.1 模块功能与信号流向 图中输出比较通道的核心模块可分为输出模式控制器、极性控制逻辑、输出使能电路三部分，各模块的功能与信号流向如下： 输出模式控制器 输入： CNT &gt; CCR1、CNT = CCR1：计数器（CNT）与捕获/比较寄存器1（CCR1）的比较结果，是输出比较的核心触发条件。 OC1M[2:0]（来自TIMx_CCMR1寄存器）：配置输出模式（如普通输出、PWM模式1/2等），决定比较结果如何转化为输出信号。 ETRF：外部触发相关信号，用于同步或触发输出动作（可选）。 输出：oc1ref（输出参考信号），是内部生成的逻辑电平，后续经极性和使能控制后输出到引脚。 极性控制与多路选择器 CC1P（来自TIMx_CCER寄存器）：配置输出极性。CC1P=0为“正常极性”（oc1ref直接输出）；CC1P=1为“反向极性”（oc1ref经反相器后输出）。 多路选择器：根据CC1P选择oc1ref或其反相版本，作为输出使能电路的输入。 输出使能电路 CC1E（来自TIMx_CCER寄存器）：使能该输出通道。仅当CC1E=1时，最终信号才会输出到OC1引脚；CC1E=0时通道输出被禁用。 9.3.2 关键寄存器与配置 寄存器 作用与配置要点 TIMx_CCMR1 - 配置OC1M[2:0]（输出模式）：
+- 011：PWM模式1（CNT&lt;CCR1时oc1ref为高）；
+- 111：PWM模式2（CNT&gt;CCR1时oc1ref为高）；
+- 其他模式：普通输出、强制输出等。 TIMx_CCER - CC1E：使能通道1输出；
+- CC1P：配置输出极性（正常/反向）。 TIMx_CCR1 存储比较阈值，与CNT比较后触发输出动作，决定PWM占空比或输出时间点。 TIMx_ARR 自动重装载值，决定计数周期（即PWM周期），公式：周期 = (ARR &#43; 1) × 计数时钟周期。 9.3.3 工作流程（以PWM输出为例） 以“生成占空比50%的PWM波”为例，流程如下： 配置输出模式：TIMx_CCMR1中设置OC1M=011（PWM模式1）。 配置极性与使能：TIMx_CCER中设置CC1P=0（正常极性）、CC1E=1（使能通道）。 设置周期与占空比：TIMx_ARR=99（周期100个计数）、TIMx_CCR1=50（占空比50%）。 计数器运行：CNT从0开始递增计数： 当CNT &lt; 50时，oc1ref为高； 当CNT ≥ 50时，oc1ref为低； 经极性控制（无反转）和使能后，OC1引脚输出占空比50%的PWM波。 9.3.4 应用场景 输出比较通道的典型应用包括： PWM生成：用于电机调速（如直流电机、步进电机）、LED调光、开关电源控制等。 精准定时触发：通过“CNT=CCR1时触发输出动作”，生成精准的时间脉冲（如触发ADC采样、外部设备同步）。 输出比较中断：当CNT=CCR1时触发中断，实现高精度定时任务（如周期性数据采集）。 9.4 输出比较通道(高级) 输出比较通道高级电路图 9.4.1 模块组成与功能 高级定时器的输出比较通道（通道1）由输出模式控制器、死区发生器、极性控制/多路选择器、双路输出使能电路组成，核心是“死区生成与互补输出”，适配功率驱动场景： 输出模式控制器">
+    <meta itemprop="wordCount" content="1674">
+    <title>九、输出比较与PWM :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/thirdphase\/stm32basics\/stm32basicstiered\/s9ocpwm\/index.html';
+      window.relearn.relBasePath='..\/..\/..\/..';
+      window.relearn.relBaseUri='..\/..\/..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#九输出比较与pwm">九、输出比较与PWM</a>
+      <ul>
+        <li><a href="#91-输出比较oc简介">9.1 输出比较（OC）简介</a></li>
+        <li><a href="#92-pwm简介">9.2 PWM简介</a></li>
+        <li><a href="#93-输出比较通道通用">9.3 输出比较通道(通用)</a></li>
+        <li><a href="#94-输出比较通道高级">9.4 输出比较通道(高级)</a></li>
+        <li><a href="#95-输出比较模式">9.5 输出比较模式</a></li>
+        <li><a href="#96-pwm的基本结构">9.6 PWM的基本结构</a></li>
+        <li><a href="#97-pwm的参数计算">9.7 PWM的参数计算</a></li>
+        <li><a href="#98-相关外设及电路">9.8 相关外设及电路</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/index.html"><span itemprop="name">第三阶段：STM32</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/stm32basics/index.html"><span itemprop="name">STM32基础入门</span></a><meta itemprop="position" content="3">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">九、输出比较与PWM</span><meta itemprop="position" content="4"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html" title="八、定时器（TIM） (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html" title="十、输入捕获（IC）与编码器接口 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable thirdphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="九输出比较与pwm">九、输出比较与PWM</h1>
+
+<h2 id="九输出比较与pwm">九、输出比较与PWM</h2>
+<h3 id="91-输出比较oc简介">9.1 输出比较（OC）简介</h3>
+<ul>
+<li><strong>定义</strong>：Output Compare（输出比较），通过比较CNT与CCR寄存器值的关系，来对输出电平进行置1、置0或翻转的操作，用于输出一定频率和占空比的PWM波形。</li>
+<li><strong>通道</strong>：高级/通用定时器各含4个OC通道，高级定时器前3通道支持死区生成与互补输出。</li>
+</ul>
+<h3 id="92-pwm简介">9.2 PWM简介</h3>
+<ul>
+<li>
+<p><strong>定义</strong>：Pulse Width Modulation（脉冲宽度调制），在具有惯性的系统中，可以通过对一系列脉冲的宽度进行调制，来等效地获得所需要的模拟参量，常应用于电机控速等领域。</p>
+</li>
+<li>
+<p><strong>核心参数</strong>：</p>
+<ul>
+<li>频率：Freq = 1 / TS（TS为脉冲周期）。</li>
+<li>占空比：Duty = TON / TS（TON为高电平时间）。</li>
+<li>分辨率：Reso = 1 / (ARR + 1)（占空比变化步距）。</li>
+</ul>
+</li>
+<li>
+<p><strong>PWM波形示意图</strong>：
+<a href="#R-image-36ee0fc919f12df2698680bd32ec6370" class="lightbox-link"><img alt="PWM波形示意图" class="lazy lightbox figure-image" loading="lazy" src="/images/PWM%E7%AE%80%E4%BB%8B.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-36ee0fc919f12df2698680bd32ec6370"><img alt="PWM波形示意图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/PWM%E7%AE%80%E4%BB%8B.png"></a></p>
+</li>
+<li>
+<p>PWM 输出逻辑：载波与调制波比较后，输出脉冲的宽度随调制波幅值变化—— 调制波幅值越高，正脉冲（+Uₙ）的宽度越宽、负脉冲（-Uₙ）的宽度越窄；反之则正脉冲变窄、负脉冲变宽。</p>
+</li>
+<li>
+<p>通过这种 “脉冲宽度随信号变化” 的方式，实现用数字脉冲携带模拟信号的信息。</p>
+</li>
+<li>
+<p>PWM 的核心是占空比（Duty），即 D = Tₒₙ / Tₛ（TON为高电平时间，TS为脉冲周期）。占空比的变化对应调制信号的幅值变化，以此实现信号传输或功率调节（比如调电压、调速度）。</p>
+</li>
+</ul>
+<h3 id="93-输出比较通道通用">9.3 输出比较通道(通用)</h3>
+<ul>
+<li><strong>输出比较通道通用电路图</strong>
+<a href="#R-image-b508fdea041da41b060f68112cd92b9a" class="lightbox-link"><img alt="输出比较通道通用电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%BE%93%E5%87%BA%E6%AF%94%E8%BE%83%E9%80%9A%E9%81%93%E9%80%9A%E7%94%A8.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-b508fdea041da41b060f68112cd92b9a"><img alt="输出比较通道通用电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%BE%93%E5%87%BA%E6%AF%94%E8%BE%83%E9%80%9A%E9%81%93%E9%80%9A%E7%94%A8.png"></a></li>
+</ul>
+<h4 id="931-模块功能与信号流向">9.3.1 模块功能与信号流向</h4>
+<ul>
+<li>图中输出比较通道的核心模块可分为<strong>输出模式控制器、极性控制逻辑、输出使能电路</strong>三部分，各模块的功能与信号流向如下：</li>
+</ul>
+<ol>
+<li>输出模式控制器
+<ul>
+<li><strong>输入</strong>：</li>
+<li>CNT &gt; CCR1、CNT = CCR1：计数器（CNT）与<strong>捕获/比较寄存器1（CCR1）<strong>的比较结果，是输出比较的</strong>核心触发条件</strong>。</li>
+<li>OC1M[2:0]（来自TIMx_CCMR1寄存器）：配置<strong>输出模式</strong>（如普通输出、PWM模式1/2等），决定比较结果如何转化为输出信号。</li>
+<li>ETRF：外部触发相关信号，用于同步或触发输出动作（可选）。</li>
+<li><strong>输出</strong>：oc1ref（输出参考信号），是内部生成的逻辑电平，后续经极性和使能控制后输出到引脚。</li>
+</ul>
+</li>
+<li>极性控制与多路选择器
+<ul>
+<li><strong>CC1P（来自TIMx_CCER寄存器）</strong>：配置输出<strong>极性</strong>。CC1P=0为“正常极性”（oc1ref直接输出）；CC1P=1为“反向极性”（oc1ref经反相器后输出）。</li>
+<li><strong>多路选择器</strong>：根据CC1P选择oc1ref或其反相版本，作为输出使能电路的输入。</li>
+</ul>
+</li>
+<li>输出使能电路
+<ul>
+<li><strong>CC1E（来自TIMx_CCER寄存器）</strong>：使能该输出通道。仅当CC1E=1时，最终信号才会输出到OC1引脚；CC1E=0时通道输出被禁用。</li>
+</ul>
+</li>
+</ol>
+<h4 id="932-关键寄存器与配置">9.3.2 关键寄存器与配置</h4>
+<table>
+  <thead>
+      <tr>
+          <th>寄存器</th>
+          <th>作用与配置要点</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>TIMx_CCMR1</td>
+          <td>- 配置OC1M[2:0]（输出模式）：<br>  - 011：PWM模式1（CNT&lt;CCR1时oc1ref为高）；<br>  - 111：PWM模式2（CNT&gt;CCR1时oc1ref为高）；<br>  - 其他模式：普通输出、强制输出等。</td>
+      </tr>
+      <tr>
+          <td>TIMx_CCER</td>
+          <td>- CC1E：使能通道1输出；<br> - CC1P：配置输出极性（正常/反向）。</td>
+      </tr>
+      <tr>
+          <td>TIMx_CCR1</td>
+          <td>存储<strong>比较阈值</strong>，与CNT比较后触发输出动作，决定PWM占空比或输出时间点。</td>
+      </tr>
+      <tr>
+          <td>TIMx_ARR</td>
+          <td>自动重装载值，决定计数周期（即PWM周期），公式：周期 = (ARR + 1) × 计数时钟周期。</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="933-工作流程以pwm输出为例">9.3.3 工作流程（以PWM输出为例）</h4>
+<ul>
+<li>以“生成占空比50%的PWM波”为例，流程如下：
+<ol>
+<li><strong>配置输出模式</strong>：TIMx_CCMR1中设置OC1M=011（PWM模式1）。</li>
+<li><strong>配置极性与使能</strong>：TIMx_CCER中设置CC1P=0（正常极性）、CC1E=1（使能通道）。</li>
+<li><strong>设置周期与占空比</strong>：TIMx_ARR=99（周期100个计数）、TIMx_CCR1=50（占空比50%）。</li>
+<li><strong>计数器运行</strong>：CNT从0开始递增计数：
+<ul>
+<li>当CNT &lt; 50时，oc1ref为高；</li>
+<li>当CNT ≥ 50时，oc1ref为低；</li>
+<li>经极性控制（无反转）和使能后，OC1引脚输出占空比50%的PWM波。</li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+<h4 id="934-应用场景">9.3.4 应用场景</h4>
+<ul>
+<li>输出比较通道的典型应用包括：
+<ul>
+<li><strong>PWM生成</strong>：用于电机调速（如直流电机、步进电机）、LED调光、开关电源控制等。</li>
+<li><strong>精准定时触发</strong>：通过“CNT=CCR1时触发输出动作”，生成精准的时间脉冲（如触发ADC采样、外部设备同步）。</li>
+<li><strong>输出比较中断</strong>：当CNT=CCR1时触发中断，实现高精度定时任务（如周期性数据采集）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="94-输出比较通道高级">9.4 输出比较通道(高级)</h3>
+<ul>
+<li><strong>输出比较通道高级电路图</strong>
+<a href="#R-image-6ebf40ecf433a30755f834fa459b691a" class="lightbox-link"><img alt="输出比较通道高级电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%BE%93%E5%87%BA%E6%AF%94%E8%BE%83%E9%80%9A%E9%81%93%E9%AB%98%E7%BA%A7.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6ebf40ecf433a30755f834fa459b691a"><img alt="输出比较通道高级电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%BE%93%E5%87%BA%E6%AF%94%E8%BE%83%E9%80%9A%E9%81%93%E9%AB%98%E7%BA%A7.png"></a></li>
+</ul>
+<h4 id="941-模块组成与功能">9.4.1 模块组成与功能</h4>
+<ul>
+<li>高级定时器的输出比较通道（通道1）由<strong>输出模式控制器、死区发生器、极性控制/多路选择器、双路输出使能电路</strong>组成，核心是“死区生成与互补输出”，适配功率驱动场景：</li>
+</ul>
+<ol>
+<li>
+<p>输出模式控制器</p>
+<ul>
+<li><strong>输入</strong>：CNT &gt; CCR1、CNT = CCR1（计数器与捕获比较寄存器的比较结果）、OC1M[2:0]（来自TIM1_CCMR1，配置输出模式，如PWM模式1/2）、ETR（外部触发信号，可选）。</li>
+<li><strong>输出</strong>：OC1REF（输出参考信号），是内部逻辑电平，为后续死区和极性控制提供基础信号。</li>
+</ul>
+</li>
+<li>
+<p>死区发生器（高级定时器核心增强）</p>
+<ul>
+<li><strong>输入</strong>：OC1REF、DTG[7:0]（来自TIM1_BDTR，配置死区时间长度）。</li>
+<li><strong>输出</strong>：OC1_DT（主通道带死区的信号）、OC1N_DT（互补通道带死区的信号）。</li>
+<li><strong>功能</strong>：在OC1REF的基础上插入<strong>死区时间</strong>，防止功率管“上下桥臂同时导通”（如电机驱动的H桥电路），保障系统安全。</li>
+</ul>
+</li>
+<li>
+<p>极性控制与多路选择器（双路输出适配）</p>
+<ul>
+<li><strong>主通道（OC1）</strong>：由CC1P（TIM1_CCER）控制极性（正常/反向），多路选择器选择OC1_DT或其反相版本，输入到“输出使能电路”。</li>
+<li><strong>互补通道（OC1N）</strong>：由CC1NP（TIM1_CCER）控制极性，多路选择器选择OC1N_DT或其反相版本，同时受CC1NE（TIM1_CCER）使能控制。</li>
+</ul>
+</li>
+<li>
+<p>双路输出使能电路</p>
+<ul>
+<li><strong>分别控制OC1（主通道）和OC1N（互补通道）的输出使能</strong>：
+<ul>
+<li>主通道使能由CC1E（TIM1_CCER）控制；</li>
+<li>互补通道使能由CC1NE（TIM1_CCER）控制；</li>
+</ul>
+</li>
+<li><strong>全局主输出使能由MOE（TIM1_BDTR）控制</strong>，确保多通道输出的同步性。</li>
+</ul>
+</li>
+</ol>
+<h4 id="942-关键寄存器与配置">9.4.2 关键寄存器与配置</h4>
+<table>
+  <thead>
+      <tr>
+          <th>寄存器</th>
+          <th>作用与配置要点</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>TIM1_CCMR1</td>
+          <td>配置OC1M[2:0]（输出模式，如PWM模式1/2）、OC1CE（捕获比较使能）。</td>
+      </tr>
+      <tr>
+          <td>TIM1_CCER</td>
+          <td>配置CC1E（主通道使能）、CC1P（主通道极性）、CC1NE（互补通道使能）、CC1NP（互补通道极性）。</td>
+      </tr>
+      <tr>
+          <td>TIM1_BDTR</td>
+          <td>配置DTG[7:0]（死区时间，公式：死区时间 = DTG值 × 计数时钟周期）、MOE（主输出使能）、OSSI/OSSR（刹车与输出控制）。</td>
+      </tr>
+      <tr>
+          <td>TIM1_ARR</td>
+          <td>配置计数周期（PWM周期 = (ARR + 1) × 计数时钟周期）。</td>
+      </tr>
+      <tr>
+          <td>TIM1_CCR1</td>
+          <td>配置比较阈值（PWM占空比由CCR1/ARR决定）。</td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="943-工作流程带死区的互补pwm输出为例">9.4.3 工作流程（带死区的互补PWM输出为例）</h4>
+<ul>
+<li>
+<p>以“三相电机驱动的H桥电路，生成带死区的互补PWM”为例，流程如下：</p>
+<ol>
+<li>
+<p><strong>配置输出模式</strong>：TIM1_CCMR1中设置OC1M=011（PWM模式1），定义“CNT &lt; CCR1时OC1REF为高”。</p>
+</li>
+<li>
+<p><strong>配置死区时间</strong>：TIM1_BDTR中设置DTG值，生成满足功率管安全要求的死区时间（如几微秒）。</p>
+</li>
+<li>
+<p><strong>配置极性与使能</strong>：</p>
+<ul>
+<li><strong>TIM1_CCER</strong>：CC1E=1（主通道使能）、CC1NE=1（互补通道使能）、CC1P=0/CC1NP=1（主/互补通道极性适配桥臂驱动）；</li>
+<li><strong>TIM1_BDTR</strong>：MOE=1（主输出使能）。</li>
+</ul>
+</li>
+<li>
+<p><strong>配置周期与占空比</strong>：TIM1_ARR=99（周期100个计数）、TIM1_CCR1=50（占空比50%）。</p>
+</li>
+<li>
+<p><strong>计数器运行</strong>：</p>
+<ul>
+<li><strong>CNT递增计数</strong>，与CCR1比较生成OC1REF；</li>
+<li><strong>死区发生器</strong>插入死区时间，生成OC1_DT和OC1N_DT；</li>
+<li><strong>经极性控制和使能</strong>后，OC1和OC1N输出<strong>带死区的互补PWM波</strong>，驱动H桥的上下桥臂，实现安全高效的功率输出。</li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+<h4 id="944-应用场景与优势">9.4.4 应用场景与优势</h4>
+<ul>
+<li>高级定时器的输出比较通道专为<strong>大功率驱动、电机控制</strong>设计：
+<ul>
+<li><strong>三相BLDC电机驱动</strong>：3组互补通道生成带死区的三相PWM，驱动电机绕组。</li>
+<li><strong>逆变器/开关电源</strong>：通过互补输出和死区控制，实现AC-DC/DC-AC的高效转换。</li>
+<li><strong>刹车功能</strong>：配合TIM1_BKIN引脚，可在故障时紧急关断输出，保障系统安全。</li>
+</ul>
+</li>
+<li>该结构是STM32“功率级时序控制”的核心，通过“死区生成+互补输出+刹车保护”的增强，解决了通用定时器在功率驱动场景中的“桥臂直通风险”，实现了安全、精准的大功率输出控制。</li>
+</ul>
+<h3 id="95-输出比较模式">9.5 输出比较模式</h3>
+<table>
+  <thead>
+      <tr>
+          <th>模式</th>
+          <th>描述</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>冻结</td>
+          <td>CNT = CCR时，REF（参考电平）保持原状态。</td>
+      </tr>
+      <tr>
+          <td>匹配置有效</td>
+          <td>CNT = CCR时，REF置有效电平（如高电平）。</td>
+      </tr>
+      <tr>
+          <td>匹配置无效</td>
+          <td>CNT = CCR时，REF置无效电平（如低电平）。</td>
+      </tr>
+      <tr>
+          <td>匹配翻转</td>
+          <td>CNT = CCR时，REF电平翻转。</td>
+      </tr>
+      <tr>
+          <td>强制无效</td>
+          <td>CNT与CCR无关，REF强制为无效电平。</td>
+      </tr>
+      <tr>
+          <td>强制有效</td>
+          <td>CNT与CCR无关，REF强制为有效电平。</td>
+      </tr>
+      <tr>
+          <td>PWM模式1</td>
+          <td>向上计数：CNT &lt; CCR → 有效，CNT ≥ CCR → 无效；向下计数：CNT &gt; CCR → 无效，CNT ≤ CCR → 有效。</td>
+      </tr>
+      <tr>
+          <td>PWM模式2</td>
+          <td>向上计数：CNT &lt; CCR → 无效，CNT ≥ CCR → 有效；向下计数：CNT &gt; CCR → 有效，CNT ≤ CCR → 无效。</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="96-pwm的基本结构">9.6 PWM的基本结构</h3>
+<ul>
+<li>
+<p><strong>PWM的基本结构图</strong>
+<a href="#R-image-1986ca6ad1184763aed34accac835f31" class="lightbox-link"><img alt="PWM的基本结构图" class="lazy lightbox figure-image" loading="lazy" src="/images/PWM%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-1986ca6ad1184763aed34accac835f31"><img alt="PWM的基本结构图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/PWM%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png"></a></p>
+</li>
+<li>
+<p><strong>时基单元（PWM周期的决定者）</strong></p>
+</li>
+<li>
+<p>时基单元由<strong>预分频器（PSC）、计数器（CNT）、自动重装载器（ARR）<strong>组成，负责生成PWM的</strong>周期</strong>：</p>
+<ul>
+<li><strong>PSC预分频器</strong>：对输入时钟（如RCC提供的定时器时钟）进行分频，公式：CK_PSC / (PSC + 1)，用于调整计数频率，间接控制PWM的精度。</li>
+<li><strong>CNT计数器</strong>：以CK_CNT为时钟<strong>递增计数</strong>，计数值范围为0 ~ ARR。</li>
+<li><strong>ARR自动重装载器</strong>：存储计数的“周期阈值”，当CNT = ARR时，计数器清零并重新计数。PWM频率：	Freq = CK_PSC / (PSC + 1) / (ARR + 1)</li>
+</ul>
+</li>
+<li>
+<p><strong>输出比较单元（PWM占空比的决定者）</strong></p>
+</li>
+<li>
+<p>输出比较单元由<strong>捕获/比较寄存器（CCR）、比较逻辑</strong>组成，负责生成PWM的<strong>占空比</strong>：</p>
+<ul>
+<li><strong>CCR捕获/比较寄存器</strong>：存储“占空比阈值”，计数值CNT与CCR的比较结果决定PWM的电平状态。</li>
+<li><strong>比较逻辑</strong>：</li>
+<li>当CNT &lt; CCR时，输出参考信号REF置<strong>有效电平</strong>（如高电平）；</li>
+<li>当CNT ≥ CCR时，REF置<strong>无效电平</strong>（如低电平）。</li>
+<li>PWM占空比：	Duty = CCR / (ARR + 1)</li>
+<li>如图中ARR=99、CCR=30，则占空比为 30/100 × 100% = 30%。</li>
+</ul>
+</li>
+<li>
+<p><strong>输出控制（PWM的最终输出）</strong></p>
+</li>
+<li>
+<p>输出控制由<strong>极性选择、输出使能</strong>组成，负责将REF信号转换为GPIO引脚的实际输出：</p>
+<ul>
+<li><strong>极性选择</strong>：决定PWM的“有效电平”是高还是低（如反向极性时，CNT &lt; CCR输出低电平，CNT ≥ CCR输出高电平）。</li>
+<li><strong>输出使能</strong>：控制PWM是否输出到GPIO引脚，若禁用则通道无输出。</li>
+</ul>
+</li>
+<li>
+<p><strong>工作流程总结</strong></p>
+<ol>
+<li><strong>时基单元生成周期</strong>：PSC分频输入时钟→CNT以CK_CNT递增计数→ARR决定计数周期，即PWM周期。</li>
+<li><strong>输出比较单元生成占空比</strong>：CNT与CCR比较→生成REF信号（高低电平占比由CCR/ARR决定）。</li>
+<li><strong>输出控制驱动GPIO</strong>：REF经极性选择、输出使能后，最终从GPIO引脚输出PWM波。</li>
+</ol>
+</li>
+<li>
+<p>该结构是STM32生成<strong>可调周期、可调占空比PWM波</strong>的核心，广泛应用于电机调速、LED调光、通信调制等场景，通过配置PSC、ARR、CCR三个寄存器，即可灵活实现不同参数的PWM输出。</p>
+</li>
+</ul>
+<h3 id="97-pwm的参数计算">9.7 PWM的参数计算</h3>
+<ul>
+<li>
+<p><strong>PWM的参数计算图</strong>
+<a href="#R-image-0422c430a7aa00f3c9f926f6e71cf6a0" class="lightbox-link"><img alt="PWM的参数计算图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%8F%82%E6%95%B0%E8%AE%A1%E7%AE%97.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-0422c430a7aa00f3c9f926f6e71cf6a0"><img alt="PWM的参数计算图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%8F%82%E6%95%B0%E8%AE%A1%E7%AE%97.png"></a></p>
+</li>
+<li>
+<p><strong>PWM频率（Freq）</strong></p>
+<ul>
+<li>PWM频率是指PWM信号的<strong>周期数/秒</strong>，决定信号的“快慢”。</li>
+<li>PWM频率：	Freq = CK_PSC / (PSC + 1) / (ARR + 1)</li>
+<li><strong>CK_PSC</strong>：定时器的<strong>输入时钟频率</strong>（由RCC配置，如72MHz）。</li>
+<li><strong>PSC</strong>：预分频器寄存器值，<strong>分频系数 = PSC + 1</strong>（将CK_PSC分频为计数器时钟CK_CNT）。</li>
+<li><strong>ARR</strong>：自动重装载寄存器值，<strong>一个周期的计数次数 = ARR + 1</strong>（计数器从0计数到ARR时完成一个周期）。</li>
+</ul>
+</li>
+<li>
+<p><strong>PWM占空比（Duty）</strong></p>
+<ul>
+<li>占空比是指<strong>高电平时间占整个周期的比例</strong>，决定信号的“能量占比”（如电机转速、LED亮度）。</li>
+<li>PWM占空比：	Duty = CCR / (ARR + 1)</li>
+<li><strong>CCR</strong>：捕获比较寄存器值，决定高电平的“计数阈值”（计数器CNT &lt; CCR时输出高电平）。</li>
+</ul>
+</li>
+<li>
+<p><strong>PWM分辨率（Reso）</strong></p>
+<ul>
+<li>分辨率是指<strong>占空比可调节的最小精度</strong>，决定占空比的“细腻程度”。</li>
+<li>PWM分辨率：	Reso = 1 / (ARR + 1)</li>
+<li>即占空比可以1%的步长调节（如0%、1%、2%…100%）。</li>
+</ul>
+</li>
+<li>
+<p><strong>参数间的权衡与应用</strong></p>
+</li>
+<li>
+<p><strong>频率与分辨率</strong>：ARR + 1越大，分辨率越高，但频率会降低（需根据场景平衡，如LED调光需高分辨率，电机驱动需合适频率）。</p>
+</li>
+<li>
+<p><strong>占空比调节</strong>：通过修改CCR的值，可线性调节高电平比例，实现“无级调速/调光”等功能。</p>
+</li>
+</ul>
+<h4 id="971-pwm驱动led呼吸灯">9.7.1 PWM驱动LED呼吸灯</h4>
+<ul>
+<li>
+<p><strong>STM32F103与LED连接电路图</strong>
+<a href="#R-image-194ebf0e5acdfbbce3dea2211112f6c0" class="lightbox-link"><img alt="STM32F103与LED连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103%E4%B8%8ELED%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-194ebf0e5acdfbbce3dea2211112f6c0"><img alt="STM32F103与LED连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103%E4%B8%8ELED%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>1.复制 4-1 OLED显示屏 改名 6-3 PWM驱动LED呼吸灯</p>
+</li>
+<li>
+<p>2.在6-3 PWM驱动LED呼吸灯文件中的Hardware文件中创建PWM.c和PWM.h文件，输出PWM</p>
+</li>
+<li>
+<p><strong>PWM.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片的寄存器定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  PWM初始化函数，配置定时器2和对应GPIO引脚，使能PWM输出
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 使能定时器2的时钟（TIM2挂载在APB1总线上）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_TIM2, ENABLE);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 使能GPIOA的时钟（PWM输出引脚属于GPIOA）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// （可选）引脚重映射配置（本例未使用，保留注释供参考）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// RCC_APB2PeriphClockCmd(RCC_APB2Periph_AFIO, ENABLE);  // 使能复用功能时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// GPIO_PinRemapConfig(GPIO_Remap_SWJ_JTAGDisable, ENABLE);  // 禁用JTAG，释放部分引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// GPIO_PinRemapConfig(GPIO_PartialRemap1_TIM2, ENABLE);     // 将TIM2部分重映射到其他引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 配置GPIOA的引脚0为PWM输出模式（复用推挽输出）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitTypeDef GPIO_InitStructure;                  <span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_AF_PP;       <span style="color:#75715e">// 模式：复用推挽输出（定时器控制引脚）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_0;             <span style="color:#75715e">// 引脚：PA0（对应TIM2的CH1通道）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;     <span style="color:#75715e">// 速度：50MHz（高速输出）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);                <span style="color:#75715e">// 初始化GPIOA
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 4. 配置定时器2的时钟源为内部时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_InternalClockConfig</span>(TIM2);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 5. 配置定时器2的时基参数（决定PWM的频率）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;    <span style="color:#75715e">// 定义时基初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_ClockDivision <span style="color:#f92672">=</span> TIM_CKD_DIV1;  <span style="color:#75715e">// 时钟分频：不分频
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_CounterMode <span style="color:#f92672">=</span> TIM_CounterMode_Up;  <span style="color:#75715e">// 计数模式：向上计数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_Period <span style="color:#f92672">=</span> <span style="color:#ae81ff">100</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>;       <span style="color:#75715e">// 自动重装载值（ARR）：99
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 作用：决定计数最大值，与PSC共同决定PWM频率
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_Prescaler <span style="color:#f92672">=</span> <span style="color:#ae81ff">720</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>;     <span style="color:#75715e">// 预分频系数（PSC）：719
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 作用：对时钟源分频，72MHz/(720) = 100kHz
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_RepetitionCounter <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;   <span style="color:#75715e">// 重复计数器：0（高级定时器使用，此处无用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_TimeBaseInit</span>(TIM2, <span style="color:#f92672">&amp;</span>TIM_TimeBaseInitStructure);    <span style="color:#75715e">// 初始化定时器2的时基参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 6. 配置定时器2的输出比较通道1（PWM模式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitTypeDef TIM_OCInitStructure;                <span style="color:#75715e">// 定义输出比较初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_OCStructInit</span>(<span style="color:#f92672">&amp;</span>TIM_OCInitStructure);               <span style="color:#75715e">// 初始化结构体为默认值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_OCMode <span style="color:#f92672">=</span> TIM_OCMode_PWM1;     <span style="color:#75715e">// 输出比较模式：PWM模式1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 规则：计数器值 &lt; 比较值时，输出有效电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_OCPolarity <span style="color:#f92672">=</span> TIM_OCPolarity_High;  <span style="color:#75715e">// 输出极性：高电平有效
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_OutputState <span style="color:#f92672">=</span> TIM_OutputState_Enable;  <span style="color:#75715e">// 输出使能：允许输出PWM
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_Pulse <span style="color:#f92672">=</span> <span style="color:#ae81ff">50</span>;                   <span style="color:#75715e">// 初始比较值（CCR）：50
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 作用：初始占空比为50%（50/100）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_OC1Init</span>(TIM2, <span style="color:#f92672">&amp;</span>TIM_OCInitStructure);              <span style="color:#75715e">// 初始化定时器2的通道1（CH1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 7. 使能定时器2（开始计数，输出PWM）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_Cmd</span>(TIM2, ENABLE);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  设置PWM通道1的比较值，改变PWM占空比
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  Compare：比较值（范围0~100，对应占空比0%~100%）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_SetCompare1</span>(<span style="color:#66d9ef">uint16_t</span> Compare)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">TIM_SetCompare1</span>(TIM2, Compare);  <span style="color:#75715e">// 调用库函数设置TIM2通道1的比较值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                 <span style="color:#75715e">// 占空比 = 比较值 / ARR（100），直接控制LED亮度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}</span></span></code></pre></div>
+<ul>
+<li><strong>PWM.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __PWM_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __PWM_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_Init</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_SetCompare1</span>(<span style="color:#66d9ef">uint16_t</span> Compare);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<p>3.在6-3 PWM驱动LED呼吸灯文件中的User文件中的main.c中编写PWM控制呼吸灯的程序</p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">/*
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * 头文件包含
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * stm32f10x.h：STM32F1系列单片机的核心外设寄存器定义头文件
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * LED.h：LED灯初始化及控制相关函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * PWM.h：PWM输出相关函数声明（初始化、占空比设置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * Delay.h：延时函数声明（毫秒级延时）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> */</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;LED.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;PWM.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @brief 主函数（程序入口）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @retval int 主函数返回值（嵌入式系统中通常无实际意义）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 初始化LED外设（配置GPIO口为输出模式等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">LED_Init</span>();
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 初始化PWM外设（配置定时器、通道、GPIO复用等，生成PWM波形）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">PWM_Init</span>();
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 死循环（嵌入式系统主循环，程序持续运行）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">/* 第一段：PWM占空比从0%线性增加到100% */</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// i为无符号16位整数，避免负数溢出，范围0~100对应占空比0%~100%
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">uint16_t</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;=</span> <span style="color:#ae81ff">100</span>; i<span style="color:#f92672">++</span>)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e">// 设置PWM通道1的比较值，调整占空比（i=0时占空比0%，i=100时占空比100%）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>            <span style="color:#a6e22e">PWM_SetCompare1</span>(i);
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e">// 延时10毫秒，控制占空比变化的速度（总时长100*10=1000ms）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>            <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">10</span>);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">/* 第二段：PWM占空比从100%线性减小到1% */</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// i从100递减到1（避免减到0时和上一段重复）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">uint16_t</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">100</span>; i <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>; i<span style="color:#f92672">--</span>)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e">// 减小比较值，降低PWM占空比
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>            <span style="color:#a6e22e">PWM_SetCompare1</span>(i);
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e">// 延时10毫秒，控制占空比变化速度（总时长99*10=990ms）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>            <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">10</span>);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h3 id="98-相关外设及电路">9.8 相关外设及电路</h3>
+<h4 id="981-舵机">9.8.1 舵机</h4>
+<ul>
+<li>
+<p><strong>舵机实物图</strong>
+<a href="#R-image-16b0f4dc1eaf8f77621d5141cda4b7e2" class="lightbox-link"><img alt="舵机实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%88%B5%E6%9C%BA%E7%AE%80%E4%BB%8B.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-16b0f4dc1eaf8f77621d5141cda4b7e2"><img alt="舵机实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%88%B5%E6%9C%BA%E7%AE%80%E4%BB%8B.png"></a></p>
+</li>
+<li>
+<p><strong>舵机成品 + 安装配件</strong></p>
+<ul>
+<li>主体是蓝色小型舵机，配橙色三线连接线（通常对应：电源 VCC、地线 GND、PWM 控制信号线）；</li>
+<li>配件包含：白色舵机臂（用来连接被控部件，比如机器人关节）、固定螺丝（将舵机臂锁紧在输出轴上</li>
+</ul>
+</li>
+<li>
+<p><strong>舵机的核心组成（从上到下）</strong></p>
+<ul>
+<li>舵机上盖：外壳，保护内部零件；</li>
+<li>输出轴：连接舵机臂的转轴，最终输出转角；</li>
+<li>电机减速齿轮组：把直流电机的 “高速小扭矩” 转化为 “低速大扭矩”，满足负载转动的力需求；</li>
+<li>电位器：检测输出轴实际转角，给控制电路反馈信号（实现 “闭环控制”，保证转角精准）；</li>
+<li>舵机控制电路：接收外部 PWM 信号，对比电位器反馈，控制直流电机正 / 反转；</li>
+<li>直流电机：舵机的动力来源。</li>
+</ul>
+</li>
+<li>
+<p><strong>舵机工作原理</strong></p>
+<ul>
+<li>舵机是一种根据输入PWM信号占空比来控制输出角度的装置</li>
+<li>输入PWM信号要求：周期为20ms，高电平宽度为0.5ms~2.5ms</li>
+<li>舵机靠固定周期（20ms）的 PWM 信号控制转角，脉冲宽度和转角一一对应：</li>
+<li>脉冲宽 0.5ms → 转角 - 90°（左极限）；</li>
+<li>1ms → -45°；</li>
+<li>1.5ms → 0°（中间位）；</li>
+<li>2ms → 45°；</li>
+<li>2.5ms → 90°（右极限）。</li>
+</ul>
+</li>
+<li>
+<p><strong>舵机与STM32连接模拟电路图</strong>
+<a href="#R-image-0b7d6a594d4f779466a966a0d23d8655" class="lightbox-link"><img alt="舵机与STM32连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%88%B5%E6%9C%BA%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-0b7d6a594d4f779466a966a0d23d8655"><img alt="舵机与STM32连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%88%B5%E6%9C%BA%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png"></a></p>
+</li>
+<li>
+<p><strong>舵机与STM32连接电路图</strong>：舵机VCC接5V（需独立电源），GND与STM32共地，PWM信号线接TIM输出通道（如PA8/TIM1_CH1）。</p>
+</li>
+</ul>
+<h5 id="9811-pwm驱动舵机">9.8.1.1 PWM驱动舵机</h5>
+<ul>
+<li>
+<p><strong>STM32F103与舵机连接电路图</strong>
+<a href="#R-image-f12a1bd74576f969caa6f4cba50dc921" class="lightbox-link"><img alt="STM32F103与舵机连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103%E4%B8%8E%E8%88%B5%E6%9C%BA%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-f12a1bd74576f969caa6f4cba50dc921"><img alt="STM32F103与舵机连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103%E4%B8%8E%E8%88%B5%E6%9C%BA%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>1.复制 4-1 OLED显示屏 改名 6-4 PWM驱动舵机</p>
+</li>
+<li>
+<p>2.在6-4 PWM驱动舵机文件中的Hardware文件中创建PWM.c和PWM.h文件,Servo.c和Servo.h文件，控制舵机的初始化和角度设置</p>
+</li>
+<li>
+<p><strong>PWM.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片寄存器定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  初始化PWM输出（用于驱动舵机）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   配置TIM2定时器的通道2，输出特定频率和脉冲宽度的PWM信号
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 使能TIM2定时器时钟（TIM2挂载在APB1总线，默认时钟72MHz）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_TIM2, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 使能GPIOA时钟（舵机信号线连接PA1，属于GPIOA）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 配置PA1为PWM输出模式（复用推挽输出）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitTypeDef GPIO_InitStructure;                  <span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_AF_PP;       <span style="color:#75715e">// 模式：复用推挽输出（由定时器控制引脚电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_1;             <span style="color:#75715e">// 引脚：PA1（对应TIM2的CH2通道）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;     <span style="color:#75715e">// 速度：50MHz（高速输出，保证PWM波形稳定）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);                <span style="color:#75715e">// 初始化GPIOA
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 4. 配置TIM2定时器时钟源为内部时钟（默认即为内部时钟，此句可省略，仅作显式说明）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_InternalClockConfig</span>(TIM2);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 5. 配置TIM2时基参数（决定PWM周期）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;    <span style="color:#75715e">// 定义时基初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_ClockDivision <span style="color:#f92672">=</span> TIM_CKD_DIV1;  <span style="color:#75715e">// 时钟分频：不分频（定时器时钟=APB1时钟）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_CounterMode <span style="color:#f92672">=</span> TIM_CounterMode_Up;  <span style="color:#75715e">// 计数模式：向上计数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_Period <span style="color:#f92672">=</span> <span style="color:#ae81ff">20000</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>;     <span style="color:#75715e">// 自动重装载值（ARR）：19999
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 作用：决定计数最大值，与PSC共同决定PWM周期
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 计算：72MHz / (72) = 1MHz（定时器计数频率）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">//       20000 / 1MHz = 20ms（PWM周期，舵机标准周期）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_Prescaler <span style="color:#f92672">=</span> <span style="color:#ae81ff">72</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>;      <span style="color:#75715e">// 预分频系数（PSC）：71
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 作用：对APB1时钟（72MHz）分频，得到1MHz计数频率
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_RepetitionCounter <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;   <span style="color:#75715e">// 重复计数器：0（仅高级定时器使用，此处无效）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_TimeBaseInit</span>(TIM2, <span style="color:#f92672">&amp;</span>TIM_TimeBaseInitStructure);    <span style="color:#75715e">// 初始化TIM2时基参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 6. 配置TIM2通道2为PWM模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitTypeDef TIM_OCInitStructure;                <span style="color:#75715e">// 定义输出比较初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_OCStructInit</span>(<span style="color:#f92672">&amp;</span>TIM_OCInitStructure);               <span style="color:#75715e">// 初始化结构体为默认值（避免未配置参数出错）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_OCMode <span style="color:#f92672">=</span> TIM_OCMode_PWM1;     <span style="color:#75715e">// 输出比较模式：PWM模式1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 规则：计数器值 &lt; 比较值时，输出有效电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_OCPolarity <span style="color:#f92672">=</span> TIM_OCPolarity_High;  <span style="color:#75715e">// 输出极性：高电平有效（脉冲为高电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_OutputState <span style="color:#f92672">=</span> TIM_OutputState_Enable;  <span style="color:#75715e">// 输出使能：允许PWM信号输出
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_Pulse <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;                    <span style="color:#75715e">// 初始比较值（CCR）：0（初始无脉冲输出）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_OC2Init</span>(TIM2, <span style="color:#f92672">&amp;</span>TIM_OCInitStructure);              <span style="color:#75715e">// 初始化TIM2通道2（CH2，对应PA1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 7. 使能TIM2定时器（开始计数，输出PWM信号）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_Cmd</span>(TIM2, ENABLE);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  设置TIM2通道2的PWM比较值（控制脉冲宽度）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  Compare：比较值（单位：us，范围500~2500，对应舵机0~180°）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_SetCompare2</span>(<span style="color:#66d9ef">uint16_t</span> Compare)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">TIM_SetCompare2</span>(TIM2, Compare);  <span style="color:#75715e">// 调用库函数更新TIM2通道2的比较值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                 <span style="color:#75715e">// 比较值决定高电平脉冲宽度：脉冲宽度 = Compare * 1us
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}</span></span></code></pre></div>
+<ul>
+<li><strong>PWM.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __PWM_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __PWM_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_Init</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_SetCompare2</span>(<span style="color:#66d9ef">uint16_t</span> Compare);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li><strong>Servo.c</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片寄存器定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;PWM.h&#34;                        // 包含PWM控制函数（底层依赖）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  舵机初始化函数（封装PWM初始化，对外提供统一接口）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Servo_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">PWM_Init</span>();  <span style="color:#75715e">// 舵机依赖PWM信号驱动，因此初始化舵机即初始化对应的PWM
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  设置舵机目标角度（将角度转换为对应PWM脉冲宽度）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  Angle：目标角度（范围0~180°，超出范围可能导致舵机损坏）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   舵机控制原理：通过20ms周期内的高电平脉冲宽度决定角度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *         - 0.5ms（500us）脉冲宽度 → 0°
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *         - 2.5ms（2500us）脉冲宽度 → 180°
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *         - 线性关系：脉冲宽度 = (Angle/180)*2000 + 500
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Servo_setAngle</span>(<span style="color:#66d9ef">float</span> Angle)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 将角度转换为PWM比较值（500~2500us）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// 公式推导：(180°对应2000us差值) → 每度对应2000/180 us，基础值500us
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">PWM_SetCompare2</span>(Angle <span style="color:#f92672">/</span> <span style="color:#ae81ff">180</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">2000</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>Servo.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __SERVO_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __SERVO_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Servo_Init</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Servo_setAngle</span>(<span style="color:#66d9ef">float</span> Angle);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<p>3.在6-4 PWM驱动舵机文件中的User文件中的main.c中编写按键控制舵机转动角度</p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片寄存器定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                      // 延时函数库（本例未直接使用，预留）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                       // OLED显示屏驱动库（用于显示当前角度）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Servo.h&#34;                      // 舵机控制相关函数声明</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Key.h&#34;                        // 按键输入相关函数声明</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint8_t</span> KeyNum;                         <span style="color:#75715e">// 存储按键编号（用于判断哪个按键被按下）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">float</span> Angle;                            <span style="color:#75715e">// 存储舵机目标角度（范围0~180°）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();                         <span style="color:#75715e">// 初始化OLED显示屏（用于显示角度信息）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">Servo_Init</span>();                        <span style="color:#75715e">// 初始化舵机（本质是初始化PWM输出）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">Key_Init</span>();                          <span style="color:#75715e">// 初始化按键（用于控制舵机角度切换）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Servo_setAngle</span>(<span style="color:#ae81ff">90</span>);                  <span style="color:#75715e">// 舵机初始角度设为90°（中间位置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Angle:&#34;</span>);     <span style="color:#75715e">// 在OLED第1行第1列显示&#34;Angle:&#34;字符串（提示信息）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)                             <span style="color:#75715e">// 主循环（程序核心逻辑在此反复执行）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		KeyNum <span style="color:#f92672">=</span> <span style="color:#a6e22e">Key_GetNum</span>();           <span style="color:#75715e">// 获取按键编号（无按键按下时返回0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 若按键1被按下（假设Key_GetNum()返回1表示按键1触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#66d9ef">if</span>	(KeyNum <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>		{
+</span></span><span style="display:flex;"><span>		  Angle <span style="color:#f92672">+=</span> <span style="color:#ae81ff">30</span>;                    <span style="color:#75715e">// 角度增加30°
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		  <span style="color:#66d9ef">if</span>(Angle <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">180</span>)                 <span style="color:#75715e">// 若角度超过180°（舵机最大角度）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		  {
+</span></span><span style="display:flex;"><span>			Angle <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;                    <span style="color:#75715e">// 重置角度为0°（循环切换）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		  }
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Servo_setAngle</span>(Angle);            <span style="color:#75715e">// 根据目标角度更新舵机位置
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">7</span>, Angle ,<span style="color:#ae81ff">3</span>);     <span style="color:#75715e">// 在OLED第1行第7列显示角度值（3位数字）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h4 id="982-直流电机与tb6612驱动">9.8.2 直流电机与TB6612驱动</h4>
+<ul>
+<li>
+<p><strong>直流电机与TB6612芯片实物图</strong>
+<a href="#R-image-140e966a5a67185cba89869bba4fa73e" class="lightbox-link"><img alt="TB6612芯片实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E7%9B%B4%E6%B5%81%E7%82%B9%E5%87%BB%E5%8F%8A%E9%A9%B1%E5%8A%A8%E7%AE%80%E4%BB%8B.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-140e966a5a67185cba89869bba4fa73e"><img alt="TB6612芯片实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E7%9B%B4%E6%B5%81%E7%82%B9%E5%87%BB%E5%8F%8A%E9%A9%B1%E5%8A%A8%E7%AE%80%E4%BB%8B.png"></a></p>
+</li>
+<li>
+<p><strong>直流电机</strong>：需双向驱动（正转/反转），GPIO无法直接驱动，需TB6612芯片。</p>
+</li>
+<li>
+<p><strong>TB6612</strong>：双路H桥驱动，支持2个电机，通过PWM控制转速，IO口控制方向。</p>
+</li>
+<li>
+<p><strong>TB6612引脚图</strong>
+<a href="#R-image-fb3e35afdc58a873dd2787a409745279" class="lightbox-link"><img alt="TB6612引脚图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E7%94%B5%E6%9C%BA%E5%BC%95%E8%84%9A%E4%BB%8B%E7%BB%8D.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-fb3e35afdc58a873dd2787a409745279"><img alt="TB6612引脚图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E7%94%B5%E6%9C%BA%E5%BC%95%E8%84%9A%E4%BB%8B%E7%BB%8D.png"></a></p>
+</li>
+<li>
+<p><strong>TB6612引脚定义（上方表格）</strong></p>
+</li>
+<li>
+<p>该模块支持<strong>2路独立直流电机</strong>控制，引脚分为3类：</p>
+</li>
+</ul>
+<ol>
+<li>
+<p><strong>电源类引脚</strong></p>
+<ul>
+<li>VM：电机驱动电压输入端（4.5-10V），给电机提供动力电源；</li>
+<li>VCC：逻辑电路电压输入端（2.7-5.5V），给模块控制芯片供电；</li>
+<li>GND：电源地端，是VM、VCC的公共参考地。</li>
+</ul>
+</li>
+<li>
+<p><strong>控制类引脚</strong></p>
+<ul>
+<li>STBY：工作/待机控制端（高电平=正常工作；低电平=待机，电机无输出）；</li>
+<li>PWMA/PWMB：PWM信号输入端（对应1路/2路电机），输入PWM信号控制电机转速；</li>
+<li>AIN1/AIN2：1路电机控制模式端；BIN1/BIN2：2路电机控制模式端（通过电平组合选择电机状态）。</li>
+</ul>
+</li>
+<li>
+<p><strong>输出类引脚</strong></p>
+<ul>
+<li>AO1/AO2：1路电机驱动输出端（接1路电机的两端）；</li>
+<li>BO1/BO2：2路电机驱动输出端（接2路电机的两端）。</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>TB6612控制模式表（下方表格）</strong>
+表格中IM1/IM2对应<strong>AIN1/AIN2（1路）或BIN1/BIN2（2路）</strong>，O1/O2对应<strong>AO1/AO2（1路）或BO1/BO2（2路）</strong>，不同输入组合对应电机状态：</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th>输入组合（IM1/IM2/PWM/STBY）</th>
+          <th>输出（O1/O2）</th>
+          <th>模式状态</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>H/H / H/L / H</td>
+          <td>L/L</td>
+          <td>制动</td>
+          <td>电机两端短接，快速停转</td>
+      </tr>
+      <tr>
+          <td>L/H / H / H</td>
+          <td>H/L</td>
+          <td>反转</td>
+          <td>电机反向转动（转速由PWM占空比决定）</td>
+      </tr>
+      <tr>
+          <td>L/H / L / H</td>
+          <td>L/L</td>
+          <td>制动</td>
+          <td>同第一行，属于制动状态</td>
+      </tr>
+      <tr>
+          <td>H/L / H / H</td>
+          <td>L/H</td>
+          <td>正转</td>
+          <td>电机正向转动（转速由PWM占空比决定）</td>
+      </tr>
+      <tr>
+          <td>H/L / L / H</td>
+          <td>L/L</td>
+          <td>制动</td>
+          <td>同第一行，属于制动状态</td>
+      </tr>
+      <tr>
+          <td>L/L / H / H</td>
+          <td>H/OFF</td>
+          <td>停止</td>
+          <td>电机无驱动电压，自由停转</td>
+      </tr>
+      <tr>
+          <td>任意 / 任意 / 任意 / L</td>
+          <td>OFF/OFF</td>
+          <td>待机</td>
+          <td>模块休眠，电机无输出</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li>
+<p><strong>TB6612与STM32、直流电机连接模拟电路图</strong>
+<a href="#R-image-d4a0db718051e3a550bcacea5116db4d" class="lightbox-link"><img alt="TB6612与STM32、直流电机连接模拟电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E7%94%B5%E6%9C%BA%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-d4a0db718051e3a550bcacea5116db4d"><img alt="TB6612与STM32、直流电机连接模拟电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E7%94%B5%E6%9C%BA%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png"></a></p>
+</li>
+<li>
+<p><strong>TB6612与STM32、直流电机连接模拟电路图</strong>：TB6612的VM接5V电机电源，VCC接3.3V，GND共地；PWM1/PWM2接TIM输出（如PA0/PA1），AIN1/AIN2/ BIN1/BIN2接GPIO（控制方向）。</p>
+</li>
+</ul>
+<h4 id="9821-pwm驱动直流电机">9.8.2.1 PWM驱动直流电机</h4>
+<ul>
+<li>
+<p><strong>STM32F103与直流电机连接电路图</strong>
+<a href="#R-image-0ad1da5e75d42e61d09542876466e406" class="lightbox-link"><img alt="STM32F103与直流电机连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103%E4%B8%8E%E7%9B%B4%E6%B5%81%E7%94%B5%E6%9C%BA%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-0ad1da5e75d42e61d09542876466e406"><img alt="STM32F103与直流电机连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103%E4%B8%8E%E7%9B%B4%E6%B5%81%E7%94%B5%E6%9C%BA%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>1.复制 4-1 OLED显示屏 改名 6-5 PWM驱动直流电机</p>
+</li>
+<li>
+<p>2.在6-5 PWM驱动直流电机文件中的Hardware文件中创建PWM.c和PWM.h文件,Motor.c和Motor.h文件，控制直流电机的初始化和速度设置</p>
+</li>
+<li>
+<p><strong>PWM.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片寄存器定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  初始化PWM输出（用于驱动直流电机）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   配置TIM2定时器的通道3，输出可调占空比的PWM信号，控制电机转速
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 使能TIM2定时器时钟（TIM2挂载在APB1总线，默认时钟72MHz）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_TIM2, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 使能GPIOA时钟（PWM信号通过PA2输出，属于GPIOA）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 配置PA2为PWM输出模式（复用推挽输出）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitTypeDef GPIO_InitStructure;                  <span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_AF_PP;       <span style="color:#75715e">// 模式：复用推挽输出（由定时器控制引脚电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_2;             <span style="color:#75715e">// 引脚：PA2（对应TIM2的CH3通道）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;     <span style="color:#75715e">// 速度：50MHz（保证PWM波形切换速度）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);                <span style="color:#75715e">// 初始化GPIOA
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 4. 配置TIM2定时器时钟源为内部时钟（默认即为内部时钟，显式声明便于理解）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_InternalClockConfig</span>(TIM2);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 5. 配置TIM2时基参数（决定PWM频率和分辨率）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;    <span style="color:#75715e">// 定义时基初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_ClockDivision <span style="color:#f92672">=</span> TIM_CKD_DIV1;  <span style="color:#75715e">// 时钟分频：不分频
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_CounterMode <span style="color:#f92672">=</span> TIM_CounterMode_Up;  <span style="color:#75715e">// 计数模式：向上计数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_Period <span style="color:#f92672">=</span> <span style="color:#ae81ff">100</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>;       <span style="color:#75715e">// 自动重装载值（ARR）：99
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 作用：决定PWM分辨率（0~99对应0%~100%占空比）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_Prescaler <span style="color:#f92672">=</span> <span style="color:#ae81ff">36</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>;      <span style="color:#75715e">// 预分频系数（PSC）：35
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 计算：72MHz / 36 = 2MHz（定时器计数频率）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">//       周期 = (99+1) / 2MHz = 50us → 频率20kHz
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">//       20kHz为电机驱动常用频率（高于人耳可听范围，无噪音）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_TimeBaseInitStructure.TIM_RepetitionCounter <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;   <span style="color:#75715e">// 重复计数器：0（仅高级定时器使用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_TimeBaseInit</span>(TIM2, <span style="color:#f92672">&amp;</span>TIM_TimeBaseInitStructure);    <span style="color:#75715e">// 初始化TIM2时基参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 6. 配置TIM2通道3为PWM模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitTypeDef TIM_OCInitStructure;                <span style="color:#75715e">// 定义输出比较初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_OCStructInit</span>(<span style="color:#f92672">&amp;</span>TIM_OCInitStructure);               <span style="color:#75715e">// 初始化结构体为默认值（避免未配置参数错误）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_OCMode <span style="color:#f92672">=</span> TIM_OCMode_PWM1;     <span style="color:#75715e">// 输出比较模式：PWM模式1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                                       <span style="color:#75715e">// 规则：计数器值 &lt; 比较值时，输出有效电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_OCPolarity <span style="color:#f92672">=</span> TIM_OCPolarity_High;  <span style="color:#75715e">// 输出极性：高电平有效
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_OutputState <span style="color:#f92672">=</span> TIM_OutputState_Enable;  <span style="color:#75715e">// 输出使能：允许PWM信号输出
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	TIM_OCInitStructure.TIM_Pulse <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;                    <span style="color:#75715e">// 初始比较值（CCR）：0（初始电机不转）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_OC3Init</span>(TIM2, <span style="color:#f92672">&amp;</span>TIM_OCInitStructure);              <span style="color:#75715e">// 初始化TIM2通道3（CH3，对应PA2）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 7. 使能TIM2定时器（开始计数，输出PWM信号）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">TIM_Cmd</span>(TIM2, ENABLE);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  设置TIM2通道3的PWM比较值（控制占空比）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  Compare：比较值（范围0~100，对应占空比0%~100%）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_SetCompare3</span>(<span style="color:#66d9ef">uint16_t</span> Compare)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">TIM_SetCompare3</span>(TIM2, Compare);  <span style="color:#75715e">// 调用库函数更新TIM2通道3的比较值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	                                 <span style="color:#75715e">// 占空比 = Compare / 100（因ARR=99，总计数100）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}</span></span></code></pre></div>
+<ul>
+<li><strong>PWM.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __PWM_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __PWM_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片寄存器定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_Init</span>(<span style="color:#66d9ef">void</span>);                    <span style="color:#75715e">// PWM初始化函数声明（配置TIM2通道3为PWM输出）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">PWM_SetCompare3</span>(<span style="color:#66d9ef">uint16_t</span> Compare); <span style="color:#75715e">// 设置TIM2通道3占空比的函数声明（范围0~100）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li><strong>Motor.c</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片寄存器定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;PWM.h&#34;                        // 包含PWM控制函数（用于调节转速）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  电机初始化函数（配置方向控制引脚和PWM）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   电机需要2个方向控制引脚（控制正反转）和1个PWM引脚（控制转速）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Motor_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 使能GPIOA时钟（方向控制引脚PA4、PA5属于GPIOA）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 配置PA4、PA5为普通推挽输出（用于控制电机方向）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitTypeDef GPIO_InitStructure;                  <span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_Out_PP;      <span style="color:#75715e">// 模式：通用推挽输出（直接控制电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_4 <span style="color:#f92672">|</span> GPIO_Pin_5;  <span style="color:#75715e">// 引脚：PA4和PA5（方向控制引脚）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;     <span style="color:#75715e">// 速度：50MHz（保证电平切换速度）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);                <span style="color:#75715e">// 初始化GPIOA	
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 初始化PWM（复用PA2输出PWM信号，控制电机转速）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">PWM_Init</span>();
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  设置电机速度（含方向和转速控制）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  Speed：速度值（范围-100~100）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *         - 正值：正转，绝对值为占空比（0~100）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *         - 负值：反转，绝对值为占空比（0~100）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   电机方向通过PA4和PA5的高低电平组合控制：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *         - 正转：PA4=高，PA5=低
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *         - 反转：PA4=低，PA5=高
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Motor_SetSpeed</span>(<span style="color:#66d9ef">int8_t</span> Speed)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">if</span>(Speed <span style="color:#f92672">&gt;=</span> <span style="color:#ae81ff">0</span>)  <span style="color:#75715e">// 正转（速度为非负值）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_4);   <span style="color:#75715e">// PA4置高电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_5); <span style="color:#75715e">// PA5置低电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">PWM_SetCompare3</span>(Speed);            <span style="color:#75715e">// PWM占空比设为Speed（0~100）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">else</span>  <span style="color:#75715e">// 反转（速度为负值）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_5);   <span style="color:#75715e">// PA5置高电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_4); <span style="color:#75715e">// PA4置低电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">PWM_SetCompare3</span>(<span style="color:#f92672">-</span>Speed);           <span style="color:#75715e">// 取绝对值作为占空比（0~100）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>Motor.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __MOTOR_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __MOTOR_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片寄存器定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Motor_Init</span>(<span style="color:#66d9ef">void</span>);                  <span style="color:#75715e">// 电机初始化函数声明（配置方向控制引脚和PWM）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Motor_SetSpeed</span>(<span style="color:#66d9ef">int8_t</span> Speed);     <span style="color:#75715e">// 设置电机速度（含方向和转速控制）的函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<p>3.在6-5 PWM驱动直流电机文件中的User文件中的main.c中编写按键控制直流电机速度和方向</p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片寄存器定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                      // 延时函数库（预留，用于可能的延时需求）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                       // OLED显示屏驱动库（用于显示当前速度）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Motor.h&#34;                      // 电机控制相关函数声明</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Key.h&#34;                        // 按键输入相关函数声明</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint8_t</span> Key_Num;                        <span style="color:#75715e">// 存储按键编号（判断哪个按键被按下）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">int8_t</span> Speed;                           <span style="color:#75715e">// 存储电机速度（范围-100~100，正负表示方向，绝对值表示速度大小）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();                         <span style="color:#75715e">// 初始化OLED显示屏（用于显示速度信息）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">Motor_Init</span>();                        <span style="color:#75715e">// 初始化电机（包含PWM和方向控制引脚配置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">Key_Init</span>();                          <span style="color:#75715e">// 初始化按键（用于控制电机速度和方向）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Speed:&#34;</span>);     <span style="color:#75715e">// 在OLED第1行第1列显示&#34;Speed:&#34;字符串（提示信息）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)                             <span style="color:#75715e">// 主循环（程序核心逻辑在此反复执行）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		Key_Num <span style="color:#f92672">=</span> <span style="color:#a6e22e">Key_GetNum</span>();          <span style="color:#75715e">// 获取按键编号（无按键按下时返回0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 若按键1被按下（假设Key_GetNum()返回1表示按键1触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#66d9ef">if</span>(Key_Num <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>		{
+</span></span><span style="display:flex;"><span>			Speed <span style="color:#f92672">+=</span> <span style="color:#ae81ff">20</span>;                 <span style="color:#75715e">// 速度增加20（每次按键增速20）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>			<span style="color:#66d9ef">if</span>(Speed <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">100</span>)              <span style="color:#75715e">// 若速度超过最大值100
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>			{
+</span></span><span style="display:flex;"><span>				Speed <span style="color:#f92672">=</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">100</span>;            <span style="color:#75715e">// 重置为-100（切换方向并设为最大反向速度）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>			}			
+</span></span><span style="display:flex;"><span>		}
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Motor_SetSpeed</span>(Speed);           <span style="color:#75715e">// 根据目标速度控制电机（含方向和PWM占空比）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowSignedNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">7</span>, Speed, <span style="color:#ae81ff">3</span>);  <span style="color:#75715e">// 在OLED第1行第7列显示带符号速度值（3位数字）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu">
+            <li class="parent alwaysopen " data-nav-url="/thirdphase/stm32basics/index.html"><a class="padding" href="/thirdphase/stm32basics/index.html">STM32基础入门</a><ul id="R-subsections-d4763c37759b07c3391f88ab603c4762" class="collapsible-menu">
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html">一、课程基础准备</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">二、STM32核心基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">三、软件开发基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">四、GPIO通用输入输出口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html">五、C语言基础补充</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html">六、调试与显示模块</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">七、中断系统</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">八、定时器（TIM）</a></li>
+            <li class="active " data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">九、输出比较与PWM</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html">十、输入捕获（IC）与编码器接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">十一、模拟数字转换器（ADC）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html">十二、直接内存访问（DMA）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html">十三、通信接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">十四、RTC实时时钟</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">十五、PWR电源控制</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html">十六、WDG看门狗</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html">十七、FLASH闪存</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/scon/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html">总结</a></li></ul></li></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

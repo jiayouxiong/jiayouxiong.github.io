@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="四、GPIO通用输入输出口 4.1 GPIO简介 定义：General Purpose Input Output（通用输入输出口），STM32最基础的外设。
+核心特性：
+电平范围：0V~3.3V，部分引脚支持5V容忍。
+模式数量：8种输入/输出模式。
+功能：
+输出模式：可精准控制端口输出高低电平，核心用于驱动LED（实现亮灭、闪烁等状态控制）、控制蜂鸣器（小功率蜂鸣器可直接驱动，大功率蜂鸣器需外接三极管/继电器等驱动电路避免引脚过流损坏）；同时可通过软件精准调控电平时序，模拟I2C、SPI等通用通信协议及各类芯片特定控制协议的输出时序，实现与无硬件通信接口外设的数据交互。
+输入模式：可读取端口的高低电平状态或电压值，主要用于读取按键输入信号（识别按键按下、松开的电平变化状态）、采集光敏电阻模块、热敏电阻模块等外接模块的电平信号；还可配置为模拟输入模式配合ADC完成电压采集，以及接收外部设备模拟的通信协议数据，实现环境参数采集、人机交互、外设状态监测等多样化的信号读取需求。
+4.2 GPIO基本结构与位结构 GPIO端口基本结构框图：
+基本结构：按端口（GPIOA~G）分组，挂载于APB2时钟总线，每个端口含16个引脚，对应寄存器（配置寄存器、数据寄存器等）和驱动器。 GPIO引脚位结构框图：
+位结构：每个GPIO引脚独立可控，包含输入缓冲、输出驱动、复用功能切换、中断检测等模块。 4.3 GPIO 8种工作模式 模式名称 性质 特征 对应 STM32 标准库模式宏 浮空输入 数字输入 读取引脚电平，悬空时电平不确定（需外部上下拉）。 GPIO_Mode_IN_FLOATING 上拉输入 数字输入 内部接上拉电阻，悬空时默认高电平。 GPIO_Mode_IPU 下拉输入 数字输入 内部接下拉电阻，悬空时默认低电平。 GPIO_Mode_IPD 模拟输入 模拟输入 GPIO功能无效，引脚直接接入ADC（用于模拟信号采集）。 GPIO_Mode_AIN 开漏输出 数字输出 高电平为高阻态，低电平接VSS（需外部上拉电阻，支持线与）。 GPIO_Mode_OD 推挽输出 数字输出 高电平接VDD，低电平接VSS（直接驱动负载，无需外部电阻）。 GPIO_Mode_PP 复用开漏输出 数字输出 由片上外设（如I2C）控制，高电平高阻态，低电平接VSS。 GPIO_Mode_AF_OD 复用推挽输出 数字输出 由片上外设（如USART）控制，高电平接VDD，低电平接VSS。 GPIO_Mode_AF_PP 4.3.1 输入浮空/上拉/下拉配置">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="四、GPIO通用输入输出口 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="四、GPIO通用输入输出口 4.1 GPIO简介 定义：General Purpose Input Output（通用输入输出口），STM32最基础的外设。
+核心特性：
+电平范围：0V~3.3V，部分引脚支持5V容忍。
+模式数量：8种输入/输出模式。
+功能：
+输出模式：可精准控制端口输出高低电平，核心用于驱动LED（实现亮灭、闪烁等状态控制）、控制蜂鸣器（小功率蜂鸣器可直接驱动，大功率蜂鸣器需外接三极管/继电器等驱动电路避免引脚过流损坏）；同时可通过软件精准调控电平时序，模拟I2C、SPI等通用通信协议及各类芯片特定控制协议的输出时序，实现与无硬件通信接口外设的数据交互。
+输入模式：可读取端口的高低电平状态或电压值，主要用于读取按键输入信号（识别按键按下、松开的电平变化状态）、采集光敏电阻模块、热敏电阻模块等外接模块的电平信号；还可配置为模拟输入模式配合ADC完成电压采集，以及接收外部设备模拟的通信协议数据，实现环境参数采集、人机交互、外设状态监测等多样化的信号读取需求。
+4.2 GPIO基本结构与位结构 GPIO端口基本结构框图：
+基本结构：按端口（GPIOA~G）分组，挂载于APB2时钟总线，每个端口含16个引脚，对应寄存器（配置寄存器、数据寄存器等）和驱动器。 GPIO引脚位结构框图：
+位结构：每个GPIO引脚独立可控，包含输入缓冲、输出驱动、复用功能切换、中断检测等模块。 4.3 GPIO 8种工作模式 模式名称 性质 特征 对应 STM32 标准库模式宏 浮空输入 数字输入 读取引脚电平，悬空时电平不确定（需外部上下拉）。 GPIO_Mode_IN_FLOATING 上拉输入 数字输入 内部接上拉电阻，悬空时默认高电平。 GPIO_Mode_IPU 下拉输入 数字输入 内部接下拉电阻，悬空时默认低电平。 GPIO_Mode_IPD 模拟输入 模拟输入 GPIO功能无效，引脚直接接入ADC（用于模拟信号采集）。 GPIO_Mode_AIN 开漏输出 数字输出 高电平为高阻态，低电平接VSS（需外部上拉电阻，支持线与）。 GPIO_Mode_OD 推挽输出 数字输出 高电平接VDD，低电平接VSS（直接驱动负载，无需外部电阻）。 GPIO_Mode_PP 复用开漏输出 数字输出 由片上外设（如I2C）控制，高电平高阻态，低电平接VSS。 GPIO_Mode_AF_OD 复用推挽输出 数字输出 由片上外设（如USART）控制，高电平接VDD，低电平接VSS。 GPIO_Mode_AF_PP 4.3.1 输入浮空/上拉/下拉配置">
+    <meta property="og:url" content="https://jiayouxiong.github.io/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="四、GPIO通用输入输出口 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="四、GPIO通用输入输出口 4.1 GPIO简介 定义：General Purpose Input Output（通用输入输出口），STM32最基础的外设。
+核心特性：
+电平范围：0V~3.3V，部分引脚支持5V容忍。
+模式数量：8种输入/输出模式。
+功能：
+输出模式：可精准控制端口输出高低电平，核心用于驱动LED（实现亮灭、闪烁等状态控制）、控制蜂鸣器（小功率蜂鸣器可直接驱动，大功率蜂鸣器需外接三极管/继电器等驱动电路避免引脚过流损坏）；同时可通过软件精准调控电平时序，模拟I2C、SPI等通用通信协议及各类芯片特定控制协议的输出时序，实现与无硬件通信接口外设的数据交互。
+输入模式：可读取端口的高低电平状态或电压值，主要用于读取按键输入信号（识别按键按下、松开的电平变化状态）、采集光敏电阻模块、热敏电阻模块等外接模块的电平信号；还可配置为模拟输入模式配合ADC完成电压采集，以及接收外部设备模拟的通信协议数据，实现环境参数采集、人机交互、外设状态监测等多样化的信号读取需求。
+4.2 GPIO基本结构与位结构 GPIO端口基本结构框图：
+基本结构：按端口（GPIOA~G）分组，挂载于APB2时钟总线，每个端口含16个引脚，对应寄存器（配置寄存器、数据寄存器等）和驱动器。 GPIO引脚位结构框图：
+位结构：每个GPIO引脚独立可控，包含输入缓冲、输出驱动、复用功能切换、中断检测等模块。 4.3 GPIO 8种工作模式 模式名称 性质 特征 对应 STM32 标准库模式宏 浮空输入 数字输入 读取引脚电平，悬空时电平不确定（需外部上下拉）。 GPIO_Mode_IN_FLOATING 上拉输入 数字输入 内部接上拉电阻，悬空时默认高电平。 GPIO_Mode_IPU 下拉输入 数字输入 内部接下拉电阻，悬空时默认低电平。 GPIO_Mode_IPD 模拟输入 模拟输入 GPIO功能无效，引脚直接接入ADC（用于模拟信号采集）。 GPIO_Mode_AIN 开漏输出 数字输出 高电平为高阻态，低电平接VSS（需外部上拉电阻，支持线与）。 GPIO_Mode_OD 推挽输出 数字输出 高电平接VDD，低电平接VSS（直接驱动负载，无需外部电阻）。 GPIO_Mode_PP 复用开漏输出 数字输出 由片上外设（如I2C）控制，高电平高阻态，低电平接VSS。 GPIO_Mode_AF_OD 复用推挽输出 数字输出 由片上外设（如USART）控制，高电平接VDD，低电平接VSS。 GPIO_Mode_AF_PP 4.3.1 输入浮空/上拉/下拉配置">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="第三阶段：STM32">
+    <meta itemprop="name" content="四、GPIO通用输入输出口 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="四、GPIO通用输入输出口 4.1 GPIO简介 定义：General Purpose Input Output（通用输入输出口），STM32最基础的外设。
+核心特性：
+电平范围：0V~3.3V，部分引脚支持5V容忍。
+模式数量：8种输入/输出模式。
+功能：
+输出模式：可精准控制端口输出高低电平，核心用于驱动LED（实现亮灭、闪烁等状态控制）、控制蜂鸣器（小功率蜂鸣器可直接驱动，大功率蜂鸣器需外接三极管/继电器等驱动电路避免引脚过流损坏）；同时可通过软件精准调控电平时序，模拟I2C、SPI等通用通信协议及各类芯片特定控制协议的输出时序，实现与无硬件通信接口外设的数据交互。
+输入模式：可读取端口的高低电平状态或电压值，主要用于读取按键输入信号（识别按键按下、松开的电平变化状态）、采集光敏电阻模块、热敏电阻模块等外接模块的电平信号；还可配置为模拟输入模式配合ADC完成电压采集，以及接收外部设备模拟的通信协议数据，实现环境参数采集、人机交互、外设状态监测等多样化的信号读取需求。
+4.2 GPIO基本结构与位结构 GPIO端口基本结构框图：
+基本结构：按端口（GPIOA~G）分组，挂载于APB2时钟总线，每个端口含16个引脚，对应寄存器（配置寄存器、数据寄存器等）和驱动器。 GPIO引脚位结构框图：
+位结构：每个GPIO引脚独立可控，包含输入缓冲、输出驱动、复用功能切换、中断检测等模块。 4.3 GPIO 8种工作模式 模式名称 性质 特征 对应 STM32 标准库模式宏 浮空输入 数字输入 读取引脚电平，悬空时电平不确定（需外部上下拉）。 GPIO_Mode_IN_FLOATING 上拉输入 数字输入 内部接上拉电阻，悬空时默认高电平。 GPIO_Mode_IPU 下拉输入 数字输入 内部接下拉电阻，悬空时默认低电平。 GPIO_Mode_IPD 模拟输入 模拟输入 GPIO功能无效，引脚直接接入ADC（用于模拟信号采集）。 GPIO_Mode_AIN 开漏输出 数字输出 高电平为高阻态，低电平接VSS（需外部上拉电阻，支持线与）。 GPIO_Mode_OD 推挽输出 数字输出 高电平接VDD，低电平接VSS（直接驱动负载，无需外部电阻）。 GPIO_Mode_PP 复用开漏输出 数字输出 由片上外设（如I2C）控制，高电平高阻态，低电平接VSS。 GPIO_Mode_AF_OD 复用推挽输出 数字输出 由片上外设（如USART）控制，高电平接VDD，低电平接VSS。 GPIO_Mode_AF_PP 4.3.1 输入浮空/上拉/下拉配置">
+    <meta itemprop="wordCount" content="2677">
+    <title>四、GPIO通用输入输出口 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/thirdphase\/stm32basics\/stm32basicstiered\/s4gpio\/index.html';
+      window.relearn.relBasePath='..\/..\/..\/..';
+      window.relearn.relBaseUri='..\/..\/..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#四gpio通用输入输出口">四、GPIO通用输入输出口</a>
+      <ul>
+        <li><a href="#41-gpio简介">4.1 GPIO简介</a></li>
+        <li><a href="#42-gpio基本结构与位结构">4.2 GPIO基本结构与位结构</a></li>
+        <li><a href="#43-gpio-8种工作模式">4.3 GPIO 8种工作模式</a></li>
+        <li><a href="#44-gpio相关外设及硬件电路">4.4 GPIO相关外设及硬件电路</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/index.html"><span itemprop="name">第三阶段：STM32</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/stm32basics/index.html"><span itemprop="name">STM32基础入门</span></a><meta itemprop="position" content="3">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">四、GPIO通用输入输出口</span><meta itemprop="position" content="4"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html" title="三、软件开发基础 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html" title="五、C语言基础补充 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable thirdphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="四gpio通用输入输出口">四、GPIO通用输入输出口</h1>
+
+<h2 id="四gpio通用输入输出口">四、GPIO通用输入输出口</h2>
+<h3 id="41-gpio简介">4.1 GPIO简介</h3>
+<ul>
+<li>
+<p><strong>定义</strong>：<strong>General Purpose Input Output</strong>（通用输入输出口），STM32最基础的外设。</p>
+</li>
+<li>
+<p><strong>核心特性</strong>：</p>
+<ul>
+<li>
+<p><strong>电平范围</strong>：0V~3.3V，部分引脚支持<strong>5V容忍</strong>。</p>
+</li>
+<li>
+<p><strong>模式数量</strong>：<strong>8种</strong>输入/输出模式。</p>
+</li>
+<li>
+<p><strong>功能</strong>：</p>
+<ul>
+<li>
+<p><strong>输出模式</strong>：可精准<strong>控制端口输出高低电平</strong>，核心用于驱动<strong>LED</strong>（实现亮灭、闪烁等状态控制）、控制<strong>蜂鸣器</strong>（小功率蜂鸣器可直接驱动，大功率蜂鸣器需外接三极管/继电器等驱动电路避免引脚过流损坏）；同时可通过软件精准调控电平时序，模拟<strong>I2C、SPI</strong>等通用通信协议及各类芯片特定控制协议的<strong>输出时序</strong>，实现与无硬件通信接口外设的数据交互。</p>
+</li>
+<li>
+<p><strong>输入模式</strong>：可<strong>读取端口的高低电平状态或电压值</strong>，主要用于读取<strong>按键</strong>输入信号（识别按键按下、松开的电平变化状态）、<strong>采集光敏电阻模块、热敏电阻模块等外接模块的电平信号</strong>；还可配置为<strong>模拟输入模式</strong>配合<strong>ADC</strong>完成电压采集，以及<strong>接收外部设备模拟的通信协议数据</strong>，实现环境参数采集、人机交互、外设状态监测等多样化的信号读取需求。</p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="42-gpio基本结构与位结构">4.2 GPIO基本结构与位结构</h3>
+<p><strong>GPIO端口基本结构框图：</strong></p>
+<p><a href="#R-image-49d0935a5d6c2ffcbe4372c54fbe2a4f" class="lightbox-link"><img alt="GPIO端口基本结构框图" class="lazy lightbox figure-image" loading="lazy" src="/images/GPIO%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-49d0935a5d6c2ffcbe4372c54fbe2a4f"><img alt="GPIO端口基本结构框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/GPIO%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png"></a></p>
+<ul>
+<li><strong>基本结构</strong>：按端口（GPIOA~G）分组，<strong>挂载于APB2时钟总线</strong>，每个端口含16个引脚，对应寄存器（配置寄存器、数据寄存器等）和驱动器。</li>
+</ul>
+<p><strong>GPIO引脚位结构框图：</strong></p>
+<p><a href="#R-image-f8bee5d54611f380fb04b85e90f9b27e" class="lightbox-link"><img alt="GPIO引脚位结构框图" class="lazy lightbox figure-image" loading="lazy" src="/images/GPIO%E4%BD%8D%E7%BB%93%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-f8bee5d54611f380fb04b85e90f9b27e"><img alt="GPIO引脚位结构框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/GPIO%E4%BD%8D%E7%BB%93%E6%9E%84.png"></a></p>
+<ul>
+<li><strong>位结构</strong>：每个GPIO引脚独立可控，包含输入缓冲、输出驱动、复用功能切换、中断检测等模块。</li>
+</ul>
+<h3 id="43-gpio-8种工作模式">4.3 GPIO 8种工作模式</h3>
+<table>
+  <thead>
+      <tr>
+          <th><strong>模式名称</strong></th>
+          <th><strong>性质</strong></th>
+          <th><strong>特征</strong></th>
+          <th><strong>对应 STM32 标准库模式宏</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>浮空输入</td>
+          <td>数字输入</td>
+          <td>读取引脚电平，悬空时电平不确定（需外部上下拉）。</td>
+          <td><code>GPIO_Mode_IN_FLOATING</code></td>
+      </tr>
+      <tr>
+          <td>上拉输入</td>
+          <td>数字输入</td>
+          <td>内部接上拉电阻，悬空时默认高电平。</td>
+          <td><code>GPIO_Mode_IPU</code></td>
+      </tr>
+      <tr>
+          <td>下拉输入</td>
+          <td>数字输入</td>
+          <td>内部接下拉电阻，悬空时默认低电平。</td>
+          <td><code>GPIO_Mode_IPD</code></td>
+      </tr>
+      <tr>
+          <td>模拟输入</td>
+          <td>模拟输入</td>
+          <td>GPIO功能无效，引脚直接接入ADC（用于模拟信号采集）。</td>
+          <td><code>GPIO_Mode_AIN</code></td>
+      </tr>
+      <tr>
+          <td>开漏输出</td>
+          <td>数字输出</td>
+          <td>高电平为高阻态，低电平接VSS（需外部上拉电阻，支持线与）。</td>
+          <td><code>GPIO_Mode_OD</code></td>
+      </tr>
+      <tr>
+          <td>推挽输出</td>
+          <td>数字输出</td>
+          <td>高电平接VDD，低电平接VSS（直接驱动负载，无需外部电阻）。</td>
+          <td><code>GPIO_Mode_PP</code></td>
+      </tr>
+      <tr>
+          <td>复用开漏输出</td>
+          <td>数字输出</td>
+          <td>由片上外设（如I2C）控制，高电平高阻态，低电平接VSS。</td>
+          <td><code>GPIO_Mode_AF_OD</code></td>
+      </tr>
+      <tr>
+          <td>复用推挽输出</td>
+          <td>数字输出</td>
+          <td>由片上外设（如USART）控制，高电平接VDD，低电平接VSS。</td>
+          <td><code>GPIO_Mode_AF_PP</code></td>
+      </tr>
+  </tbody>
+</table>
+<h4 id="431-输入浮空上拉下拉配置">4.3.1 输入浮空/上拉/下拉配置</h4>
+<p><a href="#R-image-196ff7bb8aff2f7603007d1adb0d3b09" class="lightbox-link"><img alt="输入浮空/上拉/下拉配置电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%B5%AE%E7%A9%BA-%E4%B8%8A%E6%8B%89-%E4%B8%8B%E6%8B%89%E8%BE%93%E5%85%A5.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-196ff7bb8aff2f7603007d1adb0d3b09"><img alt="输入浮空/上拉/下拉配置电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%B5%AE%E7%A9%BA-%E4%B8%8A%E6%8B%89-%E4%B8%8B%E6%8B%89%E8%BE%93%E5%85%A5.png"></a></p>
+<p><strong>输入端口基本工作特性</strong></p>
+<ul>
+<li><strong>当I/O端口配置为输入时：</strong></li>
+<li>输出缓冲器被禁止</li>
+<li>施密特触发输入被激活</li>
+<li>根据输入配置(上拉，下拉或浮动)的不同，弱上拉和下拉电阻被连接</li>
+<li>出现在I/O脚上的数据在每个APB2时钟被采样到输入数据寄存器</li>
+<li>对输入数据寄存器的读访问可得到I/O状态</li>
+</ul>
+<p><strong>位结构输入浮空/上拉/下拉配置</strong></p>
+<ul>
+<li><strong>浮空输入</strong>：GPIO配置为输入模式，无上拉/下拉电阻。</li>
+<li><strong>上拉输入</strong>：GPIO配置为上拉输入模式，悬空时默认高电平。</li>
+<li><strong>下拉输入</strong>：GPIO配置为下拉输入模式，悬空时默认低电平。</li>
+</ul>
+<p><strong>1. 浮空输入（高阻输入）</strong></p>
+<ul>
+<li><strong>电路结构</strong>：上拉电阻的 “开 / 关” 和下拉电阻的 “开 / 关” 均处于断开状态，I/O 引脚内部无主动拉拽的电阻，呈现<strong>高阻抗悬浮状态</strong>。</li>
+<li><strong>工作原理</strong>：引脚电平完全由外部电路决定。由于内部输入阻抗极高，若外部无明确驱动电平，引脚电平会因电磁干扰等因素变得不稳定。</li>
+<li><strong>应用场景</strong>：仅当外部电路能提供稳定的电平驱动时使用，例如连接具有明确输出电平的传感器、通信模块（如 I2C 从设备的 SDA/SCL 引脚，需依赖总线电平规则）等。</li>
+</ul>
+<p><strong>2. 上拉输入</strong></p>
+<ul>
+<li><strong>电路结构</strong>：上拉电阻的 “开 / 关”闭合，下拉电阻的 “开 / 关”断开，I/O 引脚通过内部电阻连接到电源<strong>VDD（高电平端）</strong>。</li>
+<li><strong>工作原理</strong>：
+<ul>
+<li>若外部无驱动电平，引脚会被内部上拉电阻拉至VDD（高电平）；</li>
+<li>若外部电路提供低电平（如引脚接地），则引脚电平被拉至低电平。</li>
+</ul>
+</li>
+<li><strong>应用场景</strong>：典型用于按键检测（按键一端接地，另一端接 I/O 引脚；未按下时引脚为高电平，按下时为低电平），或需要 “高电平为默认状态” 的输入场景。</li>
+</ul>
+<p><strong>3. 下拉输入</strong></p>
+<ul>
+<li><strong>电路结构</strong>：下拉电阻的 “开 / 关”闭合，上拉电阻的 “开 / 关”断开，I/O 引脚通过内部电阻连接到地<strong>VSS（低电平端）</strong>。</li>
+<li><strong>工作原理</strong>：
+<ul>
+<li>若外部无驱动电平，引脚会被内部下拉电阻拉至VSS（低电平）；</li>
+<li>若外部电路提供高电平（如引脚接VDD），则引脚电平被拉至高电平。</li>
+</ul>
+</li>
+<li><strong>应用场景</strong>：适用于需要 “低电平为默认状态” 的输入场景，例如检测外部设备的高电平触发信号。</li>
+</ul>
+<h5 id="4311-模块功能解析">4.3.1.1 模块功能解析</h5>
+<p><strong>1. 寄存器组（左侧）</strong></p>
+<ul>
+<li><strong>位置清除寄存器</strong>：接收 “写入” 操作，用于配置 I/O 引脚的功能（如输入 / 输出方向、上拉 / 下拉使能等）（<strong>无效</strong>）高十六位进行位清除，低十六位进行位设置。</li>
+<li><strong>输出数据寄存器</strong>：处理 “读 / 写” 操作，存储待输出的电平数据，控制 I/O 引脚的输出状态（<strong>无效</strong>）。</li>
+<li><strong>输入数据寄存器</strong>：存储从 I/O 引脚输入的电平数据，供 “读出” 操作获取。</li>
+</ul>
+<p><strong>2. 输入处理模块（虚线框内）</strong></p>
+<ul>
+<li><strong>施密特触发器</strong>：对输入信号进行整形，将外部模拟 / 不规则电平转换为芯片内部可识别的数字逻辑电平（高 / 低）。</li>
+<li><strong>上拉 / 下拉电阻及开关</strong>：通过 “开 / 关” 状态切换，实现浮空、上拉、下拉三种输入模式（前文已详细分析）。</li>
+</ul>
+<p><strong>3. I/O 引脚及保护电路（右侧）</strong></p>
+<ul>
+<li><strong>I/O 引脚</strong>：芯片与外部电路的接口，负责输入 / 输出电平信号。</li>
+<li><strong>保护二极管</strong>：两个二极管分别连接VDD（或VDD_FT）和VSS，当引脚电平<strong>高于VDD或低于VSS</strong>时，二极管导通，将过压 / 欠压箝位，保护内部电路。</li>
+</ul>
+<h5 id="4312-信号流向分析">4.3.1.2 信号流向分析</h5>
+<p><strong>1. 输入流程</strong>
+外部信号 → I/O 引脚 → 保护二极管 → （根据上拉 / 下拉配置确定电平）→ 施密特触发器整形 → 输入数据寄存器 → “读出” 操作获取数据。</p>
+<h5 id="4313-信号流向分析特殊标注说明">4.3.1.3 信号流向分析特殊标注说明</h5>
+<p><strong>图中注释 “(1) VDD_FT 对 5 伏容忍 I/O 脚是特殊的，它与 VDD 不同”：</strong></p>
+<ul>
+<li>这是为了让芯片兼容 5V 电平的外部设备。普通 I/O 脚由VDD供电，而 “<strong>5 伏容忍 I/O 脚</strong>” 通过VDD_FT适配 5V 电压，避免芯片因电平不匹配被损坏。</li>
+<li>综上，该电路通过寄存器组、输入整形模块、上拉 / 下拉控制、保护电路的协同工作，实现了 I/O 引脚的 “<strong>输入 / 输出灵活配置</strong>”“<strong>电平安全防护</strong>” 和 “<strong>信号可靠传输</strong>”。</li>
+</ul>
+<h4 id="432-模拟输入配置">4.3.2 模拟输入配置</h4>
+<p><a href="#R-image-7bb55b54d60ce93afd204e986c39bb8b" class="lightbox-link"><img alt="模拟输入配置电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%A8%A1%E6%8B%9F%E8%BE%93%E5%85%A5.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-7bb55b54d60ce93afd204e986c39bb8b"><img alt="模拟输入配置电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%A8%A1%E6%8B%9F%E8%BE%93%E5%85%A5.png"></a></p>
+<p><strong>模拟输入端口基本工作特性</strong></p>
+<ul>
+<li><strong>当I/O端口配置为模拟输入配置时:</strong></li>
+<li>输出缓冲器被禁止</li>
+<li>禁止施密特触发输入，实现了每个模拟I/O引脚上的零消耗。施密特触发输出值被强置为'0'</li>
+<li>弱上拉和下拉电阻被禁止</li>
+<li>读取输入数据寄存器时数值为'0'</li>
+</ul>
+<h5 id="4321-模拟输入模式高阻抗详解">4.3.2.1 模拟输入模式（高阻抗）详解</h5>
+<ul>
+<li><strong>GPIO配置为模拟输入模式</strong>，引脚直接接入ADC（用于采集模拟信号）。</li>
+<li><strong>模拟输入的核心是保持高输入阻抗</strong>，以避免芯片对外部模拟信号产生 “<strong>负载效应</strong>”（即不额外分流、不改变信号电压），保证模拟信号的精度。结合电路：</li>
+<li><strong>施密特触器</strong>：处于 “<strong>关</strong>” 状态，数字整形功能禁用。因为模拟信号是连续电压，无需数字电平整形，关闭后可避免数字电路对模拟信号的干扰。</li>
+<li><strong>上拉 / 下拉电阻</strong>：无参与（电路中无上下拉开关动作），引脚内部呈现<strong>高阻抗悬浮状态</strong>。外部模拟信号可直接传输，不受内部电阻的拉拽影响。</li>
+<li><strong>应用场景</strong>：专为连接模拟传感器（如温度传感器、电压传感器）、模拟信号源（如信号发生器）设计，为片上模拟外设（如 ADC 模数转换器）提供纯净的模拟输入。</li>
+</ul>
+<h5 id="4322-整体电路图分析">4.3.2.2 整体电路图分析</h5>
+<p><strong>模块功能拆解</strong></p>
+<p><strong>1. 寄存器组：</strong></p>
+<ul>
+<li>「位置设置清除寄存器」：接收 “写入” 操作，配置 I/O 引脚的工作模式（此处配置为模拟输入）。</li>
+<li>「输出数据寄存器」：处理 “读 / 写” 操作，若为输出模式则存储电平数据；但模拟输入模式下，输出路径通常处于高阻，此模块暂不参与输入流程。</li>
+<li>「输入数据寄存器」：存储从模拟输入路径传来的信号数据，供 “读出” 操作获取。</li>
+</ul>
+<p><strong>2. 模拟输入路径</strong>
+外部模拟信号 → I/O 引脚 → 保护二极管（防过压 / 欠压） → 高阻输入通道（触发器关、无上下拉） → 进入片上外设（如 ADC 模数转换器） → 输入数据寄存器 → “读出” 操作。</p>
+<p><strong>3. 保护电路</strong>
+两个二极管分别连接VDD（或VDD_FT）和VSS，当引脚电平超过VDD或低于VSS时，二极管导通箝位，保护内部模拟 / 数字电路不被损坏。</p>
+<p><strong>4. 特殊标注（VDD_FT）：</strong>
+对 “<strong>5 伏兼容 I/O 脚</strong>”，VDD_FT是独立于VDD的电源，用于适配 5V 外部电平，避免芯片因电压不匹配受损。</p>
+<h5 id="4323-信号流向与设计逻辑">4.3.2.3 信号流向与设计逻辑</h5>
+<p><strong>1. 输入流程</strong>
+外部模拟信号以 “<strong>高阻抗</strong>” 方式直接进入片上模拟外设（如 ADC），经处理后存入片上外设，最终通过 “读出” 操作被系统获取。</p>
+<p><strong>2. 设计核心</strong>
+通过 “<strong>关闭数字触发器、禁用上下拉电阻</strong>” 实现纯模拟信号通路，确保模拟信号的电压精度，为后续模数转换（ADC）提供可靠输入。</p>
+<p>综上，该电路通过 “<strong>高阻设计 + 模块协同</strong>”，既实现了模拟信号的精准采集，又通过保护电路和电源适配保证了系统的稳定性，是单片机等芯片中 “<strong>模拟 - 数字</strong>” 信号交互的典型架构。</p>
+<h4 id="433-开漏推挽输出配置">4.3.3 开漏/推挽输出配置</h4>
+<p><a href="#R-image-9758c320f67b76797b5b4a263f06c875" class="lightbox-link"><img alt="开漏/推挽输出配置电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%BC%80%E6%BC%8F-%E6%8E%A8%E6%8C%BD%E8%BE%93%E5%87%BA.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-9758c320f67b76797b5b4a263f06c875"><img alt="开漏/推挽输出配置电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%BC%80%E6%BC%8F-%E6%8E%A8%E6%8C%BD%E8%BE%93%E5%87%BA.png"></a></p>
+<p><strong>开漏/推挽输出端口基本工作特性</strong></p>
+<ul>
+<li><strong>当I/O端口配置为输出时:</strong></li>
+<li>输出缓冲器被激活</li>
+<li>─ 开漏模式：输出寄存器上的’0’激活N-MOS，而输出寄存器上的’1’将端口置于高阻状态(PMOS从不被激活)。</li>
+<li>─ 推挽模式：输出寄存器上的’0’激活N-MOS，而输出寄存器上的’1’将激活P-MOS。</li>
+<li>施密特触发输入被激活</li>
+<li>弱上拉和下拉电阻被禁止</li>
+<li>出现在I/O脚上的数据在每个APB2时钟被采样到输入数据寄存器</li>
+<li>在开漏模式时，对输入数据寄存器的读访问可得到I/O状态（高电平为高阻态，低电平为低电平）。</li>
+<li>在推挽式模式时，对输出数据寄存器的读访问得到最后一次写的值。</li>
+</ul>
+<h5 id="4331-推挽输出模式">4.3.3.1 推挽输出模式</h5>
+<ul>
+<li><strong>推挽输出</strong>：GPIO配置为推挽输出模式，高电平接VDD，低电平接VSS（直接驱动负载，无需外部电阻）。</li>
+<li><strong>电路结构</strong>：由P-MOS 管（连接VDD）和N-MOS 管（连接VSS）组成互补结构，由 “输出控制” 模块协同驱动。</li>
+<li><strong>工作原理</strong>：
+<ul>
+<li>输出高电平时：P-MOS 导通，N-MOS 截止，电流从VDD经 P-MOS 流向 I/O 引脚，引脚输出高电平（接近VDD）。</li>
+<li>输出低电平时：N-MOS 导通，P-MOS 截止，电流从 I/O 引脚经 N-MOS 流向VSS，引脚输出低电平（接近VSS）。</li>
+</ul>
+</li>
+<li><strong>特点与应用</strong>：驱动能力强，可直接驱动中小负载（如 LED、小型继电器）；输出电平摆幅大（接近电源轨），适合高速数字信号传输（如普通 GPIO 输出）。</li>
+</ul>
+<h5 id="4332-开漏输出模式">4.3.3.2 开漏输出模式</h5>
+<ul>
+<li><strong>开漏输出</strong>：GPIO配置为开漏输出模式，高电平高阻态，低电平接VSS（需外部上拉电阻，支持线与）。</li>
+<li><strong>电路结构</strong>：P-MOS 管截止，仅 N-MOS 管工作，I/O 引脚需外接上拉电阻（图中未绘制，实际应用需外接VDD）。</li>
+<li><strong>工作原理</strong>：
+<ul>
+<li>输出低电平时：N-MOS 导通，I/O 引脚被拉至低电平（接近VSS）。</li>
+<li>输出高电平时：N-MOS 截止，I/O 引脚因外部上拉电阻（需外接）被拉至高电平（接近VDD）；若无上拉，引脚呈高阻态。</li>
+</ul>
+</li>
+<li><strong>特点与应用</strong>：支持 “线与” 逻辑（多个开漏输出引脚并联时，只要有一个输出低，总线就为低），常用于 I2C、SMBus 等总线通信；驱动能力由外部上拉电阻和负载决定，适合多设备总线场景。</li>
+</ul>
+<h5 id="4333-整个电路图分析">4.3.3.3 整个电路图分析</h5>
+<ol>
+<li><strong>模块功能拆解</strong></li>
+</ol>
+<ul>
+<li><strong>寄存器组</strong>：</li>
+<li>「位设置清除寄存器」：接收 “写入” 操作，配置 I/O 引脚的工作模式（推挽 / 开漏、输入 / 输出方向等）。</li>
+<li>「输出数据寄存器」：存储待输出的电平数据（高 / 低），是输出控制的 “数据源”。</li>
+<li>「输入数据寄存器」：存储 I/O 引脚的输入电平（支持 “读回” 功能，可验证输出或读取输入状态）。</li>
+<li><strong>施密特触发器</strong>：处于 “on” 状态，对数字信号进行整形，确保电平符合内部逻辑标准，同时参与 “读出” 路径的信号传输。</li>
+<li><strong>输出驱动器（P-MOS + N-MOS + 输出控制）</strong>：核心输出电路，通过 “输出控制” 模块切换 P-MOS 和 N-MOS 的导通状态，实现推挽或开漏输出。</li>
+<li><strong>I/O 引脚与保护电路</strong>：
+<ul>
+<li>I/O 引脚：芯片与外部的接口，承担输出（或输入）电平的功能。</li>
+<li>保护二极管：两个二极管分别钳位在VDD（或VDD_FT）和VSS，防止引脚电平过压（高于VDD）或欠压（低于VSS），保护内部电路。</li>
+<li>VDD_FT标注：为 “5 伏兼容 I/O 脚” 设计的特殊电源，与普通VDD区分，用于适配 5V 外部电平，避免芯片因电压不匹配损坏。</li>
+</ul>
+</li>
+</ul>
+<ol start="2">
+<li><strong>信号流向</strong></li>
+</ol>
+<ul>
+<li><strong>输出流程</strong>：
+<ul>
+<li>写入指令→位设置清除寄存器（配置输出模式）→输出数据寄存器（存储电平）→输出控制模块→驱动 P-MOS/N-MOS→I/O 引脚输出电平。</li>
+</ul>
+</li>
+<li><strong>读出流程</strong>：
+<ul>
+<li>I/O 引脚电平→施密特触发器整形→输入数据寄存器→读出操作获取数据（可用于验证输出或读取输入状态）。</li>
+</ul>
+</li>
+</ul>
+<ol start="3">
+<li><strong>设计逻辑</strong></li>
+</ol>
+<ul>
+<li>该电路通过 <strong>“寄存器配置 + MOS 管驱动 + 电平保护”</strong> 的架构，实现了：
+<ul>
+<li>输出模式的灵活切换（推挽 / 开漏）；</li>
+<li>信号的可靠传输（整形、大电流驱动）；</li>
+<li>硬件的安全防护（过压 / 欠压钳位）。</li>
+</ul>
+</li>
+<li>这是单片机等数字芯片 I/O 端口的典型输出电路设计，兼顾了功能灵活性、驱动能力和硬件可靠性。</li>
+</ul>
+<h4 id="434-复用开漏推挽输出配置">4.3.4 复用开漏/推挽输出配置</h4>
+<p><a href="#R-image-562f861ec8531ea4a11b96817c9ff2e9" class="lightbox-link"><img alt="复用开漏/推挽输出配置电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%A4%8D%E7%94%A8%E5%BC%80%E6%BC%8F-%E6%8E%A8%E6%8C%BD%E8%BE%93%E5%87%BA.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-562f861ec8531ea4a11b96817c9ff2e9"><img alt="复用开漏/推挽输出配置电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%A4%8D%E7%94%A8%E5%BC%80%E6%BC%8F-%E6%8E%A8%E6%8C%BD%E8%BE%93%E5%87%BA.png"></a></p>
+<p><strong>复用功能I/O端口基本工作特性：</strong></p>
+<ul>
+<li><strong>当I/O端口被配置为复用功能时：</strong></li>
+<li>输出缓冲器被打开：在开漏或推挽式配置中，<strong>输出缓冲器</strong> 被激活</li>
+<li>信号来源切换：内置外设的信号驱动输出缓冲器(复用功能输出)</li>
+<li>施密特触发输入激活：施密特触发器被激活，提高输入信号抗干扰能力</li>
+<li>上拉/下拉电阻状态：弱上拉和下拉电阻被禁止</li>
+<li>数据采样机制：在每个APB2时钟周期，出现在I/O脚上的数据被采样到输入数据寄存器</li>
+<li>开漏模式特性：开漏模式时，读输入数据寄存器时可得到I/O口状态</li>
+<li>推挽模式特性：在推挽模式时，读输出数据寄存器时可得到最后一次写的值</li>
+</ul>
+<h5 id="4341-复用开漏--推挽输出模式解析">4.3.4.1 复用开漏 / 推挽输出模式解析</h5>
+<ul>
+<li>“复用” 指 I/O 引脚可同时承担普通 GPIO 输出和片上外设功能输出（如 UART 的 TX、SPI 的 MOSI 等外设引脚），通过配置切换信号来源；“开漏 / 推挽” 是输出的驱动方式，与前文原理一致，核心差异是信号来源的复用性。</li>
+</ul>
+<ol>
+<li><strong>推挽输出（复用场景）</strong></li>
+</ol>
+<ul>
+<li><strong>复用推挽输出</strong>：GPIO配置为复用推挽输出模式，由片上外设（如USART）控制，高电平接VDD，低电平接VSS。</li>
+<li><strong>电路结构</strong>：P-MOS（接VDD）和 N-MOS（接VSS）互补工作，由 “输出控制” 模块驱动。</li>
+<li><strong>信号来源</strong>：可选择普通输出数据寄存器（GPIO 模式）或片上外设的复用功能输出（如 UART 发送数据）。</li>
+<li><strong>工作原理</strong>：
+<ul>
+<li>输出高电平时，P-MOS 导通、N-MOS 截止，引脚输出接近VDD的高电平；</li>
+<li>输出低电平时，N-MOS 导通、P-MOS 截止，引脚输出接近VSS的低电平。</li>
+</ul>
+</li>
+<li>应用：驱动能力强，适用于外设高速数据传输（如 SPI 时钟线）或普通 GPIO 大负载驱动。</li>
+</ul>
+<ol start="2">
+<li><strong>开漏输出（复用场景）</strong>
+<ul>
+<li><strong>复用开漏输出</strong>：GPIO配置为复用开漏输出模式，由片上外设（如I2C）控制，高电平高阻态，低电平接VSS。</li>
+<li><strong>电路结构</strong>：P-MOS 截止，仅 N-MOS 工作，需外接上拉电阻（图中未绘，实际需外接VDD）。</li>
+<li><strong>信号来源</strong>：同样可选择普通输出数据寄存器或片上外设的复用功能输出。</li>
+<li><strong>工作原理</strong>：
+<ul>
+<li>输出低电平时，N-MOS 导通，引脚拉至接近VSS的低电平；</li>
+<li>输出高电平时，N-MOS 截止，引脚由外部上拉电阻拉至接近VDD的高电平（无上拉则呈高阻）。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>应用</strong>：支持 “线与” 逻辑，适用于外设总线通信（如 I2C 的 SDA/SCL 引脚复用）。</li>
+</ul>
+<h5 id="4342-整个电路图分析">4.3.4.2 整个电路图分析</h5>
+<ol>
+<li><strong>模块功能拆解</strong></li>
+</ol>
+<ul>
+<li><strong>寄存器组</strong>：
+<ul>
+<li>「位设置清除寄存器」：接收 “写入” 操作，配置引脚的工作模式（复用功能、开漏 / 推挽、输入 / 输出方向等）。</li>
+<li>「输出数据寄存器」：存储普通 GPIO 输出的电平数据，是 GPIO 模式下的数据源。</li>
+<li>「输入数据寄存器」：存储 I/O 引脚的电平数据，支持 “读回” 功能（验证输出或读取输入状态）。</li>
+</ul>
+</li>
+<li><strong>施密特触发器</strong>：处于 “开” 状态，对输入信号（含复用功能输入）进行整形，确保电平符合内部逻辑标准，同时将信号送入输入数据寄存器。</li>
+<li><strong>输入 / 输出驱动器</strong>：</li>
+<li>「输入驱动器」：虚线标注，主要用于输入路径的信号处理（本图为输出模式，输入路径多用于 “读回” 验证）。</li>
+<li>「输出驱动器」：由 “输出控制”、P-MOS、N-MOS 组成，是开漏 / 推挽输出的核心电路。信号来源可切换：一是普通输出数据寄存器（GPIO 模式），二是 “来自片上外设” 的复用功能输出（外设模式）。</li>
+<li><strong>I/O 引脚与保护电路</strong>：</li>
+<li>I/O 引脚：芯片与外部的接口，承担 “复用输出” 或 “输入” 功能。</li>
+<li>保护二极管：两个二极管分别钳位在VDD（或VDD_FT）和VSS，防止引脚过压（高于VDD）或欠压（低于VSS），保护内部电路。</li>
+<li>VDD_FT标注：为 “5 伏兼容 I/O 脚” 设计的特殊电源，与普通VDD区分，用于适配 5V 外部电平，避免芯片因电压不匹配损坏。</li>
+</ul>
+<ol start="2">
+<li><strong>信号流向</strong></li>
+</ol>
+<ul>
+<li><strong>复用输出流程（外设模式）</strong>：
+<ul>
+<li>片上外设（如 UART、SPI）的输出信号 → 复用功能输出路径 → 输出控制模块 → 驱动 P-MOS/N-MOS → I/O 引脚输出电平（推挽或开漏）。</li>
+</ul>
+</li>
+<li><strong>普通 GPIO 输出流程</strong>：
+<ul>
+<li>写入数据 → 输出数据寄存器 → 输出控制模块 → 驱动 P-MOS/N-MOS → I/O 引脚输出电平。</li>
+</ul>
+</li>
+<li><strong>输入 / 读回流程</strong>：
+<ul>
+<li><strong>I/O 引脚电平</strong> → <strong>施密特触发器整形</strong> → <strong>输入数据寄存器</strong> → <strong>读出操作</strong>（验证输出或读取输入状态）。</li>
+</ul>
+</li>
+</ul>
+<ol start="3">
+<li><strong>设计逻辑</strong></li>
+</ol>
+<ul>
+<li>该电路通过 “复用功能路径 + GPIO 路径的可切换设计”，实现了 I/O 引脚的多功能复用—— 既可以作为普通 GPIO 以开漏 / 推挽模式输出，也可以作为片上外设（通信接口、定时器等）的功能引脚输出。同时保留了 “输入读回验证” 和 “硬件过压 / 欠压保护”，兼顾了功能灵活性、信号可靠性与硬件安全性，是单片机等芯片实现 “引脚资源高效利用” 的典型架构。</li>
+</ul>
+<h3 id="44-gpio相关外设及硬件电路">4.4 GPIO相关外设及硬件电路</h3>
+<h4 id="441-发光二极管">4.4.1 发光二极管</h4>
+<ul>
+<li>
+<p><strong>发光二极管基本工作原理</strong>
+<strong>1. 半导体发光原理</strong></p>
+</li>
+<li>
+<p>发光二极管(LED)是一种将电能直接转换为光能的<strong>半导体器件</strong></p>
+</li>
+<li>
+<p>基于<strong>P-N结</strong>的电致发光效应：当电流通过P-N结时，电子与空穴复合过程中释放能量，以光子形式发出可见光</p>
+</li>
+<li>
+<p>光的颜色取决于半导体材料的<strong>禁带宽度</strong>，不同材料产生不同波长的光（如GaAs发红光，GaN发蓝光）
+<strong>2. 工作特性</strong></p>
+</li>
+<li>
+<p><strong>单向导电性</strong>：电流只能从P区（正极）流向N区（负极），反向几乎不导通</p>
+</li>
+<li>
+<p><strong>正向电压特性</strong>：LED有固定的正向导通电压（约1.8-3.6V，随颜色和材料不同）</p>
+</li>
+<li>
+<p><strong>电流控制亮度</strong>：发光亮度与通过的电流成正比，但需注意电流过大可能损坏器件</p>
+</li>
+<li>
+<p><strong>发光二极管实物图</strong>
+<a href="#R-image-c49d6b63af50e330de2498ccf1896eec" class="lightbox-link"><img alt="发光二极管实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%8F%91%E5%85%89%E4%BA%8C%E6%9E%81%E7%AE%A1%E5%AE%9E%E7%89%A9%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-c49d6b63af50e330de2498ccf1896eec"><img alt="发光二极管实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%8F%91%E5%85%89%E4%BA%8C%E6%9E%81%E7%AE%A1%E5%AE%9E%E7%89%A9%E5%9B%BE.png"></a></p>
+</li>
+</ul>
+<p><strong>直插式发光二极管正负引脚识别方法</strong></p>
+<p><strong>1. 引脚长度识别</strong></p>
+<ul>
+<li><strong>长脚为正（阳极，P区）</strong></li>
+<li><strong>短脚为负（阴极，N区）</strong></li>
+<li>注：如果引脚被剪短过，则此方法不适用</li>
+</ul>
+<p><strong>2. 内部结构识别</strong></p>
+<ul>
+<li>透过LED侧面观察内部结构，<strong>较大的金属片</strong>为负极（阴极）</li>
+<li><strong>较小的金属片</strong>连接细金属线到发光芯片，为正极（阳极）</li>
+</ul>
+<p><strong>3. 外观标记识别</strong></p>
+<ul>
+<li>部分LED外壳侧面有<strong>平面标记</strong>（平面一侧），表示负极</li>
+<li>部分LED底部有<strong>缺口或凹陷</strong>，表示负极位置</li>
+</ul>
+<p><strong>4. 万用表测试</strong></p>
+<ul>
+<li>
+<p>用万用表的二极管档位（蜂鸣档）测量</p>
+</li>
+<li>
+<p>显示导通（有读数或蜂鸣）时，红表笔接的是正极，黑表笔接的是负极</p>
+</li>
+<li>
+<p>反向测量时显示无穷大（不导通）</p>
+</li>
+<li>
+<p><strong>发光二极管原理图</strong>
+<a href="#R-image-b7cf4e4ce65ee6c624e96a7072cb8e2b" class="lightbox-link"><img alt="发光二极管原理图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%8F%91%E5%85%89%E4%BA%8C%E6%9E%81%E7%AE%A1%E5%8E%9F%E7%90%86%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-b7cf4e4ce65ee6c624e96a7072cb8e2b"><img alt="发光二极管原理图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%8F%91%E5%85%89%E4%BA%8C%E6%9E%81%E7%AE%A1%E5%8E%9F%E7%90%86%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>模拟LED与STM32连接电路图</strong></p>
+</li>
+</ul>
+<p><a href="#R-image-2cba41827763991f4c68564cd76682a7" class="lightbox-link"><img alt="模拟LED与STM32连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/LED%E4%B8%8A%E6%8B%89%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-2cba41827763991f4c68564cd76682a7"><img alt="模拟LED与STM32连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/LED%E4%B8%8A%E6%8B%89%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png"></a>
+<strong>上拉电路(接1k电阻)工作原理</strong>：</p>
+<ul>
+<li>LED正极通过1kΩ限流电阻连接到VCC(3.3V或5V)，负极连接到STM32的GPIO引脚</li>
+<li><strong>限流电阻作用</strong>：1kΩ电阻限制流经LED的电流，保护LED不被过流损坏，典型LED工作电流为2-20mA</li>
+<li><strong>工作机制</strong>：当STM32引脚输出低电平(0V)时，电流从VCC→1kΩ电阻→LED→GPIO引脚形成回路，LED点亮；当引脚输出高电平时，LED两端无电压差，LED熄灭</li>
+<li><strong>STM32支持模式</strong>：
+<ul>
+<li><strong>推挽输出模式(Push-Pull)</strong>：GPIO可直接输出高低电平，驱动能力强，最常用</li>
+<li><strong>开漏输出模式(Open-Drain)</strong>：需配合上拉电阻，但此电路本身已有上拉，也可使用</li>
+<li><strong>复用推挽/开漏输出</strong>：若引脚用于其他功能时也可控制LED</li>
+</ul>
+</li>
+</ul>
+<p><a href="#R-image-1c7027ba9e6e7de8df9e2793f6e8e979" class="lightbox-link"><img alt="模拟LED与STM32连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/LED%E4%B8%8B%E6%8B%89%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-1c7027ba9e6e7de8df9e2793f6e8e979"><img alt="模拟LED与STM32连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/LED%E4%B8%8B%E6%8B%89%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png"></a>
+<strong>下拉电路(接1k电阻)工作原理</strong>：</p>
+<ul>
+<li>LED负极通过1kΩ限流电阻连接到GND，正极连接到STM32的GPIO引脚</li>
+<li><strong>限流电阻作用</strong>：1kΩ电阻限制流经LED的电流，保护LED不被过流损坏，典型LED工作电流为2-20mA</li>
+<li><strong>工作机制</strong>：当STM32引脚输出高电平(3.3V)时，电流从GPIO引脚→LED→1kΩ电阻→GND形成回路，LED点亮；当引脚输出低电平时，LED两端无电压差，LED熄灭</li>
+<li><strong>STM32支持模式</strong>：
+<ul>
+<li><strong>推挽输出模式(Push-Pull)</strong>：GPIO可直接输出高低电平，驱动能力强，最常用</li>
+<li><strong>复用推挽输出</strong>：若引脚用于其他功能时也可控制LED</li>
+<li><strong>注意</strong>：开漏输出模式不适合此电路，因为开漏输出无法输出高电平，需要额外上拉电阻</li>
+</ul>
+</li>
+</ul>
+<h5 id="4411-基于stm32f103c8t6的控制led闪烁">4.4.1.1 基于STM32F103C8T6的控制LED闪烁</h5>
+<ul>
+<li>
+<p><strong>1.在面包板上搭建STM32最小系统板与LED连接</strong>
+<a href="#R-image-53973dfe633411bc5013c62cdf3160bb" class="lightbox-link"><img alt="LED与STM32连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/LED%E4%B8%8ESTM32%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-53973dfe633411bc5013c62cdf3160bb"><img alt="LED与STM32连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/LED%E4%B8%8ESTM32%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>2.复制 2-1 STM32库函数基础工程，改名 3-1 LED灯闪烁</p>
+</li>
+<li>
+<p>3.在3-1 LED灯闪烁文件夹中创建System文件夹，在工程组文件夹中添加System文件夹，然后在Keil工程中添加工程组文件System的导航路径</p>
+</li>
+<li>
+<p>4.在System工程文件中创建文件Delay.h和Delay.c，用来延时</p>
+</li>
+<li>
+<p><strong>延时函数代码示例</strong></p>
+</li>
+<li>
+<p><strong>Delay.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片内核及外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  微秒级延时函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  xus 延时时长，单位：微秒(μs)，范围：0~233015
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Delay_us</span>(<span style="color:#66d9ef">uint32_t</span> xus)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置SysTick定时器重装载值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// STM32F10x默认系统时钟HCLK为72MHz（72,000,000次/秒）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 1微秒(μs) = 1/1,000,000秒，72MHz时钟下1μs包含72个时钟周期
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 因此xus微秒需要的周期数 = 72 * xus
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    SysTick<span style="color:#f92672">-&gt;</span>LOAD <span style="color:#f92672">=</span> <span style="color:#ae81ff">72</span> <span style="color:#f92672">*</span> xus;             
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 清空SysTick当前计数值寄存器（让计数器从0开始计数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    SysTick<span style="color:#f92672">-&gt;</span>VAL <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x00</span>;                  
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置SysTick控制寄存器，启动定时器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 0x00000005的二进制为：00000000 00000000 00000000 00000101
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// bit0=1：使能SysTick定时器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// bit2=1：选择时钟源为HCLK（72MHz，不进行8分频）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    SysTick<span style="color:#f92672">-&gt;</span>CTRL <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x00000005</span>;           
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 等待延时结束：检测CTRL寄存器的bit16（COUNTFLAG标志位）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 当计数器从LOAD值减到0时，COUNTFLAG会自动置1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 循环条件&#34;!(SysTick-&gt;CTRL &amp; 0x00010000)&#34;表示：当COUNTFLAG未置1时继续等待
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(<span style="color:#f92672">!</span>(SysTick<span style="color:#f92672">-&gt;</span>CTRL <span style="color:#f92672">&amp;</span> <span style="color:#ae81ff">0x00010000</span>)); 
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 关闭SysTick定时器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 0x00000004的二进制为：00000000 00000000 00000000 00000100
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// bit0=0：关闭定时器（停止计数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// bit2=1：保持时钟源配置（不改变）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    SysTick<span style="color:#f92672">-&gt;</span>CTRL <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x00000004</span>;           
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  毫秒级延时函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  xms 延时时长，单位：毫秒(ms)，范围：0~4294967295
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#66d9ef">uint32_t</span> xms)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 循环调用微秒延时函数，每次延时1000μs（即1ms）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// xms--表示：先使用当前xms值，再减1，直到xms=0时循环结束
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(xms<span style="color:#f92672">--</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_us</span>(<span style="color:#ae81ff">1000</span>);  <span style="color:#75715e">// 1000μs = 1ms
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span> 
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  秒级延时函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  xs 延时时长，单位：秒(s)，范围：0~4294967295
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Delay_s</span>(<span style="color:#66d9ef">uint32_t</span> xs)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 循环调用毫秒延时函数，每次延时1000ms（即1s）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 原理同毫秒延时：xs从输入值递减到0，完成xs秒延时
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(xs<span style="color:#f92672">--</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">1000</span>);  <span style="color:#75715e">// 1000ms = 1s
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>} 
+</span></span></code></pre></div>
+<ul>
+<li><strong>Delay.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __DELAY_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __DELAY_H__
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片内核及外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Delay_us</span>(<span style="color:#66d9ef">uint32_t</span> xus);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#66d9ef">uint32_t</span> xms);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Delay_s</span>(<span style="color:#66d9ef">uint32_t</span> xs);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<ol start="5">
+<li>在3-1 LED灯闪烁文件夹中User文件中创建文件main.c，用来控制LED闪烁</li>
+</ol>
+</li>
+<li><strong>基于STM32F103C8T6的LED闪烁代码示例</strong></li>
+<li><strong>主文件mian.c</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数头文件（包含毫秒级延时函数）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 1. 使能GPIOA外设时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// STM32所有外设时钟默认关闭，使用前必须手动使能对应的时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 2. 定义GPIO初始化结构体（用于配置GPIO参数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitTypeDef GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置GPIO模式：推挽输出
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 推挽输出（GPIO_Mode_Out_PP）：可输出高电平（VCC）和低电平（GND），能直接驱动中小功率负载
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 开漏输出（GPIO_Mode_Out_OD）：仅能输出低电平（GND），高电平需要外部上拉电阻，适合电平转换或总线通信
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_Out_PP;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置要控制的GPIO引脚：PA0
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_0;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置GPIO输出速度：50MHz（高速模式，适用于需要快速切换电平的场景）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 3. 初始化GPIOA，应用上述配置
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 4. 主循环（程序会一直在此循环中运行）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 方法1：使用GPIO_WriteBit函数控制PA0电平（强制转换0为低电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// BitAction是STM32库定义的枚举类型（包含Bit_RESET=0和Bit_SET=1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 直接用0/1需要强制转换为BitAction类型
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_WriteBit</span>(GPIOA, GPIO_Pin_0, (BitAction)<span style="color:#ae81ff">0</span>);  <span style="color:#75715e">// PA0输出低电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);  <span style="color:#75715e">// 延时500毫秒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 方法1：PA0输出高电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_WriteBit</span>(GPIOA, GPIO_Pin_0, (BitAction)<span style="color:#ae81ff">1</span>);  <span style="color:#75715e">// PA0输出高电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);  <span style="color:#75715e">// 延时500毫秒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">/* 以下是其他控制电平的方法（已注释，供对比参考）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        // 方法2：使用GPIO_ResetBits（置低）和GPIO_SetBits（置高）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        GPIO_ResetBits(GPIOA, GPIO_Pin_0);  // PA0输出低电平（专用置低函数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        Delay_ms(500);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        GPIO_SetBits(GPIOA, GPIO_Pin_0);    // PA0输出高电平（专用置高函数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        Delay_ms(500);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        // 方法3：使用GPIO_WriteBit函数（传入库定义的枚举值）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        GPIO_WriteBit(GPIOA, GPIO_Pin_0, Bit_RESET);  // PA0输出低电平（使用库定义的低电平枚举）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        Delay_ms(500);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        GPIO_WriteBit(GPIOA, GPIO_Pin_0, Bit_SET);    // PA0输出高电平（使用库定义的高电平枚举）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        Delay_ms(500);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">        */</span>
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h5 id="4412-基于stm32f103c8t6的led流水灯代码示例">4.4.1.2 基于STM32F103C8T6的LED流水灯代码示例</h5>
+<ul>
+<li>
+<p><strong>1.在面包板上搭建STM32最小系统板与LED流水灯连接</strong>
+<a href="#R-image-bed0171acd1b20ae302931c836580daf" class="lightbox-link"><img alt="LED流水灯与STM32连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/LED%E6%B5%81%E6%B0%B4%E7%81%AF%E4%B8%8ESTM32%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-bed0171acd1b20ae302931c836580daf"><img alt="LED流水灯与STM32连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/LED%E6%B5%81%E6%B0%B4%E7%81%AF%E4%B8%8ESTM32%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>2.复制 3-1 LED灯闪烁 改名 3-2 LED流水灯</p>
+</li>
+<li>
+<p>3.在3-2 LED流水灯文件夹中User文件中创建文件main.c，用来控制LED流水灯，在main.c中编写了四种控制LED流水灯的方式</p>
+</li>
+<li>
+<p><strong>1. 直接写端口值</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片外设定义头文件（包含GPIO、RCC等寄存器定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数头文件（提供Delay_ms等毫秒级延时功能）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 程序功能：通过GPIOA的PA0~PA7引脚实现流水灯效果
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 硬件假设：PA0~PA7分别连接共阳极LED（LED正极接VCC，负极通过电阻接GPIO引脚）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 工作逻辑：LED依次从PA0到PA7点亮，每个LED保持500ms后切换到下一个，循环往复
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 1. 使能GPIOA外设时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// STM32为降低功耗，所有外设时钟默认关闭，使用前必须手动开启对应外设的时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// RCC_APB2Periph_GPIOA：指定要开启时钟的外设为GPIOA
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// ENABLE：使能时钟（DISABLE为关闭）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 2. 定义GPIO初始化结构体（用于配置GPIO的工作参数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitTypeDef GPIO_InitStructure;  <span style="color:#75715e">// 结构体变量，存储GPIO配置参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置GPIO模式：推挽输出（GPIO_Mode_Out_PP）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 推挽输出特点：可直接输出高电平（3.3V）和低电平（0V），能直接驱动中小功率负载（如LED）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 对比开漏输出（GPIO_Mode_Out_OD）：仅能输出低电平，高电平需外部上拉电阻，适合总线通信
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_Out_PP;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置要控制的GPIO引脚：GPIO_Pin_All表示GPIOA的所有16个引脚（PA0~PA15）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 实际使用中仅用到PA0~PA7，但配置所有引脚不影响功能（未使用的引脚默认输出高电平，不点亮LED）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_All;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置GPIO输出速度：50MHz（高速模式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 速度表示引脚电平切换的最大频率，50MHz足以满足LED闪烁（切换频率约2Hz）的需求
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 3. 初始化GPIOA，将配置参数写入硬件寄存器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 第一个参数：指定要初始化的GPIO端口（此处为GPIOA）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 第二个参数：指向配置结构体的指针，传递配置参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 4. 主循环（程序上电后会一直在此循环中运行）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// GPIO_Write：直接向GPIO端口写入16位数据，控制所有引脚的电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 原理：GPIO端口寄存器为16位，每一位对应一个引脚（bit0→PA0，bit1→PA1，...，bit15→PA15）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 推挽输出时：位值为0→引脚输出低电平；位值为1→引脚输出高电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 共阳极LED点亮条件：引脚输出低电平（0V），与VCC形成电压差
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// ~0x0001：0x0001是16位二进制0000 0000 0000 0001，取反后为1111 1111 1111 1110
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 即仅PA0引脚为0（点亮），其他引脚为1（熄灭）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_Write</span>(GPIOA, <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0001</span>);  <span style="color:#75715e">// 点亮PA0，其他熄灭
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);               <span style="color:#75715e">// 延时500ms，保持当前状态
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_Write</span>(GPIOA, <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0002</span>);  <span style="color:#75715e">// 0x0002对应bit1→PA1点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_Write</span>(GPIOA, <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0004</span>);  <span style="color:#75715e">// 0x0004对应bit2→PA2点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_Write</span>(GPIOA, <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0008</span>);  <span style="color:#75715e">// 0x0008对应bit3→PA3点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_Write</span>(GPIOA, <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0010</span>);  <span style="color:#75715e">// 0x0010对应bit4→PA4点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_Write</span>(GPIOA, <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0020</span>);  <span style="color:#75715e">// 0x0020对应bit5→PA5点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_Write</span>(GPIOA, <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0040</span>);  <span style="color:#75715e">// 0x0040对应bit6→PA6点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_Write</span>(GPIOA, <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0080</span>);  <span style="color:#75715e">// 0x0080对应bit7→PA7点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 循环结束后，自动回到开头，重新从PA0开始，实现流水灯循环效果
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>}             
+</span></span></code></pre></div>
+<ul>
+<li><strong>2. 按位移位操作</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 使能GPIOA外设时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitTypeDef GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>    GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_Out_PP;    <span style="color:#75715e">// 推挽输出模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_All;         <span style="color:#75715e">// 配置GPIOA所有引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;   <span style="color:#75715e">// 输出速度50MHz
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);              <span style="color:#75715e">// 初始化GPIOA
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint16_t</span> led_mask <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x0001</span>;  <span style="color:#75715e">// 初始掩码，对应PA0引脚（二进制0000 0000 0000 0001）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 写入取反后的掩码：仅当前掩码位对应的引脚输出低电平（点亮LED）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 其他引脚输出高电平（熄灭LED）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_Write</span>(GPIOA, <span style="color:#f92672">~</span>led_mask);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);  <span style="color:#75715e">// 保持当前状态500ms
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        led_mask <span style="color:#f92672">&lt;&lt;=</span> <span style="color:#ae81ff">1</span>;  <span style="color:#75715e">// 左移1位，切换到下一个引脚（如PA0→PA1，PA1→PA2等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 当掩码移位到0x0100时（对应PA8），重置回PA0（0x0001）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 实现从PA0到PA7循环流水的效果
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">if</span>(led_mask <span style="color:#f92672">==</span> <span style="color:#ae81ff">0x0100</span>)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            led_mask <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x0001</span>;
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>3. 用 Set/Reset 函数组合</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 使能GPIOA外设时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitTypeDef GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>    GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_Out_PP;    <span style="color:#75715e">// 推挽输出模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1 <span style="color:#f92672">|</span> 
+</span></span><span style="display:flex;"><span>                                 GPIO_Pin_2 <span style="color:#f92672">|</span> GPIO_Pin_3 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                                 GPIO_Pin_4 <span style="color:#f92672">|</span> GPIO_Pin_5 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                                 GPIO_Pin_6 <span style="color:#f92672">|</span> GPIO_Pin_7;  <span style="color:#75715e">// 仅配置PA0~PA7
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;   <span style="color:#75715e">// 输出速度50MHz
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);              <span style="color:#75715e">// 初始化GPIOA
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 第一步：将所有用到的引脚置高电平（熄灭所有LED）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1 <span style="color:#f92672">|</span> 
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_2 <span style="color:#f92672">|</span> GPIO_Pin_3 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_4 <span style="color:#f92672">|</span> GPIO_Pin_5 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_6 <span style="color:#f92672">|</span> GPIO_Pin_7);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 第二步：单独将PA0置低电平（点亮PA0对应的LED）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_0);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);  <span style="color:#75715e">// 保持500ms
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 重复上述步骤，依次点亮PA1~PA7
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1 <span style="color:#f92672">|</span> 
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_2 <span style="color:#f92672">|</span> GPIO_Pin_3 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_4 <span style="color:#f92672">|</span> GPIO_Pin_5 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_6 <span style="color:#f92672">|</span> GPIO_Pin_7);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_1);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1 <span style="color:#f92672">|</span> 
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_2 <span style="color:#f92672">|</span> GPIO_Pin_3 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_4 <span style="color:#f92672">|</span> GPIO_Pin_5 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_6 <span style="color:#f92672">|</span> GPIO_Pin_7);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_2);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1 <span style="color:#f92672">|</span> 
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_2 <span style="color:#f92672">|</span> GPIO_Pin_3 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_4 <span style="color:#f92672">|</span> GPIO_Pin_5 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_6 <span style="color:#f92672">|</span> GPIO_Pin_7);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_3);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1 <span style="color:#f92672">|</span> 
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_2 <span style="color:#f92672">|</span> GPIO_Pin_3 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_4 <span style="color:#f92672">|</span> GPIO_Pin_5 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_6 <span style="color:#f92672">|</span> GPIO_Pin_7);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_4);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1 <span style="color:#f92672">|</span> 
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_2 <span style="color:#f92672">|</span> GPIO_Pin_3 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_4 <span style="color:#f92672">|</span> GPIO_Pin_5 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_6 <span style="color:#f92672">|</span> GPIO_Pin_7);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_5);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1 <span style="color:#f92672">|</span> 
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_2 <span style="color:#f92672">|</span> GPIO_Pin_3 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_4 <span style="color:#f92672">|</span> GPIO_Pin_5 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_6 <span style="color:#f92672">|</span> GPIO_Pin_7);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_6);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1 <span style="color:#f92672">|</span> 
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_2 <span style="color:#f92672">|</span> GPIO_Pin_3 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_4 <span style="color:#f92672">|</span> GPIO_Pin_5 <span style="color:#f92672">|</span>
+</span></span><span style="display:flex;"><span>                          GPIO_Pin_6 <span style="color:#f92672">|</span> GPIO_Pin_7);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_7);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>4. 数组存储状态表</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 使能GPIOA外设时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitTypeDef GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>    GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_Out_PP;    <span style="color:#75715e">// 推挽输出模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_All;         <span style="color:#75715e">// 配置GPIOA所有引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;   <span style="color:#75715e">// 输出速度50MHz
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);              <span style="color:#75715e">// 初始化GPIOA
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 定义状态数组：每个元素对应一个LED点亮的状态
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 数组元素依次对应PA0~PA7点亮时的端口值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">uint16_t</span> led_states[] <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0001</span>,  <span style="color:#75715e">// PA0点亮：1111 1111 1111 1110
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0002</span>,  <span style="color:#75715e">// PA1点亮：1111 1111 1111 1101
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0004</span>,  <span style="color:#75715e">// PA2点亮：1111 1111 1111 1011
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0008</span>,  <span style="color:#75715e">// PA3点亮：1111 1111 1111 0111
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0010</span>,  <span style="color:#75715e">// PA4点亮：1111 1111 1110 1111
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0020</span>,  <span style="color:#75715e">// PA5点亮：1111 1111 1101 1111
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0040</span>,  <span style="color:#75715e">// PA6点亮：1111 1111 1011 1111
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#f92672">~</span><span style="color:#ae81ff">0x0080</span>   <span style="color:#75715e">// PA7点亮：1111 1111 0111 1111
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    };
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint8_t</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;  <span style="color:#75715e">// 数组索引，用于循环访问数组元素
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">uint8_t</span> state_count <span style="color:#f92672">=</span> <span style="color:#66d9ef">sizeof</span>(led_states) <span style="color:#f92672">/</span> <span style="color:#66d9ef">sizeof</span>(led_states[<span style="color:#ae81ff">0</span>]);  <span style="color:#75715e">// 状态总数（8个）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 写入当前状态：点亮对应引脚的LED
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_Write</span>(GPIOA, led_states[i]);
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);  <span style="color:#75715e">// 保持当前状态500ms
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 更新索引：循环递增（0→1→2→...→7→0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 使用取模运算确保索引不会超出数组范围
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        i <span style="color:#f92672">=</span> (i <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>) <span style="color:#f92672">%</span> state_count;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h4 id="442-蜂鸣器">4.4.2 蜂鸣器</h4>
+<ul>
+<li>
+<p><strong>蜂鸣器</strong>：</p>
+<ul>
+<li>有源蜂鸣器：直流供电（如5V）即可发声，频率固定。</li>
+<li>无源蜂鸣器：需STM32输出振荡脉冲（如PWM），改变频率可调整音调
+。</li>
+</ul>
+</li>
+<li>
+<p><strong>蜂鸣器实物图</strong>：
+<a href="#R-image-382932cf43d9c117c637599eb6015a63" class="lightbox-link"><img alt="蜂鸣器实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%9C%82%E9%B8%A3%E5%99%A8%E5%AE%9E%E7%89%A9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-382932cf43d9c117c637599eb6015a63"><img alt="蜂鸣器实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%9C%82%E9%B8%A3%E5%99%A8%E5%AE%9E%E7%89%A9.png"></a></p>
+</li>
+<li>
+<p><strong>蜂鸣器模拟电路</strong>：</p>
+</li>
+</ul>
+<p><a href="#R-image-d651276bc93fd49ce59c991fa3402590" class="lightbox-link"><img alt="蜂鸣器NPN硬件电路" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%9C%82%E9%B8%A3%E5%99%A8NPN%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-d651276bc93fd49ce59c991fa3402590"><img alt="蜂鸣器NPN硬件电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%9C%82%E9%B8%A3%E5%99%A8NPN%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png"></a>
+<strong>NPN驱动电路工作原理</strong>：</p>
+<ul>
+<li>电路结构：NPN三极管集电极连接蜂鸣器正极，蜂鸣器负极接VCC；三极管发射极接地；基极通过1kΩ限流电阻连接STM32 GPIO引脚</li>
+<li><strong>限流电阻作用</strong>：1kΩ电阻限制基极电流，保护STM32引脚并控制三极管导通状态（典型基极电流需5-10mA）</li>
+<li><strong>工作机制</strong>：当STM32引脚输出高电平(3.3V)时，电流从GPIO→1kΩ电阻→NPN基极→发射极→GND，三极管饱和导通，蜂鸣器得电发声；输出低电平时，三极管截止，蜂鸣器停止</li>
+<li><strong>STM32支持模式</strong>：
+<ul>
+<li><strong>推挽输出模式(Push-Pull)</strong>：可直接输出高低电平控制三极管，驱动能力强，推荐使用</li>
+<li><strong>复用推挽输出</strong>：配合定时器PWM功能可实现发声频率调节</li>
+</ul>
+</li>
+</ul>
+<p><a href="#R-image-104b962a141bccf072a7759e915e5ffc" class="lightbox-link"><img alt="蜂鸣器PNP硬件电路" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%9C%82%E9%B8%A3%E5%99%A8PNP%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-104b962a141bccf072a7759e915e5ffc"><img alt="蜂鸣器PNP硬件电路" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%9C%82%E9%B8%A3%E5%99%A8PNP%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png"></a>
+<strong>PNP驱动电路工作原理</strong>：</p>
+<ul>
+<li>
+<p>电路结构：PNP三极管发射极连接VCC，集电极连接蜂鸣器正极，蜂鸣器负极接地；基极通过1kΩ限流电阻连接STM32 GPIO引脚</p>
+</li>
+<li>
+<p><strong>限流电阻作用</strong>：1kΩ电阻限制基极电流，保护STM32引脚并控制三极管导通状态</p>
+</li>
+<li>
+<p><strong>工作机制</strong>：当STM32引脚输出低电平(0V)时，电流从VCC→PNP发射极→基极→1kΩ电阻→GPIO引脚，三极管饱和导通，蜂鸣器得电发声；输出高电平时，三极管截止，蜂鸣器停止</p>
+</li>
+<li>
+<p><strong>STM32支持模式</strong>：</p>
+<ul>
+<li><strong>推挽输出模式(Push-Pull)</strong>：可直接输出高低电平控制三极管，驱动能力强，推荐使用</li>
+<li><strong>开漏输出模式(Open-Drain)</strong>：需配合上拉电阻，但此电路设计下也可使用</li>
+<li><strong>复用推挽/开漏输出</strong>：配合定时器PWM功能可实现发声频率调节</li>
+</ul>
+</li>
+<li>
+<p><strong>蜂鸣器驱动电路图</strong>：<br>
+<a href="#R-image-6e7d61bfb480fce7b46ba7f5f6083185" class="lightbox-link"><img alt="蜂鸣器驱动电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%9C%82%E9%B8%A3%E5%99%A8%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6e7d61bfb480fce7b46ba7f5f6083185"><img alt="蜂鸣器驱动电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%9C%82%E9%B8%A3%E5%99%A8%E7%94%B5%E8%B7%AF.png"></a></p>
+</li>
+</ul>
+<h5 id="4421-基于stm32f103c8t6的控制蜂鸣器">4.4.2.1 基于STM32F103C8T6的控制蜂鸣器</h5>
+<ul>
+<li>
+<p><strong>1.在面包板上搭建STM32最小系统板与蜂鸣器连接</strong>
+<a href="#R-image-6c57316e265789c5bf727939e9d067ba" class="lightbox-link"><img alt="蜂鸣器与STM32连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E8%9C%82%E9%B8%A3%E5%99%A8%E4%B8%8ESTM32%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6c57316e265789c5bf727939e9d067ba"><img alt="蜂鸣器与STM32连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E8%9C%82%E9%B8%A3%E5%99%A8%E4%B8%8ESTM32%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>2.复制 3-1 LED灯闪烁 改名 3-3 蜂鸣器</p>
+</li>
+<li>
+<p>3.在3-3 LED流水灯文件夹中User文件中创建文件main.c，用来控制蜂鸣器，在main.c中编写代码</p>
+</li>
+<li>
+<p><strong>4. 蜂鸣器控制代码</strong></p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列芯片外设定义头文件（包含GPIO、RCC等寄存器定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数头文件（提供毫秒级延时功能，如Delay_ms）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 程序功能：通过GPIOB的Pin12引脚驱动有源蜂鸣器发出特定节奏的声音
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 硬件连接：有源蜂鸣器的控制引脚连接到GPIOB_Pin12（假设蜂鸣器为低电平触发：引脚输出低电平时发声，高电平时不发声）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 1. 使能GPIOB外设时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// STM32所有外设时钟默认关闭，使用GPIOB前必须手动开启其时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// RCC_APB2Periph_GPIOB：指定要开启时钟的外设为GPIOB
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// ENABLE：使能时钟（DISABLE为关闭）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOB, ENABLE);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 2. 定义GPIO初始化结构体（用于配置GPIOB_Pin12的工作参数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitTypeDef GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置GPIO模式：推挽输出（GPIO_Mode_Out_PP）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 推挽输出特点：可直接输出高电平（3.3V）和低电平（0V），能提供一定驱动电流（满足蜂鸣器工作需求）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_Out_PP;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置要控制的GPIO引脚：GPIOB_Pin12（蜂鸣器连接的引脚）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_12;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置GPIO输出速度：50MHz（高速模式，确保电平切换响应速度满足蜂鸣器通断需求）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 3. 初始化GPIOB，将配置参数写入硬件寄存器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 第一个参数：指定要初始化的GPIO端口（此处为GPIOB）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 第二个参数：指向配置结构体的指针，传递配置参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_Init</span>(GPIOB, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 4. 主循环（程序上电后持续运行，控制蜂鸣器发声节奏）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// GPIO_ResetBits：将指定引脚置为低电平（0V）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 对于低电平触发的有源蜂鸣器，此时蜂鸣器导通发声
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOB, GPIO_Pin_12);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);  <span style="color:#75715e">// 保持低电平100ms（蜂鸣器发声100ms）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// GPIO_SetBits：将指定引脚置为高电平（3.3V）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#75715e">// 蜂鸣器断电，停止发声
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOB, GPIO_Pin_12);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);  <span style="color:#75715e">// 保持高电平100ms（停止发声100ms）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 再次将引脚置低电平，蜂鸣器再次发声
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOB, GPIO_Pin_12);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);  <span style="color:#75715e">// 发声100ms
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 引脚置高电平，蜂鸣器停止发声
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOB, GPIO_Pin_12);
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">700</span>);  <span style="color:#75715e">// 停止发声700ms（较长停顿）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 循环结束后，自动重复上述过程，形成&#34;短响-短停-短响-长停&#34;的节奏（类似&#34;滴-滴-停顿&#34;）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h4 id="443-按键">4.4.3 按键</h4>
+<ul>
+<li>
+<p><strong>原理</strong>：机械式弹簧片通断，按下导通、松手断开，存在5-200ms&quot;按键抖动&quot;。</p>
+</li>
+<li>
+<p><strong>硬件电路</strong>：</p>
+<ul>
+<li>上拉输入：按键一端接GPIO（如PA0），一端接GND，GPIO配置为上拉输入（按下时为低电平）。</li>
+<li>下拉输入：按键一端接GPIO，一端接3.3V，GPIO配置为下拉输入（按下时为高电平）。</li>
+</ul>
+</li>
+<li>
+<p><strong>按键实物图</strong>
+<a href="#R-image-35b47d6b92d9b377687f78ba8df3f130" class="lightbox-link"><img alt="按键实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%8C%89%E9%94%AE%E5%AE%9E%E7%89%A9%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-35b47d6b92d9b377687f78ba8df3f130"><img alt="按键实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%8C%89%E9%94%AE%E5%AE%9E%E7%89%A9%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>按键原理图</strong>
+<a href="#R-image-09fdb2b08bc9109c37003645a63eafbe" class="lightbox-link"><img alt="按键实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%8C%89%E9%94%AE%E5%8E%9F%E7%90%86%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-09fdb2b08bc9109c37003645a63eafbe"><img alt="按键实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%8C%89%E9%94%AE%E5%8E%9F%E7%90%86%E5%9B%BE.png"></a></p>
+</li>
+</ul>
+<p><strong>按键抖动产生的原因</strong></p>
+<p>按键抖动是机械式按键固有的物理特性，主要由以下原因产生：</p>
+<ol>
+<li>
+<p><strong>机械结构特性</strong>：按键内部通常采用弹簧片结构，当按键被按下或释放时，弹簧片会产生弹性形变和机械振动。</p>
+</li>
+<li>
+<p><strong>触点接触特性</strong>：金属触点在接触瞬间会因为表面不平整度、氧化层等因素，导致接触面不稳定，产生短暂的通断交替。</p>
+</li>
+<li>
+<p><strong>电磁干扰</strong>：触点断开瞬间会产生电感效应和火花放电，可能引入高频电磁干扰，进一步影响信号稳定性。</p>
+</li>
+<li>
+<p><strong>环境因素</strong>：温度变化、湿度、灰尘等环境因素也可能加剧按键抖动现象。</p>
+</li>
+</ol>
+<p>这种抖动通常持续时间为5-200ms，虽然对人眼不可见，但对于快速响应的微控制器来说，会被误识别为多次按键操作，必须通过消抖处理才能获得稳定的按键状态。</p>
+<p><a href="#R-image-ca9b948bf6c8a4cbdeeb82ed6f54058d" class="lightbox-link"><img alt="按键抖动时序图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%8C%89%E9%94%AE%E6%8A%96%E5%8A%A8%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-ca9b948bf6c8a4cbdeeb82ed6f54058d"><img alt="按键抖动时序图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%8C%89%E9%94%AE%E6%8A%96%E5%8A%A8%E5%9B%BE.png"></a></p>
+<ul>
+<li><strong>按键模拟连接图</strong>
+<a href="#R-image-396c7cf536475f87e00d000cdeb2d60d" class="lightbox-link"><img alt="按键实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%8C%89%E9%94%AE%E5%8E%9F%E7%90%86%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-396c7cf536475f87e00d000cdeb2d60d"><img alt="按键实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%8C%89%E9%94%AE%E5%8E%9F%E7%90%86%E5%9B%BE.png"></a></li>
+</ul>
+<p><strong>硬件消抖方法</strong></p>
+<p>硬件消抖通过在电路中添加额外的电子元件来消除按键抖动，主要有以下几种常用方法：</p>
+<ol>
+<li>
+<p><strong>RC滤波消抖</strong></p>
+<ul>
+<li><strong>原理</strong>：利用电阻(R)和电容(C)组成的RC充放电电路，对抖动信号进行平滑滤波。</li>
+<li><strong>实现方式</strong>：通常在按键两端并联一个104(100nF)的电容，再串联一个1kΩ的电阻。</li>
+<li><strong>工作机制</strong>：当按键状态变化时，电容通过电阻缓慢充放电，延长信号变化的时间常数，使抖动电压变化率降低，不足以被微控制器识别为状态变化。</li>
+<li><strong>特点</strong>：简单可靠，无需软件干预，但会延长按键响应时间（通常几十毫秒）。</li>
+</ul>
+</li>
+<li>
+<p><strong>RS触发器消抖</strong></p>
+<ul>
+<li><strong>原理</strong>：利用RS触发器的锁存特性，将波动的按键信号转换为稳定的输出。</li>
+<li><strong>实现方式</strong>：使用两个与非门组成基本RS触发器，按键的两个状态分别连接到R和S输入端。</li>
+<li><strong>工作机制</strong>：按键按下时，S端触发，触发器置1；按键释放时，R端触发，触发器置0。由于触发器的记忆特性，中间的抖动不会影响输出状态。</li>
+<li><strong>特点</strong>：消抖效果好，响应速度快，但电路相对复杂，成本较高。</li>
+</ul>
+</li>
+<li>
+<p><strong>专用消抖芯片</strong></p>
+<ul>
+<li><strong>原理</strong>：使用专门设计的按键消抖集成电路。</li>
+<li><strong>实现方式</strong>：如74HC14施密特触发器、MAX6816/MAX6817等专用芯片。</li>
+<li><strong>工作机制</strong>：内部集成了滤波和整形电路，可以有效消除按键抖动。</li>
+<li><strong>特点</strong>：消抖效果最佳，但增加了硬件成本，适用于对按键可靠性要求较高的场合。</li>
+</ul>
+</li>
+</ol>
+<p>硬件消抖的优点是不占用CPU资源，适用于多按键、高频操作的场景；缺点是需要额外的硬件成本，修改不便。</p>
+<p><strong>软件消抖方法</strong></p>
+<p>软件消抖通过微控制器的程序设计来消除按键抖动，主要有以下几种常用方法：</p>
+<ol>
+<li>
+<p><strong>延时消抖</strong></p>
+<ul>
+<li><strong>原理</strong>：检测到按键状态变化后，延时一段时间（通常10-20ms），再次检测按键状态，确认是否仍保持该状态。</li>
+<li><strong>实现方式</strong>：使用延时函数（如delay_ms）在检测到按键状态变化后进行延时。</li>
+<li><strong>工作机制</strong>：当第一次检测到按键按下时，延时20ms，跳过抖动期，然后再次读取按键状态。如果仍然为按下状态，则确认按键被有效按下。</li>
+<li><strong>特点</strong>：实现简单，但在延时期间CPU被占用，无法执行其他任务，响应不够及时。</li>
+</ul>
+</li>
+<li>
+<p><strong>状态机消抖</strong></p>
+<ul>
+<li><strong>原理</strong>：将按键状态分为几个阶段（空闲、检测到变化、确认中、已确认），根据状态转换条件进行消抖。</li>
+<li><strong>实现方式</strong>：使用状态变量和定时中断来实现状态转换。</li>
+<li><strong>工作机制</strong>：
+<ul>
+<li>空闲状态：按键未按下。</li>
+<li>检测到变化状态：初次检测到按键状态变化，启动定时器。</li>
+<li>确认中状态：等待定时器溢出（通常10-20ms）。</li>
+<li>已确认状态：定时器溢出后，再次检查按键状态，如果仍保持变化后的状态，则确认按键动作。</li>
+</ul>
+</li>
+<li><strong>特点</strong>：CPU利用率高，可以在等待过程中执行其他任务，适合实时性要求较高的系统。</li>
+</ul>
+</li>
+<li>
+<p><strong>计数器消抖</strong></p>
+<ul>
+<li><strong>原理</strong>：通过计数连续读取到的相同按键状态次数，达到一定阈值后才确认按键动作。</li>
+<li><strong>实现方式</strong>：在定时中断（如1ms）中采样按键状态，使用计数器记录连续相同状态的次数。</li>
+<li><strong>工作机制</strong>：每1ms采样一次按键状态，如果连续10次采样结果相同，则认为按键状态稳定，可以确认。</li>
+<li><strong>特点</strong>：消抖效果好，CPU利用率高，适合多按键系统。</li>
+</ul>
+</li>
+<li>
+<p><strong>中断+定时器消抖</strong></p>
+<ul>
+<li><strong>原理</strong>：结合外部中断和定时器，在按键状态变化时触发中断，然后通过定时器延时后再次检查状态。</li>
+<li><strong>实现方式</strong>：配置按键引脚为外部中断触发模式，在中断处理函数中启动定时器。</li>
+<li><strong>工作机制</strong>：按键触发外部中断时，先关闭中断，然后启动定时器。定时器中断时，再次检查按键状态，如果确认状态变化，则执行相应操作，最后重新开启外部中断。</li>
+<li><strong>特点</strong>：资源占用少，响应及时，适合电池供电的低功耗系统。</li>
+</ul>
+</li>
+</ol>
+<p>软件消抖的优点是不需要额外硬件，修改灵活；缺点是会占用一定的CPU资源，在按键频繁操作时可能影响系统性能。</p>
+<p>在STM32中，通常采用<strong>延时消抖</strong>或<strong>状态机消抖</strong>，结合GPIO输入模式（如<code>GPIO_Mode_IPU</code>上拉输入），可以实现稳定可靠的按键检测。</p>
+<h5 id="4431-基于stm32f103c8t6的按键控制led">4.4.3.1 基于STM32F103C8T6的按键控制LED</h5>
+<ul>
+<li>
+<p><strong>1.在面包板上搭建STM32最小系统板与按键/LED连接</strong>
+<a href="#R-image-8807866b10badfb26e140a3dc27c4e19" class="lightbox-link"><img alt="按键LED与STM32连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E6%8C%89%E9%94%AELED%E4%B8%8ESTM32%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-8807866b10badfb26e140a3dc27c4e19"><img alt="按键LED与STM32连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E6%8C%89%E9%94%AELED%E4%B8%8ESTM32%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>2.复制 3-1 LED灯闪烁 改名 3-4 按键控制LED</p>
+</li>
+<li>
+<p>3.在3-4 按键控制LED文件夹中创建Hardware文件夹，在工程组文件夹中添加Hardware文件夹，然后在Keil工程中添加工程组文件Hardware的导航路径</p>
+</li>
+<li>
+<p>4.在Hardware文件夹中创建LED.c和LED.h文件，实现LED的初始化和操作函数</p>
+</li>
+<li>
+<p><strong>LED.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x芯片外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  LED GPIO初始化函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   配置GPIOA_Pin1和Pin2为推挽输出模式，初始化后LED默认熄灭
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 1. 使能GPIOA外设时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 2. 定义GPIO初始化结构体，配置引脚参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitTypeDef GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置GPIO模式：推挽输出（GPIO_Mode_Out_PP）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 推挽输出：可直接输出高/低电平，能提供足够电流驱动LED
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_Out_PP;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置要控制的引脚：GPIOA_Pin1（LED1）和GPIOA_Pin2（LED2）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_1 <span style="color:#f92672">|</span> GPIO_Pin_2;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置输出速度：50MHz（高速模式，满足LED电平切换需求）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 3. 初始化GPIOA，应用上述配置
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 4. 初始化后设置引脚为高电平（共阳极LED默认熄灭）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_1 <span style="color:#f92672">|</span> GPIO_Pin_2);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  LED1（PA1）开启函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   引脚输出低电平，共阳极LED点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED1_ON</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_1);  <span style="color:#75715e">// PA1置低电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  LED1（PA1）关闭函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   引脚输出高电平，共阳极LED熄灭
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED1_OFF</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_1);    <span style="color:#75715e">// PA1置高电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  LED2（PA2）开启函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   引脚输出低电平，共阳极LED点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED2_ON</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_2);  <span style="color:#75715e">// PA2置低电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  LED2（PA2）关闭函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   引脚输出高电平，共阳极LED熄灭
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED2_OFF</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_2);    <span style="color:#75715e">// PA2置高电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  LED1（PA1）翻转函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   读取当前PA1电平，若为低则置高（灭），若为高则置低（亮）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED1_Turn</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 读取PA1当前输出电平（GPIO_ReadOutputDataBit读取输出引脚状态）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">GPIO_ReadOutputDataBit</span>(GPIOA, GPIO_Pin_1) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_1);    <span style="color:#75715e">// 若当前为低（亮），则置高（灭）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_1);  <span style="color:#75715e">// 若当前为高（灭），则置低（亮）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  LED2（PA2）翻转函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   逻辑同LED1Turn，控制PA2电平翻转
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED2_Turn</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">GPIO_ReadOutputDataBit</span>(GPIOA, GPIO_Pin_2) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOA, GPIO_Pin_2);    <span style="color:#75715e">// 亮→灭
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOA, GPIO_Pin_2);  <span style="color:#75715e">// 灭→亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>LED.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// LED驱动头文件，包含LED初始化及开关/翻转函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#ifndef __LED_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __LED_H  </span><span style="color:#75715e">// 头文件保护，防止重复包含
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// LED初始化：配置LED对应GPIO引脚为输出模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED_Init</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// LED1点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED1_ON</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// LED1熄灭
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED1_OFF</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// LED1状态翻转（亮→灭/灭→亮）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED1_Turn</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// LED2点亮
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED2_ON</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// LED2熄灭
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED2_OFF</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// LED2状态翻转（亮→灭/灭→亮）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LED2_Turn</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<p>5.在Hardware文件夹中创建Key.c和Key.h文件，实现按键的初始化和操作函数</p>
+</li>
+<li>
+<p><strong>Key.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x芯片外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数头文件（用于按键消抖）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  按键GPIO初始化函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   配置GPIOB_Pin1和Pin11为上拉输入模式（IPU）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Key_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 1. 使能GPIOB外设时钟（STM32外设默认关闭时钟，需手动开启）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOB, ENABLE);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 2. 定义GPIO初始化结构体，配置引脚参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitTypeDef GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置GPIO模式：上拉输入（GPIO_Mode_IPU）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#75715e">// 上拉输入：引脚默认由内部上拉电阻拉为高电平，按键按下时接地→引脚变低电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_IPU;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 配置要控制的引脚：GPIOB_Pin1（按键1）和GPIOB_Pin11（按键2）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_1 <span style="color:#f92672">|</span> GPIO_Pin_11;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 输入模式无需配置输出速度（此处写50MHz不影响，仅为结构体赋值完整性）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 3. 初始化GPIOB，应用上述配置
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_Init</span>(GPIOB, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  读取按键值函数（含消抖处理）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   检测到按键按下后，延时消抖，等待按键释放后返回对应键值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval uint8_t：0=无按键，1=按键1（PB1），2=按键2（PB11）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint8_t</span> <span style="color:#a6e22e">Key_GetNum</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">uint8_t</span> KeyNum <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;  <span style="color:#75715e">// 初始化键值为0（无按键）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 检测按键1（PB1）：若引脚为低电平，说明按键按下
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">GPIO_ReadInputDataBit</span>(GPIOB, GPIO_Pin_1) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">20</span>);  <span style="color:#75715e">// 延时20ms消抖（机械按键按下会有10-20ms抖动，需稳定后再检测）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">while</span>(<span style="color:#a6e22e">GPIO_ReadInputDataBit</span>(GPIOB, GPIO_Pin_1) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>);  <span style="color:#75715e">// 等待按键释放（引脚恢复高电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">20</span>);  <span style="color:#75715e">// 释放后再延时20ms，避免释放时的抖动
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        KeyNum <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;    <span style="color:#75715e">// 确认按键1有效，赋值键值1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 检测按键2（PB11）：逻辑同上
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">GPIO_ReadInputDataBit</span>(GPIOB, GPIO_Pin_11) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">20</span>);  <span style="color:#75715e">// 消抖延时
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">while</span>(<span style="color:#a6e22e">GPIO_ReadInputDataBit</span>(GPIOB, GPIO_Pin_11) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>);  <span style="color:#75715e">// 等待释放
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">20</span>);  <span style="color:#75715e">// 释放后消抖
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        KeyNum <span style="color:#f92672">=</span> <span style="color:#ae81ff">2</span>;    <span style="color:#75715e">// 赋值键值2
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    }
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> KeyNum;  <span style="color:#75715e">// 返回键值（0/1/2）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}</span></span></code></pre></div>
+<ul>
+<li><strong>Key.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 按键驱动头文件，包含按键初始化和按键值获取函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#ifndef __KEY_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __KEY_H  </span><span style="color:#75715e">// 头文件保护宏，防止重复包含
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 按键初始化：配置按键对应GPIO引脚为输入模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Key_Init</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 获取按键编号：返回按下的按键对应数值（无按键按下返回0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint8_t</span> <span style="color:#a6e22e">Key_GetNum</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>6.在User文件夹中编写main.c主函数，实现按键控制LED亮灭的函数功能</li>
+<li><strong>main.c</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x芯片外设定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数头文件（用于按键消抖）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;LED.h&#34;                         // LED驱动函数头文件（包含LED_Init、LED1Turn等）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Key.h&#34;                         // 按键驱动函数头文件（包含Key_Init、Key_GetNum等）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint8_t</span> KeyNum;  <span style="color:#75715e">// 存储按键值：0=无按键，1=按键1（PB1），2=按键2（PB11）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 1. 初始化LED和按键硬件
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">LED_Init</span>();  <span style="color:#75715e">// 调用LED.c中的初始化函数，配置GPIOA_Pin1/2为推挽输出
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">Key_Init</span>();  <span style="color:#75715e">// 调用Key.c中的初始化函数，配置GPIOB_Pin1/11为上拉输入
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 2. 主循环：持续检测按键，控制LED
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 读取当前按键值，赋值给KeyNum（无按键时返回0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        KeyNum <span style="color:#f92672">=</span> <span style="color:#a6e22e">Key_GetNum</span>();
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 若检测到按键1（KeyNum=1），调用LED1翻转函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">if</span>(KeyNum <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">LED1_Turn</span>();  <span style="color:#75715e">// 切换GPIOA_Pin1的电平（亮→灭 / 灭→亮）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        }
+</span></span><span style="display:flex;"><span>        
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 若检测到按键2（KeyNum=2），调用LED2翻转函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">if</span>(KeyNum <span style="color:#f92672">==</span> <span style="color:#ae81ff">2</span>)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">LED2_Turn</span>();  <span style="color:#75715e">// 切换GPIOA_Pin2的电平（亮→灭 / 灭→亮）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h4 id="444-传感器模块">4.4.4 传感器模块</h4>
+<ul>
+<li>
+<p><strong>传感器模块实物图</strong>
+<a href="#R-image-614d49a3481a5d0577829273895a5169" class="lightbox-link"><img alt="传感器模块实物图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-614d49a3481a5d0577829273895a5169"><img alt="传感器模块实物图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97.png"></a></p>
+</li>
+<li>
+<p><strong>原理</strong>：传感器（光敏/热敏电阻、红外接收管）电阻随外部信号变化，通过分压输出模拟电压，可通过ADC采集或电压比较器转为数字信号。</p>
+</li>
+<li>
+<p><strong>硬件电路</strong>：以热敏电阻为例，热敏电阻与10k定值电阻串联分压，中点接GPIO（模拟输入）或比较器输出（数字输入）。</p>
+</li>
+</ul>
+<p><a href="#R-image-6d8bd377ceb0059f862794c8a0ccaeae" class="lightbox-link"><img alt="传感器模块电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6d8bd377ceb0059f862794c8a0ccaeae"><img alt="传感器模块电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+<h5 id="4441-整体工作原理">4.4.4.1 整体工作原理</h5>
+<ul>
+<li>传感器模块通过 <strong>“电阻变化→电压变化→信号转换”的流程，实现对外部物理量（光强、温度、红外信号等）的模拟量采集和数字量二值化输出：</strong></li>
+<li>传感器元件（如光敏电阻、热敏电阻、红外接收管）的电阻值随外界物理量（光、温度、红外）变化；</li>
+<li>通过与定值电阻 “分压”，将 “电阻变化” 转化为 “电压变化”（模拟信号）；</li>
+<li>模拟信号可直接输入 ADC（模数转换器）实现精确测量，或通过电压比较器“二值化” 为高 / 低电平的数字信号，实现简单的 “开关式检测”（如 “有光 / 无光”“温度过高 / 不高”）。</li>
+</ul>
+<h5 id="4442-子电路详细解析">4.4.4.2 子电路详细解析</h5>
+<ul>
+<li><strong>1. LM393 电压比较器电路（数字输出核心）</strong></li>
+<li>芯片 U1（LM393）：双电压比较器，用于将 “模拟电压” 转化为 “数字电平”。</li>
+<li>电源与去耦：VCC为电源，0.1uF电容C1是去耦电容，滤除电源噪声，保证电路稳定。</li>
+<li>信号流程：传感器（如光敏电阻）与内部 / 外部定值电阻分压后，输入到 LM393 的输入端；比较器将该电压与阈值电压（由模块上的蓝色电位器调节）比较，从DO端输出高 / 低电平（数字信号），实现 “二值化检测”（如 “光强达到阈值→DO 输出高电平”）。</li>
+<li><strong>2. 模拟分压输入电路（精确测量）</strong></li>
+<li>电路结构：定值电阻R2（10kΩ）与传感器（IN-端）串联分压。</li>
+<li>功能：传感器电阻随物理量变化时，IN-端的电压同步变化，可直接输入ADC（模数转换器），实现对物理量的精确模拟量采集（如连续测量光照强度、温度数值）。</li>
+<li><strong>3. 带滤波的模拟输出电路（抗干扰）</strong></li>
+<li>电路结构：R1（10kΩ）、C2（0.1uF）组成RC 滤波电路，传感器N1（如光敏电阻）与滤波电路串联分压。</li>
+<li>功能：RC 滤波可减少传感器信号的 “噪声干扰”，AO端输出滤波后的模拟电压，进一步提升 ADC 采集的稳定性。</li>
+<li><strong>4. 状态指示与数字输出电路</strong></li>
+<li>电路结构：R3、LED1和R4、LED2为状态指示灯，R5（10kΩ）为上拉 / 下拉电阻，P1为接口，DO为数字输出端。</li>
+<li>功能：DO端与电压比较器输出相连，高 / 低电平分别驱动不同 LED 点亮，直观指示当前状态（如 “LED1 亮表示‘有电’，LED2 亮表示‘无光’”）；P1接口用于模块与主控芯片（如单片机）的信号连接。</li>
+</ul>
+<h5 id="4443-电路功能整合">4.4.4.3 电路功能整合</h5>
+<ul>
+<li><strong>整个传感器模块通过 “模拟支路 + 数字支路” 的并行设计，兼顾 “精确测量” 和 “简单开关检测”：</strong></li>
+<li>模拟支路：通过分压、滤波电路输出连续变化的模拟电压（AO），供 ADC 采集，实现物理量的定量分析（如 “光照强度 0~5V 线性变化”）。</li>
+<li>数字支路：通过电压比较器（LM393）输出二值化数字信号（DO），配合 LED 指示，实现物理量的定性检测（如 “温度超过 30℃→DO 输出高电平”）。</li>
+<li>实用性设计：模块上的蓝色电位器用于调节电压比较器的阈值，可灵活设置数字输出的触发条件（如调整光敏模块的 “灵敏度”，决定多亮时DO输出高电平）。</li>
+<li>综上，该电路通过分层设计，既满足了对物理量 “精确测量” 的需求，又实现了 “简单开关检测” 的功能，同时通过滤波、去耦等措施提升了信号稳定性，是嵌入式系统中 “传感器信号调理” 的典型架构。</li>
+</ul>
+<h5 id="4444-基于stm32f103c8t6的光敏传感器控制蜂鸣器">4.4.4.4 基于STM32F103C8T6的光敏传感器控制蜂鸣器</h5>
+<ul>
+<li><strong>1.在面包板上搭建STM32最小系统板与光敏传感器模块/蜂鸣器连接</strong></li>
+</ul>
+<p><a href="#R-image-0a3dc3020fd1401ef6f9ad50c5453511" class="lightbox-link"><img alt="光敏传感器模块蜂鸣器与STM32连接电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E5%85%89%E6%95%8F%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97%E8%9C%82%E9%B8%A3%E5%99%A8%E4%B8%8ESTM32%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-0a3dc3020fd1401ef6f9ad50c5453511"><img alt="光敏传感器模块蜂鸣器与STM32连接电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E5%85%89%E6%95%8F%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97%E8%9C%82%E9%B8%A3%E5%99%A8%E4%B8%8ESTM32%E8%BF%9E%E6%8E%A5%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+<ul>
+<li>
+<p>2.复制 3-4 按键控制LED 改名 3-5 光敏传感器控制蜂鸣器</p>
+</li>
+<li>
+<p>3.在3-5 光敏传感器控制蜂鸣器文件夹中的Hardware文件夹中创建Buzzer.c和Buzzer.h文件，实现蜂鸣器的初始化和操作函数</p>
+</li>
+<li>
+<p><strong>Buzzer.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32外设定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @brief  蜂鸣器初始化函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @note   配置蜂鸣器连接的GPIO引脚为推挽输出模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Buzzer_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 1. 使能GPIOB外设时钟（STM32外设使用前必须先使能对应时钟）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOB, ENABLE);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 2. 定义GPIO初始化结构体，配置引脚参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitTypeDef GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>    GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_Out_PP;  <span style="color:#75715e">// 推挽输出模式（输出电流大，适合驱动蜂鸣器）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_12;        <span style="color:#75715e">// 蜂鸣器连接GPIOB的Pin12引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz; <span style="color:#75715e">// 引脚输出速度为50MHz（高速，不影响功能，仅为兼容性设置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 3. 初始化GPIOB，应用配置
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_Init</span>(GPIOB, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 4. 初始状态：设置Pin12为高电平（蜂鸣器关闭，假设蜂鸣器低电平触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOB, GPIO_Pin_12);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @brief  蜂鸣器开启函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @note   将控制引脚置为低电平，触发蜂鸣器发声
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Buzzer_ON</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOB, GPIO_Pin_12);  <span style="color:#75715e">// 置Pin12为低电平（蜂鸣器导通发声）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @brief  蜂鸣器关闭函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @note   将控制引脚置为高电平，蜂鸣器停止发声
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Buzzer_OFF</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOB, GPIO_Pin_12);    <span style="color:#75715e">// 置Pin12为高电平（蜂鸣器截止关闭）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @brief  蜂鸣器状态翻转函数（本程序未使用，预留扩展）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @note   切换蜂鸣器当前状态（开→关/关→开）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">BuzzerTurn</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 读取当前Pin12的输出电平
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">GPIO_ReadOutputDataBit</span>(GPIOB, GPIO_Pin_12) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 若当前为低电平（蜂鸣器开），则置为高电平（关）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_SetBits</span>(GPIOB, GPIO_Pin_12);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 若当前为高电平（蜂鸣器关），则置为低电平（开）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#a6e22e">GPIO_ResetBits</span>(GPIOB, GPIO_Pin_12);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>Buzzer.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 蜂鸣器驱动头文件，包含初始化及开关/翻转函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#ifndef __BUZZER_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __BUZZER_H  </span><span style="color:#75715e">// 头文件保护宏，防止重复包含
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 蜂鸣器初始化：配置对应GPIO引脚为输出模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Buzzer_Init</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 蜂鸣器开启
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Buzzer_ON</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 蜂鸣器关闭
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Buzzer_OFF</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 蜂鸣器状态翻转（开→关/关→开）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Buzzer_Turn</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<p>4.在3-5 光敏传感器控制蜂鸣器文件夹中的Hardware文件夹中创建LightSensor.c和LightSensor.h文件，实现光敏传感器的初始化和操作函数</p>
+</li>
+<li>
+<p><strong>LightSensor.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32外设定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @brief  光敏传感器初始化函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @note   配置传感器连接的GPIO引脚为上拉输入模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LightSensor_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 1. 使能GPIOB外设时钟（与蜂鸣器共用GPIOB，此处再次使能不影响）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOB, ENABLE);
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 2. 定义GPIO初始化结构体，配置引脚参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitTypeDef GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>    GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_IPU;     <span style="color:#75715e">// 上拉输入模式（无外部信号时，引脚默认高电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_13;        <span style="color:#75715e">// 光敏传感器连接GPIOB的Pin13引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz; <span style="color:#75715e">// 输入模式下，速度参数无效（仅为兼容性设置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 3. 初始化GPIOB，应用配置
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">GPIO_Init</span>(GPIOB, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @brief  读取光敏传感器状态函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> * @retval uint8_t 传感器输出状态：1为高电平，0为低电平（具体含义取决于传感器硬件设计）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"> */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint8_t</span> <span style="color:#a6e22e">LightSensor_Get</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 读取GPIOB Pin13的输入电平并返回（1=高电平，0=低电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">return</span> <span style="color:#a6e22e">GPIO_ReadInputDataBit</span>(GPIOB, GPIO_Pin_13);
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>LightSensor.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 光敏传感器驱动头文件，包含初始化和状态获取函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#ifndef __LIGHT_SENSOR_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __LIGHT_SENSOR_H  </span><span style="color:#75715e">// 头文件保护宏，防止重复包含
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 光敏传感器初始化：配置对应引脚为输入模式（数字/模拟）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">LightSensor_Init</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 获取光敏传感器状态：返回0/1（低/高亮度）或对应光强数值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint8_t</span> <span style="color:#a6e22e">LightSensor_Get</span>(<span style="color:#66d9ef">void</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<p>5.在3-5 光敏传感器控制蜂鸣器文件夹中的User文件夹中的main.c文件中编写主程序，实现根据光敏传感器输出控制蜂鸣器开关</p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F103系列单片机外设定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数库（本程序未实际使用，预留扩展）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;LED.h&#34;                         // LED控制模块（本程序未使用，预留扩展）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Key.h&#34;                         // 按键控制模块（本程序未使用，预留扩展）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Buzzer.h&#34;                      // 蜂鸣器控制模块</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;LightSensor.h&#34;                 // 光敏传感器控制模块</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 初始化蜂鸣器（配置GPIO引脚为输出模式等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">Buzzer_Init</span>();
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 初始化光敏传感器（配置GPIO引脚为输入模式等）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#a6e22e">LightSensor_Init</span>();
+</span></span><span style="display:flex;"><span>    
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 主循环：持续检测传感器状态并控制蜂鸣器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 读取光敏传感器输出状态：1表示满足触发条件（如光线阈值触发），0表示未满足
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>        <span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">LightSensor_Get</span>() <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e">// 满足条件时，蜂鸣器开启
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>            <span style="color:#a6e22e">Buzzer_ON</span>();
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#75715e">// 未满足条件时，蜂鸣器关闭
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>            <span style="color:#a6e22e">BuzzerOFF</span>();        
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu">
+            <li class="parent alwaysopen " data-nav-url="/thirdphase/stm32basics/index.html"><a class="padding" href="/thirdphase/stm32basics/index.html">STM32基础入门</a><ul id="R-subsections-d4763c37759b07c3391f88ab603c4762" class="collapsible-menu">
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html">一、课程基础准备</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">二、STM32核心基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">三、软件开发基础</a></li>
+            <li class="active " data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">四、GPIO通用输入输出口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html">五、C语言基础补充</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html">六、调试与显示模块</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">七、中断系统</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">八、定时器（TIM）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">九、输出比较与PWM</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html">十、输入捕获（IC）与编码器接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">十一、模拟数字转换器（ADC）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html">十二、直接内存访问（DMA）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html">十三、通信接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">十四、RTC实时时钟</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">十五、PWR电源控制</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html">十六、WDG看门狗</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html">十七、FLASH闪存</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/scon/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html">总结</a></li></ul></li></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

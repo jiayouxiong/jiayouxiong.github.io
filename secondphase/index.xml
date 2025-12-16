@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>第二阶段：51单片机 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link>https://jiayouxiong.github.io/secondphase/index.html</link>
+    <description>从零开始掌握51单片机，建立嵌入式硬件开发的完整认知体系</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <atom:link href="https://jiayouxiong.github.io/secondphase/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>51单片机全面学习笔记</title>
+      <link>https://jiayouxiong.github.io/secondphase/51-basics/index.html</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://jiayouxiong.github.io/secondphase/51-basics/index.html</guid>
+      <description>从零开始的51单片机完整学习教程，涵盖基础、外设、实战全流程</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="进入32位嵌入式世界，从标准库到HAL库全面掌握STM32开发，深入学习外设、传感器与通信协议">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="第三阶段：STM32 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="进入32位嵌入式世界，从标准库到HAL库全面掌握STM32开发，深入学习外设、传感器与通信协议">
+    <meta property="og:url" content="https://jiayouxiong.github.io/thirdphase/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="第三阶段：STM32 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="进入32位嵌入式世界，从标准库到HAL库全面掌握STM32开发，深入学习外设、传感器与通信协议">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="website">
+    <meta itemprop="name" content="第三阶段：STM32 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="进入32位嵌入式世界，从标准库到HAL库全面掌握STM32开发，深入学习外设、传感器与通信协议">
+    <meta itemprop="wordCount" content="159">
+    <title>第三阶段：STM32 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/thirdphase/index.xml" rel="alternate" type="application/rss+xml" title="第三阶段：STM32 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/thirdphase\/index.html';
+      window.relearn.relBasePath='..';
+      window.relearn.relBaseUri='..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/thirdphase/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#-学习目标">🎯 学习目标</a></li>
+    <li><a href="#-学习内容概览">📚 学习内容概览</a>
+      <ul>
+        <li><a href="#1-stm32开发入门与演进">1. STM32开发入门与演进</a></li>
+        <li><a href="#2-核心外设与驱动开发">2. 核心外设与驱动开发</a></li>
+        <li><a href="#3-常用传感器与模块">3. 常用传感器与模块</a></li>
+        <li><a href="#4-通信协议与接口">4. 通信协议与接口</a></li>
+        <li><a href="#5-项目实践与综合应用">5. 项目实践与综合应用</a></li>
+      </ul>
+    </li>
+    <li><a href="#-学习重点与难点">💡 学习重点与难点</a>
+      <ul>
+        <li><a href="#1-编程范式转型">1. 编程范式转型</a></li>
+        <li><a href="#2-时钟系统配置">2. 时钟系统配置</a></li>
+        <li><a href="#3-中断与资源管理">3. 中断与资源管理</a></li>
+        <li><a href="#4-外设协同工作">4. 外设协同工作</a></li>
+        <li><a href="#5-传感器数据处理">5. 传感器数据处理</a></li>
+        <li><a href="#6-通信协议实现">6. 通信协议实现</a></li>
+      </ul>
+    </li>
+    <li><a href="#-常见踩坑与解决方案">⚠️ 常见踩坑与解决方案</a></li>
+    <li><a href="#-推荐学习资源">📖 推荐学习资源</a>
+      <ul>
+        <li><a href="#官方资源">官方资源</a></li>
+        <li><a href="#书籍与教程">书籍与教程</a></li>
+        <li><a href="#工具与软件">工具与软件</a></li>
+      </ul>
+    </li>
+    <li><a href="#-学习建议与心得">💡 学习建议与心得</a></li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">第三阶段：STM32</span><meta itemprop="position" content="2"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/secondphase/51-basics/index.html" title="51单片机全面学习笔记 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/index.html" title="STM32基础入门 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable thirdphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="第三阶段stm32">第三阶段：STM32</h1>
+
+<h2 id="-学习目标">🎯 学习目标</h2>
+<p>本阶段将带领你全面进入STM32嵌入式开发世界，从传统的标准库开发逐步过渡到现代的HAL库开发模式，掌握Cortex-M内核特性，精通各类外设驱动开发，熟悉常用传感器与通信协议，并通过实践项目提升综合应用能力。</p>
+<h2 id="-学习内容概览">📚 学习内容概览</h2>
+<h3 id="1-stm32开发入门与演进">1. STM32开发入门与演进</h3>
+<h4 id="11-从标准库到hal库的转型">1.1 从标准库到HAL库的转型</h4>
+<ul>
+<li><strong>标准库（Standard Peripheral Library）</strong>：传统开发模式，底层寄存器封装，代码效率高，适合深入理解硬件原理</li>
+<li><strong>HAL库（Hardware Abstraction Layer）</strong>：现代开发模式，跨系列兼容性强，配合STM32CubeMX工具大幅提高开发效率</li>
+<li><strong>LL库（Low Layer）</strong>：HAL库的轻量级替代，保留硬件控制灵活性，兼具HAL库的部分优势</li>
+</ul>
+<h4 id="12-cortex-m内核深度解析">1.2 Cortex-M内核深度解析</h4>
+<ul>
+<li>Cortex-M3/M4架构特性与寄存器结构</li>
+<li>NVIC中断控制器与优先级管理</li>
+<li>时钟树系统与系统时钟配置</li>
+<li>内存管理与总线架构</li>
+</ul>
+<h3 id="2-核心外设与驱动开发">2. 核心外设与驱动开发</h3>
+<h4 id="21-基础外设">2.1 基础外设</h4>
+<ul>
+<li><strong>GPIO</strong>：通用输入输出，数字信号控制的基础</li>
+<li><strong>EXTI</strong>：外部中断/事件控制器，实现异步事件响应</li>
+<li><strong>RCC</strong>：复位与时钟控制，系统时钟树配置核心</li>
+</ul>
+<h4 id="22-定时器系统">2.2 定时器系统</h4>
+<ul>
+<li><strong>基本定时器</strong>：定时中断与触发输出</li>
+<li><strong>通用定时器</strong>：PWM生成、输入捕获、正交解码</li>
+<li><strong>高级定时器</strong>：电机控制、互补输出、死区时间设置</li>
+</ul>
+<h4 id="23-模拟信号处理">2.3 模拟信号处理</h4>
+<ul>
+<li><strong>ADC</strong>：模数转换，模拟信号采集</li>
+<li><strong>DAC</strong>：数模转换，模拟信号生成</li>
+<li><strong>比较器</strong>：模拟电压比较与触发</li>
+</ul>
+<h3 id="3-常用传感器与模块">3. 常用传感器与模块</h3>
+<h4 id="31-环境传感器">3.1 环境传感器</h4>
+<ul>
+<li><strong>温湿度传感器</strong>：DHT11/DHT22、SHT3x</li>
+<li><strong>光照传感器</strong>：BH1750、光敏电阻</li>
+<li><strong>气体传感器</strong>：MQ系列（烟雾、CO、甲烷等）</li>
+</ul>
+<h4 id="32-运动与姿态传感器">3.2 运动与姿态传感器</h4>
+<ul>
+<li><strong>加速度传感器</strong>：ADXL345、MPU6050</li>
+<li><strong>陀螺仪</strong>：ITG3200、MPU6050</li>
+<li><strong>磁传感器</strong>：HMC5883L</li>
+</ul>
+<h4 id="33-显示与输入模块">3.3 显示与输入模块</h4>
+<ul>
+<li><strong>OLED显示屏</strong>：SSD1306驱动，I2C/SPI接口</li>
+<li><strong>LCD显示屏</strong>：TFT LCD、段码屏</li>
+<li><strong>按键与矩阵键盘</strong>：机械按键、薄膜按键</li>
+<li><strong>旋转编码器</strong>：增量式编码器</li>
+</ul>
+<h3 id="4-通信协议与接口">4. 通信协议与接口</h3>
+<h4 id="41-串行通信">4.1 串行通信</h4>
+<ul>
+<li><strong>UART/USART</strong>：异步串行通信，调试与设备通信</li>
+<li><strong>SPI</strong>：高速同步串行通信，显示屏、Flash等</li>
+<li><strong>I2C</strong>：两线式串行总线，传感器、EEPROM等</li>
+<li><strong>CAN总线</strong>：控制器局域网，工业与汽车应用</li>
+</ul>
+<h4 id="42-其他通信接口">4.2 其他通信接口</h4>
+<ul>
+<li><strong>USB</strong>：通用串行总线，设备与PC通信</li>
+<li><strong>以太网</strong>：网络通信，物联网应用</li>
+<li><strong>蓝牙/Wi-Fi</strong>：无线通信，蓝牙模块、Wi-Fi模块</li>
+</ul>
+<h3 id="5-项目实践与综合应用">5. 项目实践与综合应用</h3>
+<ul>
+<li><strong>LED与蜂鸣器控制</strong>：基础IO操作</li>
+<li><strong>按键扫描与防抖</strong>：输入信号处理</li>
+<li><strong>PWM电机控制</strong>：直流电机、步进电机</li>
+<li><strong>温度采集与显示</strong>：传感器数据处理</li>
+<li><strong>串口通信与上位机</strong>：数据交互</li>
+<li><strong>多外设协同应用</strong>：综合项目开发</li>
+</ul>
+<h2 id="-学习重点与难点">💡 学习重点与难点</h2>
+<h3 id="1-编程范式转型">1. 编程范式转型</h3>
+<p>从标准库的寄存器操作思维转向HAL库的抽象层思维，理解两种开发模式的优缺点与适用场景。</p>
+<h3 id="2-时钟系统配置">2. 时钟系统配置</h3>
+<p>掌握STM32复杂的时钟树结构，正确配置系统时钟、外设时钟，理解时钟对系统性能的影响。</p>
+<h3 id="3-中断与资源管理">3. 中断与资源管理</h3>
+<ul>
+<li>NVIC中断优先级分组与配置</li>
+<li>外设中断冲突解决</li>
+<li>资源锁与线程安全（裸机环境下）</li>
+</ul>
+<h3 id="4-外设协同工作">4. 外设协同工作</h3>
+<ul>
+<li>ADC+DMA实现无CPU干预的数据采集</li>
+<li>定时器+PWM实现精确的波形控制</li>
+<li>多串口数据处理与分流</li>
+</ul>
+<h3 id="5-传感器数据处理">5. 传感器数据处理</h3>
+<ul>
+<li>模拟信号滤波与校准</li>
+<li>数据融合算法（如MPU6050姿态解算）</li>
+<li>传感器误差分析与补偿</li>
+</ul>
+<h3 id="6-通信协议实现">6. 通信协议实现</h3>
+<ul>
+<li>底层时序控制与协议解析</li>
+<li>通信异常处理与重传机制</li>
+<li>多协议共存与资源分配</li>
+</ul>
+<h2 id="-常见踩坑与解决方案">⚠️ 常见踩坑与解决方案</h2>
+<ol>
+<li>
+<p><strong>时钟配置错误</strong></p>
+<ul>
+<li>现象：外设不工作或工作异常</li>
+<li>解决：仔细检查RCC配置，确保外设时钟已使能，时钟频率设置正确</li>
+</ul>
+</li>
+<li>
+<p><strong>中断优先级冲突</strong></p>
+<ul>
+<li>现象：中断不响应或嵌套错误</li>
+<li>解决：合理分配中断优先级，避免优先级翻转</li>
+</ul>
+</li>
+<li>
+<p><strong>HAL库使用不当</strong></p>
+<ul>
+<li>现象：代码效率低或功能异常</li>
+<li>解决：深入理解HAL库API底层实现，关键部分可结合LL库使用</li>
+</ul>
+</li>
+<li>
+<p><strong>外设资源冲突</strong></p>
+<ul>
+<li>现象：多个功能模块争夺同一硬件资源</li>
+<li>解决：使用STM32CubeMX的资源冲突检测功能，合理规划引脚分配</li>
+</ul>
+</li>
+<li>
+<p><strong>传感器数据不稳定</strong></p>
+<ul>
+<li>现象：采集数据波动大或不准确</li>
+<li>解决：增加硬件滤波电路，软件实现数字滤波算法（均值、中值、卡尔曼等）</li>
+</ul>
+</li>
+<li>
+<p><strong>通信协议时序问题</strong></p>
+<ul>
+<li>现象：通信失败或数据错误</li>
+<li>解决：使用逻辑分析仪分析时序，严格按照协议规范实现</li>
+</ul>
+</li>
+</ol>
+<h2 id="-推荐学习资源">📖 推荐学习资源</h2>
+<h3 id="官方资源">官方资源</h3>
+<ul>
+<li><a href="https://www.st.com/en/development-tools/stm32cubemx.html" rel="external">STM32CubeMX官方文档</a></li>
+<li><a href="https://www.st.com/en/embedded-software/stm32cube-hal-mcu-package.html" rel="external">STM32 HAL库参考手册</a></li>
+<li><a href="https://www.st.com/en/microcontrollers-microprocessors/stm32-32-bit-arm-cortex-mcus.html" rel="external">STM32参考手册</a></li>
+</ul>
+<h3 id="书籍与教程">书籍与教程</h3>
+<ul>
+<li>《STM32F103C8T6开发指南-HAL库版本》</li>
+<li>《嵌入式系统设计与实践：基于STM32》</li>
+<li>B站江协科技STM32系列教程</li>
+<li>CSDN、博客园等平台的技术博客</li>
+</ul>
+<h3 id="工具与软件">工具与软件</h3>
+<ul>
+<li>STM32CubeIDE：集成开发环境</li>
+<li>STM32CubeMX：图形化配置工具</li>
+<li>Keil MDK-ARM：传统开发环境</li>
+<li>OpenOCD：开源调试工具</li>
+<li>逻辑分析仪软件：Saleae Logic、DSView等</li>
+</ul>
+<h2 id="-学习建议与心得">💡 学习建议与心得</h2>
+<ol>
+<li><strong>循序渐进</strong>：从基础外设开始，逐步深入复杂功能，不要急于求成</li>
+<li><strong>重视实践</strong>：理论学习与实际动手相结合，多做小项目验证知识点</li>
+<li><strong>对比学习</strong>：同时了解标准库与HAL库实现，深入理解底层原理</li>
+<li><strong>阅读源码</strong>：分析HAL库源码，理解抽象层设计思想</li>
+<li><strong>善于调试</strong>：掌握硬件调试工具使用，学会定位与解决问题</li>
+<li><strong>项目驱动</strong>：通过实际项目巩固所学知识，提升综合应用能力</li>
+<li><strong>持续学习</strong>：关注STM32新系列与新特性，保持技术更新</li>
+</ol>
+<hr>
+<p><strong>下一步</strong>：<a href="/fourthphase/index.html">第四阶段：FreeRTOS</a> →</p>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="active parent " data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu">
+            <li class="alwaysopen " data-nav-url="/thirdphase/stm32basics/index.html"><a class="padding" href="/thirdphase/stm32basics/index.html">STM32基础入门</a><ul id="R-subsections-d4763c37759b07c3391f88ab603c4762" class="collapsible-menu"></ul></li></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

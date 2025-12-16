@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="十一、模拟数字转换器（ADC） 11.1 ADC简介 11.1.1 ADC核心功能与通用特性（STM32F1系列共性） ADC的核心作用是将引脚输入的连续模拟电压（如传感器信号）转换为离散的数字量，为数字电路（如CPU）处理模拟信号提供桥梁，其关键特性如下： 转换原理与速度 转换类型：12位逐次逼近型ADC（分辨率12位，数字量精度更高）； 转换速度：最快1μs完成一次转换（满足中高频模拟信号的实时采集需求，如温度、电压的快速监测）。 输入电压与数字结果对应关系 输入电压范围：0~3.3V（与芯片IO口供电电压一致，无需额外分压即可直接采集多数传感器信号）； 数字结果范围：0~4095（12位分辨率对应 (2^{12}=4096) 个量化等级）； 量化精度：1LSB（最小量化单位）≈ 3.3V / 4095 ≈ 0.806mV（即电压每变化约0.806mV，数字结果变化1）。 输入通道资源 总通道数：18个输入通道，分为两类： 外部通道：16个（可连接外部传感器，如温敏电阻、光敏电阻、电位器等）； 内部通道：2个（用于采集芯片内部信号，如内部温度传感器、内部参考电压V_REFINT）。 转换单元（灵活适配不同场景） ADC包含规则组和注入组两个独立转换单元，可按需选择： 规则组：常规转换单元，支持多通道连续转换（如需要循环采集多个传感器信号时使用）； 注入组：优先级更高的转换单元，可中断规则组转换（如紧急场景下需优先采集关键信号，如过压监测）。 辅助功能（提升可靠性） 模拟看门狗：自动监测输入电压是否超出预设范围（如设定监测范围0.5~2.8V，当输入电压超限时触发中断或DMA，无需CPU持续轮询，适用于电压保护场景）。 11.1.2 STM32F103C8T6芯片的ADC具体资源（型号专属） STM32F103C8T6属于“中容量”芯片，其ADC资源是STM32F1系列的裁剪版，核心参数如下： ADC模块数量：2个独立ADC（ADC1、ADC2），支持单ADC独立工作或双ADC同步工作（提升采集效率）； 外部输入通道数：10个（从18个总通道中裁剪而来，满足多数中小规模项目需求，如同时采集温度、湿度、光照等多个模拟信号）； 内部通道支持：兼容STM32F1系列的2个内部通道（可采集内部温度传感器和V_REFINT，无需额外外部引脚）。 11.1.3 关键参数速查表（方便快速查阅） 类别 通用特性（STM32F1系列） STM32F103C8T6专属特性 ADC模块数量 - 2个（ADC1、ADC2） 转换原理/分辨率 逐次逼近型 / 12位 一致 转换时间 1μs 一致 输入电压范围 0~3.3V 一致 数字结果范围 0~4095 一致 总输入通道数 18个（16外&#43;2内） 10个外部&#43;2个内部 转换单元 规则组&#43;注入组 一致 辅助功能 模拟看门狗 一致 11.2 逐次逼近型ADC 逐次逼近型ADC结构框图 11.2.1 模块功能与信号说明 图中是经典的8位逐次逼近型A-DC芯片ADC0809，核心由以下模块组成： 通道选择与地址控制">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="十一、模拟数字转换器（ADC） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="十一、模拟数字转换器（ADC） 11.1 ADC简介 11.1.1 ADC核心功能与通用特性（STM32F1系列共性） ADC的核心作用是将引脚输入的连续模拟电压（如传感器信号）转换为离散的数字量，为数字电路（如CPU）处理模拟信号提供桥梁，其关键特性如下： 转换原理与速度 转换类型：12位逐次逼近型ADC（分辨率12位，数字量精度更高）； 转换速度：最快1μs完成一次转换（满足中高频模拟信号的实时采集需求，如温度、电压的快速监测）。 输入电压与数字结果对应关系 输入电压范围：0~3.3V（与芯片IO口供电电压一致，无需额外分压即可直接采集多数传感器信号）； 数字结果范围：0~4095（12位分辨率对应 (2^{12}=4096) 个量化等级）； 量化精度：1LSB（最小量化单位）≈ 3.3V / 4095 ≈ 0.806mV（即电压每变化约0.806mV，数字结果变化1）。 输入通道资源 总通道数：18个输入通道，分为两类： 外部通道：16个（可连接外部传感器，如温敏电阻、光敏电阻、电位器等）； 内部通道：2个（用于采集芯片内部信号，如内部温度传感器、内部参考电压V_REFINT）。 转换单元（灵活适配不同场景） ADC包含规则组和注入组两个独立转换单元，可按需选择： 规则组：常规转换单元，支持多通道连续转换（如需要循环采集多个传感器信号时使用）； 注入组：优先级更高的转换单元，可中断规则组转换（如紧急场景下需优先采集关键信号，如过压监测）。 辅助功能（提升可靠性） 模拟看门狗：自动监测输入电压是否超出预设范围（如设定监测范围0.5~2.8V，当输入电压超限时触发中断或DMA，无需CPU持续轮询，适用于电压保护场景）。 11.1.2 STM32F103C8T6芯片的ADC具体资源（型号专属） STM32F103C8T6属于“中容量”芯片，其ADC资源是STM32F1系列的裁剪版，核心参数如下： ADC模块数量：2个独立ADC（ADC1、ADC2），支持单ADC独立工作或双ADC同步工作（提升采集效率）； 外部输入通道数：10个（从18个总通道中裁剪而来，满足多数中小规模项目需求，如同时采集温度、湿度、光照等多个模拟信号）； 内部通道支持：兼容STM32F1系列的2个内部通道（可采集内部温度传感器和V_REFINT，无需额外外部引脚）。 11.1.3 关键参数速查表（方便快速查阅） 类别 通用特性（STM32F1系列） STM32F103C8T6专属特性 ADC模块数量 - 2个（ADC1、ADC2） 转换原理/分辨率 逐次逼近型 / 12位 一致 转换时间 1μs 一致 输入电压范围 0~3.3V 一致 数字结果范围 0~4095 一致 总输入通道数 18个（16外&#43;2内） 10个外部&#43;2个内部 转换单元 规则组&#43;注入组 一致 辅助功能 模拟看门狗 一致 11.2 逐次逼近型ADC 逐次逼近型ADC结构框图 11.2.1 模块功能与信号说明 图中是经典的8位逐次逼近型A-DC芯片ADC0809，核心由以下模块组成： 通道选择与地址控制">
+    <meta property="og:url" content="https://jiayouxiong.github.io/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="十一、模拟数字转换器（ADC） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="十一、模拟数字转换器（ADC） 11.1 ADC简介 11.1.1 ADC核心功能与通用特性（STM32F1系列共性） ADC的核心作用是将引脚输入的连续模拟电压（如传感器信号）转换为离散的数字量，为数字电路（如CPU）处理模拟信号提供桥梁，其关键特性如下： 转换原理与速度 转换类型：12位逐次逼近型ADC（分辨率12位，数字量精度更高）； 转换速度：最快1μs完成一次转换（满足中高频模拟信号的实时采集需求，如温度、电压的快速监测）。 输入电压与数字结果对应关系 输入电压范围：0~3.3V（与芯片IO口供电电压一致，无需额外分压即可直接采集多数传感器信号）； 数字结果范围：0~4095（12位分辨率对应 (2^{12}=4096) 个量化等级）； 量化精度：1LSB（最小量化单位）≈ 3.3V / 4095 ≈ 0.806mV（即电压每变化约0.806mV，数字结果变化1）。 输入通道资源 总通道数：18个输入通道，分为两类： 外部通道：16个（可连接外部传感器，如温敏电阻、光敏电阻、电位器等）； 内部通道：2个（用于采集芯片内部信号，如内部温度传感器、内部参考电压V_REFINT）。 转换单元（灵活适配不同场景） ADC包含规则组和注入组两个独立转换单元，可按需选择： 规则组：常规转换单元，支持多通道连续转换（如需要循环采集多个传感器信号时使用）； 注入组：优先级更高的转换单元，可中断规则组转换（如紧急场景下需优先采集关键信号，如过压监测）。 辅助功能（提升可靠性） 模拟看门狗：自动监测输入电压是否超出预设范围（如设定监测范围0.5~2.8V，当输入电压超限时触发中断或DMA，无需CPU持续轮询，适用于电压保护场景）。 11.1.2 STM32F103C8T6芯片的ADC具体资源（型号专属） STM32F103C8T6属于“中容量”芯片，其ADC资源是STM32F1系列的裁剪版，核心参数如下： ADC模块数量：2个独立ADC（ADC1、ADC2），支持单ADC独立工作或双ADC同步工作（提升采集效率）； 外部输入通道数：10个（从18个总通道中裁剪而来，满足多数中小规模项目需求，如同时采集温度、湿度、光照等多个模拟信号）； 内部通道支持：兼容STM32F1系列的2个内部通道（可采集内部温度传感器和V_REFINT，无需额外外部引脚）。 11.1.3 关键参数速查表（方便快速查阅） 类别 通用特性（STM32F1系列） STM32F103C8T6专属特性 ADC模块数量 - 2个（ADC1、ADC2） 转换原理/分辨率 逐次逼近型 / 12位 一致 转换时间 1μs 一致 输入电压范围 0~3.3V 一致 数字结果范围 0~4095 一致 总输入通道数 18个（16外&#43;2内） 10个外部&#43;2个内部 转换单元 规则组&#43;注入组 一致 辅助功能 模拟看门狗 一致 11.2 逐次逼近型ADC 逐次逼近型ADC结构框图 11.2.1 模块功能与信号说明 图中是经典的8位逐次逼近型A-DC芯片ADC0809，核心由以下模块组成： 通道选择与地址控制">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="第三阶段：STM32">
+    <meta itemprop="name" content="十一、模拟数字转换器（ADC） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="十一、模拟数字转换器（ADC） 11.1 ADC简介 11.1.1 ADC核心功能与通用特性（STM32F1系列共性） ADC的核心作用是将引脚输入的连续模拟电压（如传感器信号）转换为离散的数字量，为数字电路（如CPU）处理模拟信号提供桥梁，其关键特性如下： 转换原理与速度 转换类型：12位逐次逼近型ADC（分辨率12位，数字量精度更高）； 转换速度：最快1μs完成一次转换（满足中高频模拟信号的实时采集需求，如温度、电压的快速监测）。 输入电压与数字结果对应关系 输入电压范围：0~3.3V（与芯片IO口供电电压一致，无需额外分压即可直接采集多数传感器信号）； 数字结果范围：0~4095（12位分辨率对应 (2^{12}=4096) 个量化等级）； 量化精度：1LSB（最小量化单位）≈ 3.3V / 4095 ≈ 0.806mV（即电压每变化约0.806mV，数字结果变化1）。 输入通道资源 总通道数：18个输入通道，分为两类： 外部通道：16个（可连接外部传感器，如温敏电阻、光敏电阻、电位器等）； 内部通道：2个（用于采集芯片内部信号，如内部温度传感器、内部参考电压V_REFINT）。 转换单元（灵活适配不同场景） ADC包含规则组和注入组两个独立转换单元，可按需选择： 规则组：常规转换单元，支持多通道连续转换（如需要循环采集多个传感器信号时使用）； 注入组：优先级更高的转换单元，可中断规则组转换（如紧急场景下需优先采集关键信号，如过压监测）。 辅助功能（提升可靠性） 模拟看门狗：自动监测输入电压是否超出预设范围（如设定监测范围0.5~2.8V，当输入电压超限时触发中断或DMA，无需CPU持续轮询，适用于电压保护场景）。 11.1.2 STM32F103C8T6芯片的ADC具体资源（型号专属） STM32F103C8T6属于“中容量”芯片，其ADC资源是STM32F1系列的裁剪版，核心参数如下： ADC模块数量：2个独立ADC（ADC1、ADC2），支持单ADC独立工作或双ADC同步工作（提升采集效率）； 外部输入通道数：10个（从18个总通道中裁剪而来，满足多数中小规模项目需求，如同时采集温度、湿度、光照等多个模拟信号）； 内部通道支持：兼容STM32F1系列的2个内部通道（可采集内部温度传感器和V_REFINT，无需额外外部引脚）。 11.1.3 关键参数速查表（方便快速查阅） 类别 通用特性（STM32F1系列） STM32F103C8T6专属特性 ADC模块数量 - 2个（ADC1、ADC2） 转换原理/分辨率 逐次逼近型 / 12位 一致 转换时间 1μs 一致 输入电压范围 0~3.3V 一致 数字结果范围 0~4095 一致 总输入通道数 18个（16外&#43;2内） 10个外部&#43;2个内部 转换单元 规则组&#43;注入组 一致 辅助功能 模拟看门狗 一致 11.2 逐次逼近型ADC 逐次逼近型ADC结构框图 11.2.1 模块功能与信号说明 图中是经典的8位逐次逼近型A-DC芯片ADC0809，核心由以下模块组成： 通道选择与地址控制">
+    <meta itemprop="wordCount" content="994">
+    <title>十一、模拟数字转换器（ADC） :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/thirdphase\/stm32basics\/stm32basicstiered\/s11adc\/index.html';
+      window.relearn.relBasePath='..\/..\/..\/..';
+      window.relearn.relBaseUri='..\/..\/..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#十一模拟数字转换器adc">十一、模拟数字转换器（ADC）</a>
+      <ul>
+        <li><a href="#111-adc简介">11.1 ADC简介</a></li>
+        <li><a href="#112-逐次逼近型adc">11.2 逐次逼近型ADC</a></li>
+        <li><a href="#113-adc框图">11.3 ADC框图</a></li>
+        <li><a href="#114-adc基本结构">11.4 ADC基本结构</a></li>
+        <li><a href="#115-adc输入通道">11.5 ADC输入通道</a></li>
+        <li><a href="#116-转换模式">11.6 转换模式</a></li>
+        <li><a href="#117-触发控制">11.7 触发控制</a></li>
+        <li><a href="#118-数据对齐">11.8 数据对齐</a></li>
+        <li><a href="#119-转换时间">11.9 转换时间</a></li>
+        <li><a href="#1110-校准">11.10 校准</a></li>
+        <li><a href="#1111-硬件电路">11.11 硬件电路</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/index.html"><span itemprop="name">第三阶段：STM32</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/stm32basics/index.html"><span itemprop="name">STM32基础入门</span></a><meta itemprop="position" content="3">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">十一、模拟数字转换器（ADC）</span><meta itemprop="position" content="4"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html" title="十、输入捕获（IC）与编码器接口 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html" title="十二、直接内存访问（DMA） (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable thirdphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="十一模拟数字转换器adc">十一、模拟数字转换器（ADC）</h1>
+
+<h2 id="十一模拟数字转换器adc">十一、模拟数字转换器（ADC）</h2>
+<h3 id="111-adc简介">11.1 ADC简介</h3>
+<h4 id="1111-adc核心功能与通用特性stm32f1系列共性">11.1.1 ADC核心功能与通用特性（STM32F1系列共性）</h4>
+<ul>
+<li>ADC的核心作用是<strong>将引脚输入的连续模拟电压（如传感器信号）转换为离散的数字量</strong>，为数字电路（如CPU）处理模拟信号提供桥梁，其关键特性如下：</li>
+</ul>
+<ol>
+<li>转换原理与速度
+<ul>
+<li><strong>转换类型</strong>：12位逐次逼近型ADC（分辨率12位，数字量精度更高）；</li>
+<li><strong>转换速度</strong>：最快1μs完成一次转换（满足中高频模拟信号的实时采集需求，如温度、电压的快速监测）。</li>
+</ul>
+</li>
+<li>输入电压与数字结果对应关系
+<ul>
+<li><strong>输入电压范围</strong>：0~3.3V（与芯片IO口供电电压一致，无需额外分压即可直接采集多数传感器信号）；</li>
+<li><strong>数字结果范围</strong>：0~4095（12位分辨率对应 (2^{12}=4096) 个量化等级）；</li>
+<li><strong>量化精度</strong>：1LSB（最小量化单位）≈ 3.3V / 4095 ≈ 0.806mV（即电压每变化约0.806mV，数字结果变化1）。</li>
+</ul>
+</li>
+<li>输入通道资源
+<ul>
+<li><strong>总通道数</strong>：18个输入通道，分为两类：
+<ul>
+<li>外部通道：16个（可连接外部传感器，如温敏电阻、光敏电阻、电位器等）；</li>
+<li>内部通道：2个（用于采集芯片内部信号，如内部温度传感器、内部参考电压V_REFINT）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>转换单元（灵活适配不同场景）
+<ul>
+<li>ADC包含<strong>规则组</strong>和<strong>注入组</strong>两个独立转换单元，可按需选择：
+<ul>
+<li><strong>规则组</strong>：常规转换单元，支持多通道连续转换（如需要循环采集多个传感器信号时使用）；</li>
+<li><strong>注入组</strong>：优先级更高的转换单元，可中断规则组转换（如紧急场景下需优先采集关键信号，如过压监测）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>辅助功能（提升可靠性）
+<ul>
+<li><strong>模拟看门狗</strong>：自动监测输入电压是否超出预设范围（如设定监测范围0.5~2.8V，当输入电压超限时触发中断或DMA，无需CPU持续轮询，适用于电压保护场景）。</li>
+</ul>
+</li>
+</ol>
+<h4 id="1112-stm32f103c8t6芯片的adc具体资源型号专属">11.1.2 STM32F103C8T6芯片的ADC具体资源（型号专属）</h4>
+<ul>
+<li>STM32F103C8T6属于“中容量”芯片，其ADC资源是STM32F1系列的裁剪版，核心参数如下：
+<ul>
+<li><strong>ADC模块数量</strong>：2个独立ADC（ADC1、ADC2），支持单ADC独立工作或双ADC同步工作（提升采集效率）；</li>
+<li><strong>外部输入通道数</strong>：10个（从18个总通道中裁剪而来，满足多数中小规模项目需求，如同时采集温度、湿度、光照等多个模拟信号）；</li>
+<li><strong>内部通道支持</strong>：兼容STM32F1系列的2个内部通道（可采集内部温度传感器和V_REFINT，无需额外外部引脚）。</li>
+</ul>
+</li>
+</ul>
+<h4 id="1113-关键参数速查表方便快速查阅">11.1.3 关键参数速查表（方便快速查阅）</h4>
+<table>
+  <thead>
+      <tr>
+          <th>类别</th>
+          <th>通用特性（STM32F1系列）</th>
+          <th>STM32F103C8T6专属特性</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>ADC模块数量</td>
+          <td>-</td>
+          <td>2个（ADC1、ADC2）</td>
+      </tr>
+      <tr>
+          <td>转换原理/分辨率</td>
+          <td>逐次逼近型 / 12位</td>
+          <td>一致</td>
+      </tr>
+      <tr>
+          <td>转换时间</td>
+          <td>1μs</td>
+          <td>一致</td>
+      </tr>
+      <tr>
+          <td>输入电压范围</td>
+          <td>0~3.3V</td>
+          <td>一致</td>
+      </tr>
+      <tr>
+          <td>数字结果范围</td>
+          <td>0~4095</td>
+          <td>一致</td>
+      </tr>
+      <tr>
+          <td>总输入通道数</td>
+          <td>18个（16外+2内）</td>
+          <td>10个外部+2个内部</td>
+      </tr>
+      <tr>
+          <td>转换单元</td>
+          <td>规则组+注入组</td>
+          <td>一致</td>
+      </tr>
+      <tr>
+          <td>辅助功能</td>
+          <td>模拟看门狗</td>
+          <td>一致</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="112-逐次逼近型adc">11.2 逐次逼近型ADC</h3>
+<ul>
+<li><strong>逐次逼近型ADC结构框图</strong>
+<a href="#R-image-61812e2cdc842464329973cdf8265d6c" class="lightbox-link"><img alt="逐次逼近型ADC结构框图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E9%80%90%E6%AC%A1%E9%80%BC%E8%BF%91%E5%9E%8BADC.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-61812e2cdc842464329973cdf8265d6c"><img alt="逐次逼近型ADC结构框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E9%80%90%E6%AC%A1%E9%80%BC%E8%BF%91%E5%9E%8BADC.png"></a></li>
+</ul>
+<h4 id="1121-模块功能与信号说明">11.2.1 模块功能与信号说明</h4>
+<ul>
+<li>图中是经典的8位逐次逼近型A-DC芯片ADC0809，核心由以下模块组成：</li>
+</ul>
+<ol>
+<li>
+<p>通道选择与地址控制</p>
+<ul>
+<li><strong>模拟输入通道（IN0~IN7）</strong>：8路外部模拟信号输入（如传感器电压、模拟传感器输出等）。</li>
+<li><strong>地址线（ADDA、ADDB、ADDC）</strong>：3位地址线，用于选择8路输入中的某一路（如ADDA=0、ADDB=0、ADDC=0 → 选择IN0）。</li>
+<li><strong>地址锁存使能（ALE）</strong>：上升沿将ADDA~ADDC的地址锁存到“地址锁存和译码”模块，完成通道选择。</li>
+<li><strong>通道选择开关</strong>：由地址译码结果控制，接通选中的模拟输入通道到“比较器”。</li>
+</ul>
+</li>
+<li>
+<p>定时与控制模块</p>
+<ul>
+<li><strong>时钟（CLOCK）</strong>：提供ADC内部时序基准，决定转换速度（ADC0809典型时钟范围10kHz~1.2MHz，时钟频率越高，转换越快）。</li>
+<li><strong>启动转换（START）</strong>：上升沿启动一次ADC转换。</li>
+<li><strong>转换结束（EOC）</strong>：转换完成后输出高电平，用于通知外部电路“结果已就绪”。</li>
+</ul>
+</li>
+<li>
+<p>逐次逼近核心单元</p>
+<ul>
+<li><strong>逐次逼近寄存器（SAR）</strong>：ADC的“决策核心”，采用“逐位试探”策略：从最高位（MSB）开始，依次尝试每一位是“1”还是“0”，最终确定完整的数字量。</li>
+<li><strong>数模转换器（DAC）</strong>：将SAR中的数字量<strong>反向转换为模拟电压</strong>，反馈给比较器（实现“数字→模拟”的反馈闭环）。</li>
+<li><strong>比较器</strong>：比较“输入模拟电压”（来自通道选择开关）和“DAC输出的模拟电压”，输出“高/低”电平给SAR，用于判断当前试探位是否保留。</li>
+</ul>
+</li>
+<li>
+<p>结果输出与电源参考</p>
+<ul>
+<li><strong>8位三态锁存缓冲器</strong>：暂存最终转换的数字量，只有当输出使能（OE）为高电平时，才将数字量（D0~D7）输出到外部总线（避免数据冲突）。</li>
+<li><strong>电源与参考电压</strong>：
+<ul>
+<li>Vcc：芯片电源（典型+5V）；</li>
+<li>GND：接地；</li>
+<li>V_REF(+)、V_REF(-)：DAC的参考电压对，决定了ADC的<strong>输入电压范围</strong>（如V_REF(+)=5V、V_REF(-)=0V时，输入电压范围为0~5V）。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h4 id="1122-逐次逼近的工作流程以8位转换为例">11.2.2 逐次逼近的工作流程（以8位转换为例）</h4>
+<ul>
+<li>ADC0809的转换过程是“逐位试探+反馈比较”的循环，共8个时钟周期（每位对应一个周期）：</li>
+</ul>
+<ol>
+<li>
+<p><strong>通道选择</strong>：通过ADDA~ADDC选择INx，ALE锁存地址，通道选择开关接通INx到比较器。</p>
+</li>
+<li>
+<p><strong>启动转换</strong>：START上升沿触发，SAR复位并开始“逐位试探”。</p>
+</li>
+<li>
+<p><strong>第1位（最高位，第7位）试探</strong>：</p>
+<ul>
+<li>SAR先将第7位置“1”，其余位置“0”，得到数字量1000 0000。</li>
+<li>DAC将该数字量转换为模拟电压 DAC1。</li>
+<li>比较器比较 IN（输入电压）和 DAC1：
+<ul>
+<li>若 IN ≥ DAC1 → 第7位保留“1”；</li>
+<li>若 IN &lt; DAC1 → 第7位置“0”。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>第2~8位（依次到最低位第0位）试探</strong>：</p>
+<ul>
+<li>重复“置位→DAC转换→比较→决定位值”的过程，逐位确定每一位的最终值。</li>
+</ul>
+</li>
+<li>
+<p><strong>转换结束与结果输出</strong>：</p>
+<ul>
+<li>8位全部试探完成后，EOC输出高电平；当OE有效时，三态锁存缓冲器将数字量D0~D7输出。</li>
+</ul>
+</li>
+</ol>
+<h4 id="1123-核心原理总结">11.2.3 核心原理总结</h4>
+<ul>
+<li>逐次逼近型ADC的本质是“用数字量反向模拟，逐步逼近输入电压”，通过“DAC反馈+比较器决策”实现“模拟→数字”的转换。这种结构的优势是<strong>转换速度较快</strong>（8位仅需8个时钟周期）、<strong>成本适中</strong>，因此在中速ADC场景（如工业控制、消费电子）中广泛应用。ADC0809作为经典芯片，其结构完整体现了逐次逼近型ADC的核心逻辑，是理解这类ADC工作原理的绝佳案例。</li>
+</ul>
+<h3 id="113-adc框图">11.3 ADC框图</h3>
+<ul>
+<li>
+<p><strong>ADC框图</strong>
+<a href="#R-image-4e2c5a39a285ec7e26eb9b174ffd78ef" class="lightbox-link"><img alt="ADC框图" class="lazy lightbox figure-image" loading="lazy" src="/images/ADC%E6%A1%86%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-4e2c5a39a285ec7e26eb9b174ffd78ef"><img alt="ADC框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/ADC%E6%A1%86%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>ADC输入源：模拟信号的“入口”</strong></p>
+</li>
+<li>
+<p>框图左侧是ADC的<strong>模拟输入源</strong>，包含：</p>
+<ol>
+<li><strong>外部模拟通道</strong>：ADCX_IN0~IN15（最多16个外部模拟输入通道），这些通道通常与GPIO引脚复用（需配置GPIO为模拟输入模式）；</li>
+<li><strong>内部模拟源</strong>：
+<ul>
+<li>温度传感器：芯片内部集成的温度检测模块，输出与芯片温度对应的模拟电压；</li>
+<li>VREFINT：内部参考电压源（通常为1.2V左右），可用于提高ADC测量的稳定性。</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>模拟多路开关：通道类型的“选择器”</strong></p>
+</li>
+<li>
+<p>模拟多路开关负责从输入源中选择待转换的通道，分为两类核心通道：</p>
+<ol>
+<li>
+<p><strong>规则通道（最多16路）</strong>
+- 是ADC的“常规转换通道”，用于日常的、连续的模数转换；
+- 转换结果默认存入<strong>规则通道数据寄存器</strong>。</p>
+</li>
+<li>
+<p><strong>注入通道（最多4路）</strong>
+- 是ADC的“优先级通道”，可以<strong>打断规则通道的转换</strong>（类似“中断式转换”）；
+- 通常用于紧急场景的信号采集，转换结果存入<strong>注入通道数据寄存器</strong>。</p>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>ADC核心：模拟→数字的“转换器”</strong></p>
+</li>
+<li>
+<p>框图中间的模拟数字转换器（ADC核）是核心功能模块：</p>
+<ul>
+<li>接收来自多路开关的模拟信号，将其转换为12位数字量（STM32F10x的ADC是12位精度）；</li>
+<li>其工作时钟ADCCLK来自<strong>ADC预分频器</strong>（由系统时钟分频得到），需注意：STM32F10x的ADC时钟不能超过14MHz（通常配置为72MHz/6=12MHz）。</li>
+</ul>
+</li>
+<li>
+<p><strong>数据寄存器：转换结果的“存储区”</strong></p>
+</li>
+<li>
+<p>转换后的数字量会存入对应的寄存器：</p>
+<ol>
+<li><strong>注入通道数据寄存器</strong>：专门存储注入通道的转换结果；</li>
+<li><strong>规则通道数据寄存器</strong>：
+<ul>
+<li>基础存储规则通道结果；</li>
+<li>可扩展为16位格式（适配不同数据对齐需求）；</li>
+<li>支持<strong>DMA请求</strong>：规则通道的转换结果可以直接通过DMA传输到内存，无需CPU干预，提升数据传输效率。</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>中断/标志系统：转换状态的“通知器”</strong></p>
+</li>
+<li>
+<p>框图上方的标志位与中断模块，负责反馈ADC的工作状态：</p>
+<ul>
+<li><strong>标志位</strong>：包括“转换结束”“注入转换结束”“模拟看门狗事件”等状态标志；</li>
+<li><strong>中断输出</strong>：这些标志位通过“或门”汇总后，触发<strong>NVIC的ADC中断</strong>（CPU可通过中断服务函数处理转换完成、异常事件等）。</li>
+</ul>
+</li>
+<li>
+<p><strong>模拟看门狗：输入信号的“监控器”</strong></p>
+</li>
+<li>
+<p>这是ADC的“电压监控功能”模块：</p>
+<ul>
+<li>可设置<strong>12位的高低阈值</strong>（对应模拟电压范围）；</li>
+<li>实时比较输入信号与阈值：若输入超出阈值范围，会触发“模拟看门狗事件”（对应标志位/中断），常用于电压异常监控场景。</li>
+</ul>
+</li>
+<li>
+<p><strong>触发控制：转换启动的“触发器”</strong></p>
+</li>
+<li>
+<p>框图下方的触发控制模块，负责控制ADC转换的启动时机（支持“硬件触发”）：</p>
+<ol>
+<li><strong>触发源选择</strong>：</li>
+</ol>
+<ul>
+<li>通过JEXTSEL2:0（注入通道）、EXTSEL2:0（规则通道）选择触发源，可选源包括：
+<ul>
+<li>定时器触发信号（如TIM1~TIM4的TRGO输出、定时器通道信号）；</li>
+<li>外部中断线信号（EXTI_15/EXTI_11等）。</li>
+</ul>
+</li>
+</ul>
+<ol start="2">
+<li><strong>触发使能</strong>：通过JEXTTRIG（注入通道）、EXTTRIG（规则通道）控制位，开启硬件触发功能；</li>
+<li><strong>重映射控制</strong>：ADCX_ETRGREG_REMAP控制位可实现触发源的重映射（适配不同硬件连接需求）。</li>
+</ol>
+</li>
+<li>
+<p><strong>ADC的典型工作流程</strong></p>
+</li>
+<li>
+<p>以“规则通道+硬件触发+DMA传输”为例：</p>
+<ol>
+<li>配置输入源为ADCX_INx，选择规则通道；</li>
+<li>配置触发源（如TIM2的TRGO信号），开启硬件触发；</li>
+<li>当触发源信号到来时，ADC启动转换，将模拟信号转为12位数字量；</li>
+<li>转换结果存入规则通道数据寄存器，并触发DMA请求；</li>
+<li>DMA将数据自动传输到内存，同时可通过中断通知CPU处理数据（或监控模拟看门狗事件）。</li>
+</ol>
+</li>
+</ul>
+<h3 id="114-adc基本结构">11.4 ADC基本结构</h3>
+<ul>
+<li>
+<p><strong>ADC结构框图</strong>
+<a href="#R-image-5ced345a9dc2b6f4eacaee7cf0d101dd" class="lightbox-link"><img alt="ADC结构框图" class="lazy lightbox figure-image" loading="lazy" src="/images/ADC%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-5ced345a9dc2b6f4eacaee7cf0d101dd"><img alt="ADC结构框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/ADC%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84.png"></a></p>
+</li>
+<li>
+<p><strong>功能模块</strong></p>
+</li>
+</ul>
+<ol>
+<li>模拟输入与多路开关</li>
+</ol>
+<ul>
+<li><strong>外部模拟输入（ADCx_IN0~IN15）</strong>：最多16路外部模拟信号输入（如传感器电压、电位器等）。</li>
+<li><strong>内部模拟源</strong>：
+<ul>
+<li>温度传感器：采集芯片内部温度（用于热管理、温度补偿）；</li>
+<li>text{REFINT}：内部参考电压（用于提高ADC转换精度，也可作为外部电路的参考源）。</li>
+</ul>
+</li>
+<li><strong>模拟多路开关</strong>：
+<ul>
+<li>规则通道：最多16路，用于常规优先级的模拟信号采集；</li>
+<li>注入通道：最多4路，优先级高于规则通道，可中断规则转换（用于紧急信号采集，如过压监测）。</li>
+</ul>
+</li>
+</ul>
+<ol start="2">
+<li>模数转换核心（模拟至数字转换器）</li>
+</ol>
+<ul>
+<li><strong>功能</strong>：将模拟电压转换为12位数字量（STM32F1系列ADC为逐次逼近型，转换原理参考前文“逐次逼近”逻辑）。</li>
+<li><strong>时钟（ADCCLK）</strong>：来自ADC预分频器，决定转换速度（需配置为适合的频率，避免过高导致转换错误）。</li>
+</ul>
+<ol start="3">
+<li>通道与数据存储</li>
+</ol>
+<ul>
+<li><strong>规则通道数据寄存器（16位）</strong>：存储规则通道的转换结果，支持<strong>DMA请求</strong>（直接内存访问，无需CPU干预，可批量传输转换结果到内存）。</li>
+<li><strong>注入通道数据寄存器（16位）</strong>：存储注入通道的转换结果，优先级更高，转换完成后可立即读取。</li>
+</ul>
+<ol start="4">
+<li>触发与控制（启动转换的多种方式）
+ADC支持<strong>软件触发</strong>和<strong>硬件触发</strong>，适配不同场景的时序需求：</li>
+</ol>
+<ul>
+<li><strong>软件触发</strong>：通过寄存器直接启动转换（简单直接，适用于低频采集）。</li>
+<li><strong>硬件触发（规则组/注入组）</strong>：
+<ul>
+<li>规则组触发源：可来自TIM1~TIM5的输出比较、外部中断（EXTI11等）；</li>
+<li>注入组触发源：可来自TIM1~TIM5的触发输出、外部中断（EXTI15等）；</li>
+<li>触发控制位（如JEXTSEL、EXTSEL）：配置具体的硬件触发源，实现“定时采集”“外部事件联动采集”等功能。</li>
+</ul>
+</li>
+</ul>
+<ol start="5">
+<li>中断与监测（保障可靠性）</li>
+</ol>
+<ul>
+<li>
+<p><strong>中断输出</strong>：</p>
+<ul>
+<li>EOC（转换结束）：规则/注入通道转换完成时触发；</li>
+<li>JEOC（注入转换结束）：仅注入通道转换完成时触发；</li>
+<li>AWD（模拟看门狗）：输入电压超出预设阈值时触发。</li>
+</ul>
+</li>
+<li>
+<p><strong>模拟看门狗</strong>：</p>
+<ul>
+<li>比较器：检测输入电压与“阈值高/低寄存器（12位）”的关系；</li>
+<li>控制位：配置监测的通道和阈值范围，实现“电压越限自动报警”（如电池电压过低、传感器过压保护）。</li>
+</ul>
+</li>
+<li>
+<p><strong>NVIC中断</strong>：将ADC的中断请求传递给内核，CPU可响应并执行中断服务程序（如读取转换结果、处理越限事件）。</p>
+</li>
+<li>
+<p><strong>信号流程总结（以“规则通道+硬件触发+DMA传输”为例）</strong></p>
+</li>
+</ul>
+<ol>
+<li>
+<p><strong>配置阶段</strong>：</p>
+<ul>
+<li>选择模拟输入通道（如ADCx_IN0），配置为规则通道；</li>
+<li>配置硬件触发源（如TIM3_TRGO），设置触发控制位；</li>
+<li>配置DMA，将规则数据寄存器与内存地址关联。</li>
+</ul>
+</li>
+<li>
+<p><strong>采集阶段</strong>：</p>
+<ul>
+<li>TIM3触发输出→ADC硬件触发→启动规则通道转换；</li>
+<li>模拟多路开关接通ADCx_IN0→模数转换器开始转换→结果存入规则数据寄存器；</li>
+<li>转换完成→EOC标志置位，同时触发DMA请求→转换结果自动传输到内存。</li>
+</ul>
+</li>
+<li>
+<p><strong>异常监测</strong>：</p>
+<ul>
+<li>若输入电压超出模拟看门狗的阈值范围→AWD标志置位→触发NVIC中断→CPU执行越限处理程序（如关闭外设、报警）。</li>
+</ul>
+</li>
+<li>
+<p><strong>数据处理</strong>：</p>
+<ul>
+<li>从内存中读取转换结果（如通过DMA传输到内存）；</li>
+<li>根据应用需求，进行数据处理（如计算、显示、存储）。</li>
+</ul>
+</li>
+</ol>
+<h4 id="1144-核心价值">11.4.4 核心价值</h4>
+<p>这张框图体现了STM32 ADC的<strong>高灵活性与可靠性</strong>：</p>
+<ul>
+<li>多通道、双优先级（规则+注入）满足复杂场景的采集需求；</li>
+<li>硬件触发与DMA结合，实现“无CPU干预”的高效采集；</li>
+<li>模拟看门狗实现电压的实时监测，保障系统稳定性。</li>
+</ul>
+<h3 id="115-adc输入通道">11.5 ADC输入通道</h3>
+<table>
+  <thead>
+      <tr>
+          <th>通道</th>
+          <th>ADC1支持</th>
+          <th>ADC2支持</th>
+          <th>ADC3支持（参考）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>0</td>
+          <td>PA0</td>
+          <td>PA0</td>
+          <td>PA0</td>
+      </tr>
+      <tr>
+          <td>1</td>
+          <td>PA1</td>
+          <td>PA1</td>
+          <td>PA1</td>
+      </tr>
+      <tr>
+          <td>2</td>
+          <td>PA2</td>
+          <td>PA2</td>
+          <td>PA2</td>
+      </tr>
+      <tr>
+          <td>3</td>
+          <td>PA3</td>
+          <td>PA3</td>
+          <td>PA3</td>
+      </tr>
+      <tr>
+          <td>4</td>
+          <td>PA4</td>
+          <td>PA4</td>
+          <td>PF6</td>
+      </tr>
+      <tr>
+          <td>5</td>
+          <td>PA5</td>
+          <td>PA5</td>
+          <td>PF7</td>
+      </tr>
+      <tr>
+          <td>6</td>
+          <td>PA6</td>
+          <td>PA6</td>
+          <td>PF8</td>
+      </tr>
+      <tr>
+          <td>7</td>
+          <td>PA7</td>
+          <td>PA7</td>
+          <td>PF9</td>
+      </tr>
+      <tr>
+          <td>8</td>
+          <td>PB0</td>
+          <td>PB0</td>
+          <td>PF10</td>
+      </tr>
+      <tr>
+          <td>9</td>
+          <td>PB1</td>
+          <td>PB1</td>
+          <td>-</td>
+      </tr>
+      <tr>
+          <td>16</td>
+          <td>温度传感器</td>
+          <td>-</td>
+          <td>-</td>
+      </tr>
+      <tr>
+          <td>17</td>
+          <td>内部参考电压</td>
+          <td>-</td>
+          <td>-</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="116-转换模式">11.6 转换模式</h3>
+<ol>
+<li><strong>单次转换 + 非扫描</strong>：仅转换1个通道，转换完成后停止。</li>
+</ol>
+<p><a href="#R-image-0c70eecb7ff1baf3937a783c16409475" class="lightbox-link"><img alt="ADC单次转换+非扫描" class="lazy lightbox figure-image" loading="lazy" src="/images/ADC%E8%BD%AC%E6%8D%A2%E6%A8%A1%E5%BC%8F%E5%8D%95%E6%AC%A1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-0c70eecb7ff1baf3937a783c16409475"><img alt="ADC单次转换+非扫描" class="lazy lightbox lightbox-image" loading="lazy" src="/images/ADC%E8%BD%AC%E6%8D%A2%E6%A8%A1%E5%BC%8F%E5%8D%95%E6%AC%A1.png"></a></p>
+<ol start="2">
+<li><strong>连续转换 + 非扫描</strong>：循环转换1个通道，不停止。</li>
+</ol>
+<p><a href="#R-image-b457d9b683e3f707443e67e9921eb47c" class="lightbox-link"><img alt="ADC连续转换+非扫描" class="lazy lightbox figure-image" loading="lazy" src="/images/ADC%E8%BD%AC%E6%8D%A2%E6%A8%A1%E5%BC%8F%E8%BF%9E%E7%BB%AD.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-b457d9b683e3f707443e67e9921eb47c"><img alt="ADC连续转换+非扫描" class="lazy lightbox lightbox-image" loading="lazy" src="/images/ADC%E8%BD%AC%E6%8D%A2%E6%A8%A1%E5%BC%8F%E8%BF%9E%E7%BB%AD.png"></a></p>
+<ol start="3">
+<li><strong>单次转换 + 扫描</strong>：转换指定序列的多个通道（如通道2→5→4），转换完成后停止。</li>
+</ol>
+<p><a href="#R-image-e0ba781a0715dd7bb486e4d6979e26a8" class="lightbox-link"><img alt="ADC单次转换+扫描" class="lazy lightbox figure-image" loading="lazy" src="/images/ADC%E8%BD%AC%E6%8D%A2%E6%A8%A1%E5%BC%8F%E5%8D%95%E6%AC%A1%E9%80%9A%E9%81%93.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-e0ba781a0715dd7bb486e4d6979e26a8"><img alt="ADC单次转换+扫描" class="lazy lightbox lightbox-image" loading="lazy" src="/images/ADC%E8%BD%AC%E6%8D%A2%E6%A8%A1%E5%BC%8F%E5%8D%95%E6%AC%A1%E9%80%9A%E9%81%93.png"></a></p>
+<ol start="4">
+<li><strong>连续转换 + 扫描</strong>：循环转换指定序列的多个通道。</li>
+</ol>
+<p><a href="#R-image-a6d43a1735a99b528bc7d249670c4231" class="lightbox-link"><img alt="ADC连续转换+扫描" class="lazy lightbox figure-image" loading="lazy" src="/images/ADC%E8%BD%AC%E6%8D%A2%E6%A8%A1%E5%BC%8F%E8%BF%9E%E7%BB%AD%E9%80%9A%E9%81%93.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-a6d43a1735a99b528bc7d249670c4231"><img alt="ADC连续转换+扫描" class="lazy lightbox lightbox-image" loading="lazy" src="/images/ADC%E8%BD%AC%E6%8D%A2%E6%A8%A1%E5%BC%8F%E8%BF%9E%E7%BB%AD%E9%80%9A%E9%81%93.png"></a></p>
+<h3 id="117-触发控制">11.7 触发控制</h3>
+<p><a href="#R-image-3b43b7945bffb401c6bee0ef069c4a30" class="lightbox-link"><img alt="ADC触发控制" class="lazy lightbox figure-image" loading="lazy" src="/images/ADC%E8%A7%A6%E5%8F%91%E6%8E%A7%E5%88%B6.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-3b43b7945bffb401c6bee0ef069c4a30"><img alt="ADC触发控制" class="lazy lightbox lightbox-image" loading="lazy" src="/images/ADC%E8%A7%A6%E5%8F%91%E6%8E%A7%E5%88%B6.png"></a></p>
+<h3 id="118-数据对齐">11.8 数据对齐</h3>
+<p><a href="#R-image-e09188d5b9332d2e21924041650ba249" class="lightbox-link"><img alt="ADC数据对齐" class="lazy lightbox figure-image" loading="lazy" src="/images/ADC%E6%95%B0%E6%8D%AE%E5%AF%B9%E9%BD%90.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-e09188d5b9332d2e21924041650ba249"><img alt="ADC数据对齐" class="lazy lightbox lightbox-image" loading="lazy" src="/images/ADC%E6%95%B0%E6%8D%AE%E5%AF%B9%E9%BD%90.png"></a></p>
+<h3 id="119-转换时间">11.9 转换时间</h3>
+<ol>
+<li>
+<p>AD转换的步骤：采样，保持，量化，编码</p>
+</li>
+<li>
+<p>STM32 ADC的总转换时间为：TCONV = 采样时间 + 12.5个ADC周期</p>
+</li>
+</ol>
+<ul>
+<li>例如：当ADCCLK=14MHz，采样时间为1.5个ADC周期
+<ul>
+<li>TCONV = 1.5 + 12.5 = 14个ADC周期 = 1μs</li>
+</ul>
+</li>
+</ul>
+<h3 id="1110-校准">11.10 校准</h3>
+<ol>
+<li>ADC有一个内置自校准模式。校准可大幅减小因内部电容器组的变化而造成的准精度误差。校准期间，在每个电容器上都会计算出一个误差修正码(数字值)，这个码用于消除在随后的转换中每个电容器上产生的误差</li>
+<li>建议在每次上电后执行一次校准</li>
+<li>启动校准前， ADC必须处于关电状态超过至少两个ADC时钟周期</li>
+</ol>
+<h3 id="1111-硬件电路">11.11 硬件电路</h3>
+<ul>
+<li>
+<p><strong>ADC外部电压采集电路图</strong>
+<a href="#R-image-1ddb43053cbc7905da27b4f05fa32429" class="lightbox-link"><img alt="ADC外部电压采集电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/ADC%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-1ddb43053cbc7905da27b4f05fa32429"><img alt="ADC外部电压采集电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/ADC%E7%A1%AC%E4%BB%B6%E7%94%B5%E8%B7%AF.png"></a></p>
+</li>
+<li>
+<p><strong>电路1：电位器可变电压输入（PA0）</strong></p>
+<ul>
+<li><strong>组成</strong>：10K电位器（RP1）一端接3V3，一端接地，滑动端输出到STM32的PA0引脚（ADC通道）。</li>
+<li><strong>原理</strong>：调节电位器的滑动端，可改变PA0的输入电压，范围为<strong>0~3.3V</strong>（与STM32 ADC的输入范围完全匹配）。</li>
+<li><strong>应用</strong>：作为<strong>可变模拟信号源</strong>，用于ADC功能测试（如验证采集精度、线性度），或在需要手动调节输入电压的场景中使用（如简易模拟量调节旋钮）。</li>
+</ul>
+</li>
+<li>
+<p><strong>电路2：热敏电阻温度检测（PA1）</strong></p>
+<ul>
+<li><strong>组成</strong>：3V3经10K电阻（R1）和负温度系数热敏电阻（NTC，N1）接地，分压点输出到PA1引脚。</li>
+<li><strong>原理</strong>：NTC的阻值随温度升高而<strong>减小</strong>，随温度降低而<strong>增大</strong>。因此，PA1的电压会随温度变化：</li>
+<li>温度升高 → NTC阻值减小 → PA1电压降低；</li>
+<li>温度降低 → NTC阻值增大 → PA1电压升高。
+STM32采集PA1的电压后，可通过“电压-阻值-温度”的对应关系（NTC的分度表）计算出实时温度。</li>
+<li><strong>应用</strong>：实现<strong>温度监测</strong>功能，如电机温度保护、环境温度采集等。</li>
+</ul>
+</li>
+<li>
+<p><strong>电路3：分压电路（适配0-5V输入，PA2）</strong></p>
+</li>
+</ul>
+<p><a href="#R-image-482a73ea64ed8fba0a4451a77c5d33ee" class="lightbox-link"><img alt="电路3：分压电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E7%94%B5%E8%B7%AF3%E5%88%86%E5%8E%8B%E7%94%B5%E8%B7%AF.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-482a73ea64ed8fba0a4451a77c5d33ee"><img alt="电路3：分压电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E7%94%B5%E8%B7%AF3%E5%88%86%E5%8E%8B%E7%94%B5%E8%B7%AF.png"></a></p>
+<ul>
+<li>
+<p><strong>设计要点总结</strong></p>
+<ul>
+<li><strong>电压范围匹配</strong>：STM32 ADC的输入范围是0~3.3V，因此超过该范围的电压（如电路3的5V）必须通过分压、电平转换等方式适配。</li>
+<li><strong>传感器选型</strong>：电路2的NTC是“间接测量”的典型应用（温度→阻值→电压），类似的还有光敏电阻、湿敏电阻等，可根据场景选择不同传感器。</li>
+</ul>
+</li>
+<li>
+<p><strong>功能扩展性</strong>：电路1的电位器是“通用模拟输入”，可替换为其他0~3.3V的模拟输出设备（如传感器、信号发生器）。</p>
+</li>
+<li>
+<p>这三个电路覆盖了“通用调节输入”“传感器间接测量”“宽电压范围适配”三种典型场景，是ADC外部采集电路设计的基础参考。</p>
+</li>
+</ul>
+<h4 id="11111-ad单通道采集">11.11.1 AD单通道采集</h4>
+<ul>
+<li>
+<p><strong>STM32F103AD单通道采集电路图</strong>
+<a href="#R-image-9bae943085ffca181499d8943305bd56" class="lightbox-link"><img alt="STM32F103AD单通道采集电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103AD%E5%8D%95%E9%80%9A%E9%81%93%E9%87%87%E9%9B%86%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-9bae943085ffca181499d8943305bd56"><img alt="STM32F103AD单通道采集电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103AD%E5%8D%95%E9%80%9A%E9%81%93%E9%87%87%E9%9B%86%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>1.复制 4-1 OLED显示屏 改名 7-1 AD单通道采集</p>
+</li>
+<li>
+<p>2.在7-1 AD单通道采集文件中的Hardware文件中创建AD.c和AD.h文件,控制AD采集的初始化和采样功能</p>
+</li>
+<li>
+<p><strong>AD.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片的外设定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  ADC初始化函数（配置单通道连续采样）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   配置ADC1的通道0（PA0引脚），采用连续转换模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">AD_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 使能ADC1和GPIOA的时钟（ADC1和GPIOA均挂载在APB2总线上）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_ADC1, ENABLE);  <span style="color:#75715e">// 使能ADC1时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE); <span style="color:#75715e">// 使能GPIOA时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 配置ADC时钟分频（ADC最大时钟为14MHz，APB2默认72MHz，故分频6得到12MHz）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_ADCCLKConfig</span>(RCC_PCLK2_Div6);  <span style="color:#75715e">// PCLK2（APB2时钟）分频6，72/6=12MHz
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 配置ADC输入引脚（PA0）为模拟输入模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitTypeDef GPIO_InitStructure;  <span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_AIN;  <span style="color:#75715e">// 模拟输入模式（ADC专用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_0;      <span style="color:#75715e">// 配置PA0引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;  <span style="color:#75715e">// 速度不影响模拟输入（可忽略）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);  <span style="color:#75715e">// 初始化PA0引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 4. 配置ADC规则通道（指定采样通道、顺序和采样时间）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// 参数：ADC外设（ADC1）、通道（ADC_Channel_0即PA0）、优先级（1，仅单通道可随意）、采样时间（55.5个ADC时钟周期）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_RegularChannelConfig</span>(ADC1, ADC_Channel_0, <span style="color:#ae81ff">1</span>, ADC_SampleTime_55Cycles5);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 5. 配置ADC核心参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitTypeDef ADC_InitStructure;  <span style="color:#75715e">// 定义ADC初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_Mode <span style="color:#f92672">=</span> ADC_Mode_Independent;  <span style="color:#75715e">// 独立模式（仅使用ADC1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_DataAlign <span style="color:#f92672">=</span> ADC_DataAlign_Right;  <span style="color:#75715e">// 数据右对齐（12位有效数据在低12位）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_ExternalTrigConv <span style="color:#f92672">=</span> ADC_ExternalTrigConv_None;  <span style="color:#75715e">// 无外部触发（软件触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_ContinuousConvMode <span style="color:#f92672">=</span> ENABLE;  <span style="color:#75715e">// 连续转换模式（启动后持续采样）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// ADC_InitStructure.ADC_ContinuousConvMode = DISABLE;  // 单次转换模式（采样一次后停止）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_ScanConvMode <span style="color:#f92672">=</span> DISABLE;  <span style="color:#75715e">// 非扫描模式（仅单通道，无需扫描）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_NbrOfChannel <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;  <span style="color:#75715e">// 转换通道数量（1个通道）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_Init</span>(ADC1, <span style="color:#f92672">&amp;</span>ADC_InitStructure);  <span style="color:#75715e">// 初始化ADC1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 6. 使能ADC1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_Cmd</span>(ADC1, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 7. ADC校准（提高采样精度，必须执行）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_ResetCalibration</span>(ADC1);  <span style="color:#75715e">// 复位校准寄存器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span> (<span style="color:#a6e22e">ADC_GetResetCalibrationStatus</span>(ADC1) <span style="color:#f92672">==</span> SET);  <span style="color:#75715e">// 等待复位校准完成（标志位为0时结束）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_StartCalibration</span>(ADC1);  <span style="color:#75715e">// 开始校准
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span> (<span style="color:#a6e22e">ADC_GetCalibrationStatus</span>(ADC1) <span style="color:#f92672">==</span> SET);  <span style="color:#75715e">// 等待校准完成（标志位为0时结束）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 8. 启动ADC转换（连续模式下，一次启动即可持续转换）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_SoftwareStartConvCmd</span>(ADC1, ENABLE);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  获取ADC采样值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval ADC转换的原始值（0~4095）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   连续模式下，无需重复启动转换，直接读取最新值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">AD_GetValue</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 连续模式下，以下代码无需执行（已在初始化时启动持续转换）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// ADC_SoftwareStartConvCmd(ADC1, ENABLE);  // 启动转换（单次模式需每次调用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// while (ADC_GetFlagStatus(ADC1, ADC_FLAG_EOC) == RESET);  // 等待转换完成（EOC标志位为1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">return</span> <span style="color:#a6e22e">ADC_GetConversionValue</span>(ADC1);  <span style="color:#75715e">// 返回最新的转换结果（12位值）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}</span></span></code></pre></div>
+<ul>
+<li><strong>AD.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __AD_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __AD_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片的外设定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">AD_Init</span>(<span style="color:#66d9ef">void</span>);  <span style="color:#75715e">// ADC初始化函数（配置单通道连续采样）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">AD_GetValue</span>(<span style="color:#66d9ef">void</span>);  <span style="color:#75715e">// 获取ADC采样值（返回0~4095的原始值）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<p>3.在7-1 AD单通道采集文件中的User文件中的main.c文件编写程序，实现AD单通道采集并显示在OLED上</p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列芯片的外设定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 包含延时函数库（自定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                        // 包含OLED显示驱动库（自定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;AD.h&#34;                          // 包含AD采集相关函数声明（自定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint16_t</span> ADValue;  <span style="color:#75715e">// 定义AD采样原始值变量（12位ADC，范围0~4095）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">float</span> Voltage;     <span style="color:#75715e">// 定义转换后的电压值变量（单位：V）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();  <span style="color:#75715e">// 初始化OLED显示屏（用于显示采样结果）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">AD_Init</span>();    <span style="color:#75715e">// 初始化ADC外设（配置采样相关参数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 在OLED第1行第1列显示字符串&#34;ADValue:&#34;（提示AD原始值）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;ADValue:&#34;</span>);
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 在OLED第2行第1列显示字符串&#34;Voltage:0.00V&#34;（提示电压值，初始占位）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Voltage:0.00V&#34;</span>);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)  <span style="color:#75715e">// 主循环（持续采样并显示）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		ADValue <span style="color:#f92672">=</span> <span style="color:#a6e22e">AD_GetValue</span>();  <span style="color:#75715e">// 获取ADC采样的原始值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#75715e">// 计算电压值：12位ADC满量程为4095，对应参考电压3.3V，故电压=AD值/4095*3.3
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		Voltage <span style="color:#f92672">=</span> (<span style="color:#66d9ef">float</span>)ADValue <span style="color:#f92672">/</span> <span style="color:#ae81ff">4095</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">3.3</span>;
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 在OLED第1行第9列显示AD原始值（4位数字，不足补0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">9</span>, ADValue, <span style="color:#ae81ff">4</span>);	
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 在OLED第2行第9列显示电压整数部分（1位数字）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">9</span>, (<span style="color:#66d9ef">uint16_t</span>)Voltage, <span style="color:#ae81ff">1</span>);	
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 计算小数部分（保留2位）：电压*100后取整，再对100取余得到小数点后两位
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">11</span>, (<span style="color:#66d9ef">uint16_t</span>)(Voltage <span style="color:#f92672">*</span> <span style="color:#ae81ff">100</span>) <span style="color:#f92672">%</span> <span style="color:#ae81ff">100</span>, <span style="color:#ae81ff">2</span>);	
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);  <span style="color:#75715e">// 延时100ms，降低采样频率，避免显示闪烁
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h4 id="11112-ad多通道采集">11.11.2 AD多通道采集</h4>
+<ul>
+<li>
+<p><strong>STM32F103AD多通道采集电路图</strong>
+<a href="#R-image-9d03a8437cb8ee77fb32d7b083b1b44a" class="lightbox-link"><img alt="STM32F103AD多通道采集电路图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103AD%E5%A4%9A%E9%80%9A%E9%81%93%E9%87%87%E9%9B%86%E7%94%B5%E8%B7%AF%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-9d03a8437cb8ee77fb32d7b083b1b44a"><img alt="STM32F103AD多通道采集电路图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103AD%E5%A4%9A%E9%80%9A%E9%81%93%E9%87%87%E9%9B%86%E7%94%B5%E8%B7%AF%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p>1.复制 4-1 OLED显示屏 改名 7-2 AD多通道采集</p>
+</li>
+<li>
+<p>2.在7-2 AD多通道采集文件中的Hardware文件中创建AD.c和AD.h文件,控制AD采集的初始化和采样功能</p>
+</li>
+<li>
+<p><strong>AD.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列外设定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  ADC初始化函数（配置多通道采样的基础参数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   支持ADC1的通道0~3（对应PA0~PA3），采用&#34;单次转换+非扫描&#34;模式，通过切换通道实现多通道采集
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">AD_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 使能ADC1和GPIOA的时钟（ADC1和GPIOA均挂载在APB2总线）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_ADC1, ENABLE);  <span style="color:#75715e">// 使能ADC1时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE); <span style="color:#75715e">// 使能GPIOA时钟（通道0~3对应PA0~PA3）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 配置ADC时钟分频（ADC最大时钟为14MHz，APB2默认72MHz，分频6后为12MHz，满足要求）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_ADCCLKConfig</span>(RCC_PCLK2_Div6);  <span style="color:#75715e">// PCLK2（72MHz）/6=12MHz
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 配置ADC输入引脚（PA0~PA3）为模拟输入模式（ADC专用模式，无数字功能）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitTypeDef GPIO_InitStructure;  <span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_AIN;  <span style="color:#75715e">// 模拟输入模式（ADC采样必须配置此模式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_0 <span style="color:#f92672">|</span> GPIO_Pin_1 <span style="color:#f92672">|</span> GPIO_Pin_2 <span style="color:#f92672">|</span> GPIO_Pin_3;  <span style="color:#75715e">// 同时配置PA0~PA3
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;  <span style="color:#75715e">// 模拟输入模式下速度参数无效（仅为占位）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);  <span style="color:#75715e">// 初始化PA0~PA3引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 4. 配置ADC核心参数（多通道采集的基础配置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitTypeDef ADC_InitStructure;  <span style="color:#75715e">// 定义ADC初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_Mode <span style="color:#f92672">=</span> ADC_Mode_Independent;  <span style="color:#75715e">// 独立模式（仅使用ADC1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_DataAlign <span style="color:#f92672">=</span> ADC_DataAlign_Right;  <span style="color:#75715e">// 数据右对齐（12位有效数据在低12位）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_ExternalTrigConv <span style="color:#f92672">=</span> ADC_ExternalTrigConv_None;  <span style="color:#75715e">// 无外部触发（使用软件触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_ContinuousConvMode <span style="color:#f92672">=</span> DISABLE;  <span style="color:#75715e">// 单次转换模式（每次采样完成后停止）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_ScanConvMode <span style="color:#f92672">=</span> DISABLE;  <span style="color:#75715e">// 非扫描模式（不自动轮询多通道，需手动切换）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	ADC_InitStructure.ADC_NbrOfChannel <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;  <span style="color:#75715e">// 每次转换通道数为1（单次只采一个通道）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_Init</span>(ADC1, <span style="color:#f92672">&amp;</span>ADC_InitStructure);  <span style="color:#75715e">// 初始化ADC1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 5. 使能ADC1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_Cmd</span>(ADC1, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 6. ADC校准（必须执行，提高采样精度）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_ResetCalibration</span>(ADC1);  <span style="color:#75715e">// 复位校准寄存器
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span> (<span style="color:#a6e22e">ADC_GetResetCalibrationStatus</span>(ADC1) <span style="color:#f92672">==</span> SET);  <span style="color:#75715e">// 等待复位校准完成（标志位为0时结束）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_StartCalibration</span>(ADC1);  <span style="color:#75715e">// 开始校准
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span> (<span style="color:#a6e22e">ADC_GetCalibrationStatus</span>(ADC1) <span style="color:#f92672">==</span> SET);  <span style="color:#75715e">// 等待校准完成（标志位为0时结束）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 7. 启动首次转换（单次模式下，首次启动后会等待触发；后续转换由AD_GetValue函数触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_SoftwareStartConvCmd</span>(ADC1, ENABLE);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @brief  获取指定ADC通道的采样值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @param  ADC_Channel：指定要采样的通道（如ADC_Channel_0对应PA0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @retval 该通道的ADC采样原始值（0~4095）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * @note   通过&#34;切换通道→软件触发→等待完成→读取值&#34;的流程实现多通道采集
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">AD_GetValue</span>(<span style="color:#66d9ef">uint8_t</span> ADC_Channel)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 1. 配置当前要采样的规则通道（每次切换通道时需重新配置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// 参数：ADC外设（ADC1）、目标通道（由参数传入）、优先级（1，单通道无需优先级）、采样时间（55.5个ADC时钟周期）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_RegularChannelConfig</span>(ADC1, ADC_Channel, <span style="color:#ae81ff">1</span>, ADC_SampleTime_55Cycles5);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 2. 软件触发ADC转换（单次模式下，每次采样需手动触发）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">ADC_SoftwareStartConvCmd</span>(ADC1, ENABLE);
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 3. 等待转换完成（查询EOC标志位，EOC=1表示转换完成）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span> (<span style="color:#a6e22e">ADC_GetFlagStatus</span>(ADC1, ADC_FLAG_EOC) <span style="color:#f92672">==</span> RESET);  <span style="color:#75715e">// 循环等待，直到转换完成
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 4. 返回转换结果（12位值，范围0~4095）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">return</span> <span style="color:#a6e22e">ADC_GetConversionValue</span>(ADC1);
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>AD.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __AD_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#define __AD_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列外设定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">AD_Init</span>(<span style="color:#66d9ef">void</span>);                      <span style="color:#75715e">// ADC初始化函数（配置多通道采样的基础参数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">AD_GetValue</span>(<span style="color:#66d9ef">uint8_t</span> ADC_Channel);  <span style="color:#75715e">// 获取指定ADC通道的采样值（0~4095）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<p>3.在7-2 AD多通道采集文件中的User文件中的main.c文件编写程序，实现AD多通道采集并显示在OLED上</p>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // 包含STM32F10x系列外设定义</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                       // 延时函数库（自定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                        // OLED显示驱动库（自定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;AD.h&#34;                          // AD采集相关函数声明（自定义）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 定义4个变量，分别存储4个ADC通道的采样原始值（12位ADC，范围0~4095）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> AD0, AD1, AD2, AD3;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>()
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();  <span style="color:#75715e">// 初始化OLED显示屏（用于显示多通道采样结果）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">AD_Init</span>();    <span style="color:#75715e">// 初始化ADC外设（配置多通道采样的基础参数）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 在OLED第1~4行分别显示通道提示字符串（标明每个通道的采样值位置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;AD0:&#34;</span>);  <span style="color:#75715e">// 第1行：提示AD0通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;AD1:&#34;</span>);  <span style="color:#75715e">// 第2行：提示AD1通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;AD2:&#34;</span>);  <span style="color:#75715e">// 第3行：提示AD2通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;AD3:&#34;</span>);  <span style="color:#75715e">// 第4行：提示AD3通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span>(<span style="color:#ae81ff">1</span>)  <span style="color:#75715e">// 主循环（持续轮询采集4个通道并显示）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 依次获取4个通道的AD采样值（通过函数参数指定通道）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		AD0 <span style="color:#f92672">=</span> <span style="color:#a6e22e">AD_GetValue</span>(ADC_Channel_0);  <span style="color:#75715e">// 获取通道0（PA0）的采样值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		AD1 <span style="color:#f92672">=</span> <span style="color:#a6e22e">AD_GetValue</span>(ADC_Channel_1);  <span style="color:#75715e">// 获取通道1（PA1）的采样值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		AD2 <span style="color:#f92672">=</span> <span style="color:#a6e22e">AD_GetValue</span>(ADC_Channel_2);  <span style="color:#75715e">// 获取通道2（PA2）的采样值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		AD3 <span style="color:#f92672">=</span> <span style="color:#a6e22e">AD_GetValue</span>(ADC_Channel_3);  <span style="color:#75715e">// 获取通道3（PA3）的采样值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 在OLED对应行显示各通道的采样值（4位数字，不足补0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">5</span>, AD0, <span style="color:#ae81ff">4</span>);  <span style="color:#75715e">// 第1行第5列显示AD0
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">5</span>, AD1, <span style="color:#ae81ff">4</span>);  <span style="color:#75715e">// 第2行第5列显示AD1
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">5</span>, AD2, <span style="color:#ae81ff">4</span>);  <span style="color:#75715e">// 第3行第5列显示AD2
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>, AD3, <span style="color:#ae81ff">4</span>);  <span style="color:#75715e">// 第4行第5列显示AD3
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);  <span style="color:#75715e">// 延时100ms，降低轮询频率，避免显示闪烁
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu">
+            <li class="parent alwaysopen " data-nav-url="/thirdphase/stm32basics/index.html"><a class="padding" href="/thirdphase/stm32basics/index.html">STM32基础入门</a><ul id="R-subsections-d4763c37759b07c3391f88ab603c4762" class="collapsible-menu">
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html">一、课程基础准备</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">二、STM32核心基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">三、软件开发基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">四、GPIO通用输入输出口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html">五、C语言基础补充</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html">六、调试与显示模块</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">七、中断系统</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">八、定时器（TIM）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">九、输出比较与PWM</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html">十、输入捕获（IC）与编码器接口</a></li>
+            <li class="active " data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">十一、模拟数字转换器（ADC）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html">十二、直接内存访问（DMA）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html">十三、通信接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">十四、RTC实时时钟</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">十五、PWR电源控制</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html">十六、WDG看门狗</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html">十七、FLASH闪存</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/scon/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html">总结</a></li></ul></li></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>

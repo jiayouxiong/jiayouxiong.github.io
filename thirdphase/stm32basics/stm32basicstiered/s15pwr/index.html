@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="zh-cn" dir="ltr" itemscope itemtype="http://schema.org/Article" data-r-output-format="html">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="generator" content="Hugo 0.150.0">
+    <meta name="generator" content="Relearn 8.1.1+9d74be278d6e8456f2f18305c9b27e38bc2de91c">
+    <meta name="description" content="十五、PWR电源控制 15.1 PWR简介 PWR（Power Control）电源控制
+PWR负责管理STM32内部的电源供电部分，可以实现可编程电压监测器和低功耗模式的功能
+可编程电压监测器（PVD）可以监控VDD电源电压，当VDD下降到PVD阀值以下或上升到PVD阀值之上时，PVD会触发中断，用于执行紧急关闭任务（如关闭系统、备份数据）
+低功耗模式包括睡眠模式（Sleep）、停机模式（Stop）和待机模式（Standby），可在系统空闲时，降低STM32的功耗，延长设备使用时间
+15.2 电源框图 电源框图 STM32芯片的电源框图，核心是将芯片划分为4个独立供电区域，实现“模拟/数字电源隔离、核心电压稳压、掉电数据/计时保持”的电源管理逻辑，以下分模块拆解：
+核心电源引脚与连接要求
+框图涉及5个关键电源引脚：
+V_DDA：模拟电源引脚；V_SSA：模拟地引脚； V_DD：数字电源引脚；V_SS：数字地引脚； V_BAT：备用电池电源引脚； 注意：图中明确“V_DDA和V_SSA必须分别联到V_DD和V_SS”——硬件设计时需将模拟电源/地与数字电源/地共接，保证电源统一性（但部分场景会加滤波电路隔离干扰）。
+4个供电区域的功能与组成
+1. V_DDA供电区域（模拟供电域） - 供电来源：V_DDA（电压范围从2.4V至V_DDA额定值）； - 包含模块：A/D转换器、温度传感器、复位模块、PLL（锁相环）； - 功能：为模拟/高精度模块供电——这类模块对电源噪声敏感，用独立的V_DDA可减少数字电路的干扰，保证采样、时钟锁相的精度。
+2. V_DD供电区域（数字外围供电域） - 供电来源：V_DD； - 包含模块： - I/O电路：芯片所有GPIO引脚的驱动电路； - 待机电路：包含唤醒逻辑（待机模式下的唤醒触发）、IWDG（独立看门狗）； - 电压调节器：将V_DD转换为1.8V，为“1.8V供电区域”提供电源； - 低电压检测器：监测V_DD电压，当电压低于阈值时触发复位/中断，防止芯片异常工作； - 功能：负责数字外围电路的供电，并为核心区域提供稳压电源。
+3. 1.8V供电区域（核心数字供电域） - 供电来源：V_DD区域的电压调节器（将V_DD稳压到1.8V）； - 包含模块：CPU核心、存储器（Flash/SRAM）、内置数字外设（如USART、SPI等）； - 功能：为芯片的数字核心模块供电——这类模块是芯片运算、存储的核心，需要稳定的1.8V低压供电（降低功耗、提升稳定性）。
+4. 后备供电区域（掉电保持供电域） - 供电来源：V_BAT（备用电池）——主电源（V_DD/V_DDA）正常时，由主电源供电；主电源掉电后，自动切换为V_BAT供电； - 包含模块：LSE（32.768kHz晶体振荡器，RTC时钟源）、后备寄存器、RCC_BDCR寄存器（备份域控制寄存器）、RTC； - 功能：实现“掉电不丢失”——主电源断开后，V_BAT维持这些模块工作/数据存储，保证RTC持续计时、备份寄存器数据不丢失。
+电源域的协同逻辑 主电源正常时：V_DD/V_DDA为所有区域（除后备域的“备用供电模式”）供电，电压调节器输出1.8V给核心区域；
+主电源掉电时：自动切换到V_BAT，仅后备区域保持工作，其他区域断电进入低功耗状态；
+待机模式时：V_DD区域仅保留待机电路供电，核心区域由电压调节器切断供电，实现低功耗。
+15.3 上电复位和掉电复位 上电复位和掉电复位波形图">
+    <meta name="author" content="">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="十五、PWR电源控制 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta name="twitter:description" content="十五、PWR电源控制 15.1 PWR简介 PWR（Power Control）电源控制
+PWR负责管理STM32内部的电源供电部分，可以实现可编程电压监测器和低功耗模式的功能
+可编程电压监测器（PVD）可以监控VDD电源电压，当VDD下降到PVD阀值以下或上升到PVD阀值之上时，PVD会触发中断，用于执行紧急关闭任务（如关闭系统、备份数据）
+低功耗模式包括睡眠模式（Sleep）、停机模式（Stop）和待机模式（Standby），可在系统空闲时，降低STM32的功耗，延长设备使用时间
+15.2 电源框图 电源框图 STM32芯片的电源框图，核心是将芯片划分为4个独立供电区域，实现“模拟/数字电源隔离、核心电压稳压、掉电数据/计时保持”的电源管理逻辑，以下分模块拆解：
+核心电源引脚与连接要求
+框图涉及5个关键电源引脚：
+V_DDA：模拟电源引脚；V_SSA：模拟地引脚； V_DD：数字电源引脚；V_SS：数字地引脚； V_BAT：备用电池电源引脚； 注意：图中明确“V_DDA和V_SSA必须分别联到V_DD和V_SS”——硬件设计时需将模拟电源/地与数字电源/地共接，保证电源统一性（但部分场景会加滤波电路隔离干扰）。
+4个供电区域的功能与组成
+1. V_DDA供电区域（模拟供电域） - 供电来源：V_DDA（电压范围从2.4V至V_DDA额定值）； - 包含模块：A/D转换器、温度传感器、复位模块、PLL（锁相环）； - 功能：为模拟/高精度模块供电——这类模块对电源噪声敏感，用独立的V_DDA可减少数字电路的干扰，保证采样、时钟锁相的精度。
+2. V_DD供电区域（数字外围供电域） - 供电来源：V_DD； - 包含模块： - I/O电路：芯片所有GPIO引脚的驱动电路； - 待机电路：包含唤醒逻辑（待机模式下的唤醒触发）、IWDG（独立看门狗）； - 电压调节器：将V_DD转换为1.8V，为“1.8V供电区域”提供电源； - 低电压检测器：监测V_DD电压，当电压低于阈值时触发复位/中断，防止芯片异常工作； - 功能：负责数字外围电路的供电，并为核心区域提供稳压电源。
+3. 1.8V供电区域（核心数字供电域） - 供电来源：V_DD区域的电压调节器（将V_DD稳压到1.8V）； - 包含模块：CPU核心、存储器（Flash/SRAM）、内置数字外设（如USART、SPI等）； - 功能：为芯片的数字核心模块供电——这类模块是芯片运算、存储的核心，需要稳定的1.8V低压供电（降低功耗、提升稳定性）。
+4. 后备供电区域（掉电保持供电域） - 供电来源：V_BAT（备用电池）——主电源（V_DD/V_DDA）正常时，由主电源供电；主电源掉电后，自动切换为V_BAT供电； - 包含模块：LSE（32.768kHz晶体振荡器，RTC时钟源）、后备寄存器、RCC_BDCR寄存器（备份域控制寄存器）、RTC； - 功能：实现“掉电不丢失”——主电源断开后，V_BAT维持这些模块工作/数据存储，保证RTC持续计时、备份寄存器数据不丢失。
+电源域的协同逻辑 主电源正常时：V_DD/V_DDA为所有区域（除后备域的“备用供电模式”）供电，电压调节器输出1.8V给核心区域；
+主电源掉电时：自动切换到V_BAT，仅后备区域保持工作，其他区域断电进入低功耗状态；
+待机模式时：V_DD区域仅保留待机电路供电，核心区域由电压调节器切断供电，实现低功耗。
+15.3 上电复位和掉电复位 上电复位和掉电复位波形图">
+    <meta property="og:url" content="https://jiayouxiong.github.io/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">
+    <meta property="og:site_name" content="我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:title" content="十五、PWR电源控制 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta property="og:description" content="十五、PWR电源控制 15.1 PWR简介 PWR（Power Control）电源控制
+PWR负责管理STM32内部的电源供电部分，可以实现可编程电压监测器和低功耗模式的功能
+可编程电压监测器（PVD）可以监控VDD电源电压，当VDD下降到PVD阀值以下或上升到PVD阀值之上时，PVD会触发中断，用于执行紧急关闭任务（如关闭系统、备份数据）
+低功耗模式包括睡眠模式（Sleep）、停机模式（Stop）和待机模式（Standby），可在系统空闲时，降低STM32的功耗，延长设备使用时间
+15.2 电源框图 电源框图 STM32芯片的电源框图，核心是将芯片划分为4个独立供电区域，实现“模拟/数字电源隔离、核心电压稳压、掉电数据/计时保持”的电源管理逻辑，以下分模块拆解：
+核心电源引脚与连接要求
+框图涉及5个关键电源引脚：
+V_DDA：模拟电源引脚；V_SSA：模拟地引脚； V_DD：数字电源引脚；V_SS：数字地引脚； V_BAT：备用电池电源引脚； 注意：图中明确“V_DDA和V_SSA必须分别联到V_DD和V_SS”——硬件设计时需将模拟电源/地与数字电源/地共接，保证电源统一性（但部分场景会加滤波电路隔离干扰）。
+4个供电区域的功能与组成
+1. V_DDA供电区域（模拟供电域） - 供电来源：V_DDA（电压范围从2.4V至V_DDA额定值）； - 包含模块：A/D转换器、温度传感器、复位模块、PLL（锁相环）； - 功能：为模拟/高精度模块供电——这类模块对电源噪声敏感，用独立的V_DDA可减少数字电路的干扰，保证采样、时钟锁相的精度。
+2. V_DD供电区域（数字外围供电域） - 供电来源：V_DD； - 包含模块： - I/O电路：芯片所有GPIO引脚的驱动电路； - 待机电路：包含唤醒逻辑（待机模式下的唤醒触发）、IWDG（独立看门狗）； - 电压调节器：将V_DD转换为1.8V，为“1.8V供电区域”提供电源； - 低电压检测器：监测V_DD电压，当电压低于阈值时触发复位/中断，防止芯片异常工作； - 功能：负责数字外围电路的供电，并为核心区域提供稳压电源。
+3. 1.8V供电区域（核心数字供电域） - 供电来源：V_DD区域的电压调节器（将V_DD稳压到1.8V）； - 包含模块：CPU核心、存储器（Flash/SRAM）、内置数字外设（如USART、SPI等）； - 功能：为芯片的数字核心模块供电——这类模块是芯片运算、存储的核心，需要稳定的1.8V低压供电（降低功耗、提升稳定性）。
+4. 后备供电区域（掉电保持供电域） - 供电来源：V_BAT（备用电池）——主电源（V_DD/V_DDA）正常时，由主电源供电；主电源掉电后，自动切换为V_BAT供电； - 包含模块：LSE（32.768kHz晶体振荡器，RTC时钟源）、后备寄存器、RCC_BDCR寄存器（备份域控制寄存器）、RTC； - 功能：实现“掉电不丢失”——主电源断开后，V_BAT维持这些模块工作/数据存储，保证RTC持续计时、备份寄存器数据不丢失。
+电源域的协同逻辑 主电源正常时：V_DD/V_DDA为所有区域（除后备域的“备用供电模式”）供电，电压调节器输出1.8V给核心区域；
+主电源掉电时：自动切换到V_BAT，仅后备区域保持工作，其他区域断电进入低功耗状态；
+待机模式时：V_DD区域仅保留待机电路供电，核心区域由电压调节器切断供电，实现低功耗。
+15.3 上电复位和掉电复位 上电复位和掉电复位波形图">
+    <meta property="og:locale" content="zh_cn">
+    <meta property="og:type" content="article">
+    <meta property="article:section" content="第三阶段：STM32">
+    <meta itemprop="name" content="十五、PWR电源控制 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路">
+    <meta itemprop="description" content="十五、PWR电源控制 15.1 PWR简介 PWR（Power Control）电源控制
+PWR负责管理STM32内部的电源供电部分，可以实现可编程电压监测器和低功耗模式的功能
+可编程电压监测器（PVD）可以监控VDD电源电压，当VDD下降到PVD阀值以下或上升到PVD阀值之上时，PVD会触发中断，用于执行紧急关闭任务（如关闭系统、备份数据）
+低功耗模式包括睡眠模式（Sleep）、停机模式（Stop）和待机模式（Standby），可在系统空闲时，降低STM32的功耗，延长设备使用时间
+15.2 电源框图 电源框图 STM32芯片的电源框图，核心是将芯片划分为4个独立供电区域，实现“模拟/数字电源隔离、核心电压稳压、掉电数据/计时保持”的电源管理逻辑，以下分模块拆解：
+核心电源引脚与连接要求
+框图涉及5个关键电源引脚：
+V_DDA：模拟电源引脚；V_SSA：模拟地引脚； V_DD：数字电源引脚；V_SS：数字地引脚； V_BAT：备用电池电源引脚； 注意：图中明确“V_DDA和V_SSA必须分别联到V_DD和V_SS”——硬件设计时需将模拟电源/地与数字电源/地共接，保证电源统一性（但部分场景会加滤波电路隔离干扰）。
+4个供电区域的功能与组成
+1. V_DDA供电区域（模拟供电域） - 供电来源：V_DDA（电压范围从2.4V至V_DDA额定值）； - 包含模块：A/D转换器、温度传感器、复位模块、PLL（锁相环）； - 功能：为模拟/高精度模块供电——这类模块对电源噪声敏感，用独立的V_DDA可减少数字电路的干扰，保证采样、时钟锁相的精度。
+2. V_DD供电区域（数字外围供电域） - 供电来源：V_DD； - 包含模块： - I/O电路：芯片所有GPIO引脚的驱动电路； - 待机电路：包含唤醒逻辑（待机模式下的唤醒触发）、IWDG（独立看门狗）； - 电压调节器：将V_DD转换为1.8V，为“1.8V供电区域”提供电源； - 低电压检测器：监测V_DD电压，当电压低于阈值时触发复位/中断，防止芯片异常工作； - 功能：负责数字外围电路的供电，并为核心区域提供稳压电源。
+3. 1.8V供电区域（核心数字供电域） - 供电来源：V_DD区域的电压调节器（将V_DD稳压到1.8V）； - 包含模块：CPU核心、存储器（Flash/SRAM）、内置数字外设（如USART、SPI等）； - 功能：为芯片的数字核心模块供电——这类模块是芯片运算、存储的核心，需要稳定的1.8V低压供电（降低功耗、提升稳定性）。
+4. 后备供电区域（掉电保持供电域） - 供电来源：V_BAT（备用电池）——主电源（V_DD/V_DDA）正常时，由主电源供电；主电源掉电后，自动切换为V_BAT供电； - 包含模块：LSE（32.768kHz晶体振荡器，RTC时钟源）、后备寄存器、RCC_BDCR寄存器（备份域控制寄存器）、RTC； - 功能：实现“掉电不丢失”——主电源断开后，V_BAT维持这些模块工作/数据存储，保证RTC持续计时、备份寄存器数据不丢失。
+电源域的协同逻辑 主电源正常时：V_DD/V_DDA为所有区域（除后备域的“备用供电模式”）供电，电压调节器输出1.8V给核心区域；
+主电源掉电时：自动切换到V_BAT，仅后备区域保持工作，其他区域断电进入低功耗状态；
+待机模式时：V_DD区域仅保留待机电路供电，核心区域由电压调节器切断供电，实现低功耗。
+15.3 上电复位和掉电复位 上电复位和掉电复位波形图">
+    <meta itemprop="wordCount" content="2138">
+    <title>十五、PWR电源控制 :: 我的嵌入式开发学习日志：从 0 到 1 进阶之路</title>
+    <link href="/css/auto-complete/auto-complete.min.css?1765876586" rel="stylesheet">
+    <script src="/js/auto-complete/auto-complete.min.js?1765876586" defer></script>
+    <script src="/js/search-lunr.min.js?1765876586" defer></script>
+    <script src="/js/search.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.index_js_url="/searchindex.en.js?1765876586";
+    </script>
+    <script src="/js/lunr/lunr.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.stemmer.support.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.multi.min.js?1765876586" defer></script>
+    <script src="/js/lunr/lunr.zh.min.js?1765876586" defer></script>
+    <script>
+      window.relearn = window.relearn || {};
+      window.relearn.contentLangs=['zh'];
+    </script>
+    <link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet" media="print" onload="this.media='all';this.onload=null;"><noscript><link href="/fonts/fontawesome/css/fontawesome-all.min.css?1765876586" rel="stylesheet"></noscript>
+    <link href="/css/perfect-scrollbar/perfect-scrollbar.min.css?1765876586" rel="stylesheet">
+    <link href="/css/theme.min.css?1765876586" rel="stylesheet">
+    <link href="/css/format-html.min.css?1765876586" rel="stylesheet" id="R-format-style">
+    <script>
+      window.relearn = window.relearn || {};
+      // configuration
+      window.relearn.min = `.min`;
+      window.relearn.path='\/thirdphase\/stm32basics\/stm32basicstiered\/s15pwr\/index.html';
+      window.relearn.relBasePath='..\/..\/..\/..';
+      window.relearn.relBaseUri='..\/..\/..\/..';
+      window.relearn.absBaseUri='https:\/\/jiayouxiong.github.io';
+      window.relearn.disableAnchorCopy=false;
+      window.relearn.disableAnchorScrolling=false;
+      window.relearn.disableInlineCopyToClipboard=false;
+      window.relearn.enableBlockCodeWrap=true;
+      // legal
+      window.relearn.getItem = (s,n) => {return s.getItem(n)};
+      window.relearn.setItem = (s,n,v) => {return s.setItem(n,v)};
+      window.relearn.removeItem = (s,n) => {return s.removeItem(n)};
+      // translations
+      window.T_Copy_to_clipboard = `Copy to clipboard`;
+      window.T_Copied_to_clipboard = `Copied to clipboard!`;
+      window.T_Copy_link_to_clipboard = `Copy link to clipboard`;
+      window.T_Link_copied_to_clipboard = `Copied link to clipboard!`;
+      window.T_Reset_view = `Reset view`;
+      window.T_View_reset = `View reset!`;
+      window.T_No_results_found = `No results found for "{0}"`;
+      window.T_N_results_found = `{1} results found for "{0}"`;
+      // variant stuff
+      window.relearn.themevariants = [ 'auto' ];
+      window.relearn.customvariantname = "my-custom-variant";
+      window.relearn.changeVariant = function(variant) {
+        var oldVariant = document.documentElement.dataset.rThemeVariant;
+        window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        document.documentElement.dataset.rThemeVariant = variant;
+        if (oldVariant != variant) {
+          document.dispatchEvent( new CustomEvent('themeVariantLoaded', { detail: { variant, oldVariant } }) );
+          window.relearn.markVariant();
+        }
+      }
+      window.relearn.markVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant");
+        document.querySelectorAll(".R-variantswitcher select").forEach((select) => {select.value = variant;});
+      }
+      window.relearn.initVariant = function() {
+        var variant = window.relearn.getItem(window.localStorage, window.relearn.absBaseUri + "/variant") ?? "";
+        if( variant == window.relearn.customvariantname ){
+        }else if( !variant || !window.relearn.themevariants.includes(variant) ){
+          variant = window.relearn.themevariants[0];
+          window.relearn.setItem(window.localStorage, window.relearn.absBaseUri + "/variant", variant);
+        }
+        document.documentElement.dataset.rThemeVariant = variant;
+      }
+      window.relearn.initVariant();
+      window.relearn.markVariant();
+    </script>
+    <link href="/css/custom.css?1765876586" rel="stylesheet">
+    <script src="/js/custom.js?1765876586" defer></script>
+  </head>
+  <body class="mobile-support html" data-url="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">
+    <div id="R-body" class="default-animation">
+      <div id="R-body-overlay"></div>
+      <nav id="R-topbar">
+        <div class="topbar-wrapper">
+          <div class="topbar-sidebar-divider"></div>
+          <div class="topbar-area topbar-area-start" data-area="start">
+            <div class="topbar-button topbar-button-sidebar" data-content-empty="disable" data-width-s="show" data-width-m="hide" data-width-l="hide"><button class="topbar-control" onclick="toggleNav()" type="button" title="Menu (CTRL&#43;ALT&#43;n)"><i class="fa-fw fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-button topbar-button-toc" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="Table of Contents (CTRL&#43;ALT&#43;t)"><i class="fa-fw fas fa-list-alt"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+<nav class="TableOfContents">
+  <ul>
+    <li><a href="#十五pwr电源控制">十五、PWR电源控制</a>
+      <ul>
+        <li><a href="#151-pwr简介">15.1 PWR简介</a></li>
+        <li><a href="#152-电源框图">15.2 电源框图</a></li>
+        <li><a href="#153-上电复位和掉电复位">15.3 上电复位和掉电复位</a></li>
+        <li><a href="#154-可编程电压监测器">15.4 可编程电压监测器</a></li>
+        <li><a href="#155-低功耗模式">15.5 低功耗模式</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="topbar-breadcrumbs breadcrumbs highlightable" itemscope itemtype="http://schema.org/BreadcrumbList"><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/index.html"><span itemprop="name">🚀 我的嵌入式开发学习日志：从 0 到 1 进阶之路</span></a><meta itemprop="position" content="1">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/index.html"><span itemprop="name">第三阶段：STM32</span></a><meta itemprop="position" content="2">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><a itemprop="item" href="/thirdphase/stm32basics/index.html"><span itemprop="name">STM32基础入门</span></a><meta itemprop="position" content="3">&nbsp;>&nbsp;</li><li itemscope itemtype="https://schema.org/ListItem" itemprop="itemListElement" class=""><span itemprop="name">十五、PWR电源控制</span><meta itemprop="position" content="4"></li>
+          </ol>
+          <div class="topbar-area topbar-area-end" data-area="end">
+            <div class="topbar-button topbar-button-prev" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html" title="十四、RTC实时时钟 (🡐)"><i class="fa-fw fas fa-chevron-left"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-next" data-content-empty="disable" data-width-s="show" data-width-m="show" data-width-l="show"><a class="topbar-control" href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html" title="十六、WDG看门狗 (🡒)"><i class="fa-fw fas fa-chevron-right"></i></a>
+            </div>
+            <div class="topbar-button topbar-button-more" data-content-empty="hide" data-width-s="show" data-width-m="show" data-width-l="show"><button class="topbar-control" onclick="toggleTopbarFlyout(this)" type="button" title="More"><i class="fa-fw fas fa-ellipsis-v"></i></button>
+              <div class="topbar-content">
+                <div class="topbar-content-wrapper">
+                  <div class="topbar-area topbar-area-more" data-area="more">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div id="R-main-overlay"></div>
+      <main id="R-body-inner" class="highlightable thirdphase" tabindex="-1">
+        <div class="flex-block-wrapper">
+<article class="default">
+  <header class="headline">
+  </header>
+
+<h1 id="十五pwr电源控制">十五、PWR电源控制</h1>
+
+<h2 id="十五pwr电源控制">十五、PWR电源控制</h2>
+<h3 id="151-pwr简介">15.1 PWR简介</h3>
+<ul>
+<li>
+<p><strong>PWR</strong>（Power Control）<strong>电源控制</strong></p>
+</li>
+<li>
+<p><strong>PWR</strong>负责管理STM32内部的电源供电部分，可以实现<strong>可编程电压监测器</strong>和<strong>低功耗模式</strong>的功能</p>
+</li>
+<li>
+<p><strong>可编程电压监测器</strong>（PVD）可以监控VDD电源电压，当VDD下降到PVD阀值以下或上升到PVD阀值之上时，PVD会触发中断，用于执行紧急关闭任务（如关闭系统、备份数据）</p>
+</li>
+<li>
+<p><strong>低功耗模式</strong>包括睡眠模式（Sleep）、停机模式（Stop）和待机模式（Standby），可在系统空闲时，降低STM32的功耗，延长设备使用时间</p>
+</li>
+</ul>
+<h3 id="152-电源框图">15.2 电源框图</h3>
+<ul>
+<li>
+<p><strong>电源框图</strong>
+<a href="#R-image-1e211af91efb0a7de8d40d08b14ee7f4" class="lightbox-link"><img alt="电源框图" class="lazy lightbox figure-image" loading="lazy" src="/images/%E7%94%B5%E6%BA%90%E6%A1%86%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-1e211af91efb0a7de8d40d08b14ee7f4"><img alt="电源框图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E7%94%B5%E6%BA%90%E6%A1%86%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>STM32芯片的电源框图</strong>，核心是将芯片划分为<strong>4个独立供电区域</strong>，实现“模拟/数字电源隔离、核心电压稳压、掉电数据/计时保持”的电源管理逻辑，以下分模块拆解：</p>
+</li>
+<li>
+<p><strong>核心电源引脚与连接要求</strong></p>
+</li>
+<li>
+<p>框图涉及5个关键电源引脚：</p>
+<ul>
+<li>V_DDA：模拟电源引脚；V_SSA：模拟地引脚；</li>
+<li>V_DD：数字电源引脚；V_SS：数字地引脚；</li>
+<li>V_BAT：备用电池电源引脚；</li>
+</ul>
+</li>
+<li>
+<p>注意：图中明确“V_DDA和V_SSA必须分别联到V_DD和V_SS”——硬件设计时需将模拟电源/地与数字电源/地共接，保证电源统一性（但部分场景会加滤波电路隔离干扰）。</p>
+</li>
+<li>
+<p><strong>4个供电区域的功能与组成</strong></p>
+</li>
+</ul>
+<p><strong>1. V_DDA供电区域（模拟供电域）</strong>
+- <strong>供电来源</strong>：V_DDA（电压范围从2.4V至V_DDA额定值）；
+- <strong>包含模块</strong>：A/D转换器、温度传感器、复位模块、PLL（锁相环）；
+- <strong>功能</strong>：为模拟/高精度模块供电——这类模块对电源噪声敏感，用独立的V_DDA可减少数字电路的干扰，保证采样、时钟锁相的精度。</p>
+<p><strong>2. V_DD供电区域（数字外围供电域）</strong>
+- <strong>供电来源</strong>：V_DD；
+- <strong>包含模块</strong>：
+- I/O电路：芯片所有GPIO引脚的驱动电路；
+- 待机电路：包含唤醒逻辑（待机模式下的唤醒触发）、IWDG（独立看门狗）；
+- 电压调节器：将V_DD转换为1.8V，为“1.8V供电区域”提供电源；
+- 低电压检测器：监测V_DD电压，当电压低于阈值时触发复位/中断，防止芯片异常工作；
+- <strong>功能</strong>：负责数字外围电路的供电，并为核心区域提供稳压电源。</p>
+<p><strong>3. 1.8V供电区域（核心数字供电域）</strong>
+- <strong>供电来源</strong>：V_DD区域的电压调节器（将V_DD稳压到1.8V）；
+- <strong>包含模块</strong>：CPU核心、存储器（Flash/SRAM）、内置数字外设（如USART、SPI等）；
+- <strong>功能</strong>：为芯片的数字核心模块供电——这类模块是芯片运算、存储的核心，需要稳定的1.8V低压供电（降低功耗、提升稳定性）。</p>
+<p><strong>4. 后备供电区域（掉电保持供电域）</strong>
+- <strong>供电来源</strong>：V_BAT（备用电池）——主电源（V_DD/V_DDA）正常时，由主电源供电；主电源掉电后，自动切换为V_BAT供电；
+- <strong>包含模块</strong>：LSE（32.768kHz晶体振荡器，RTC时钟源）、后备寄存器、RCC_BDCR寄存器（备份域控制寄存器）、RTC；
+- <strong>功能</strong>：实现“掉电不丢失”——主电源断开后，V_BAT维持这些模块工作/数据存储，保证RTC持续计时、备份寄存器数据不丢失。</p>
+<ul>
+<li><strong>电源域的协同逻辑</strong>
+<ol>
+<li>
+<p>主电源正常时：V_DD/V_DDA为所有区域（除后备域的“备用供电模式”）供电，电压调节器输出1.8V给核心区域；</p>
+</li>
+<li>
+<p>主电源掉电时：自动切换到V_BAT，仅后备区域保持工作，其他区域断电进入低功耗状态；</p>
+</li>
+<li>
+<p>待机模式时：V_DD区域仅保留待机电路供电，核心区域由电压调节器切断供电，实现低功耗。</p>
+</li>
+</ol>
+</li>
+</ul>
+<h3 id="153-上电复位和掉电复位">15.3 上电复位和掉电复位</h3>
+<ul>
+<li>
+<p><strong>上电复位和掉电复位波形图</strong>
+<a href="#R-image-6889bb5696a53c4079855b37617187b3" class="lightbox-link"><img alt="上电复位和掉电复位" class="lazy lightbox figure-image" loading="lazy" src="/images/%E4%B8%8A%E7%94%B5%E5%A4%8D%E4%BD%8D%E5%92%8C%E6%8E%89%E7%94%B5%E5%A4%8D%E4%BD%8D%E6%B3%A2%E5%BD%A2%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-6889bb5696a53c4079855b37617187b3"><img alt="上电复位和掉电复位" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E4%B8%8A%E7%94%B5%E5%A4%8D%E4%BD%8D%E5%92%8C%E6%8E%89%E7%94%B5%E5%A4%8D%E4%BD%8D%E6%B3%A2%E5%BD%A2%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<p><strong>STM32芯片“上电复位（POR）+ 掉电复位（PDR）”的波形示意图</strong>，核心是展示电源电压变化与复位信号的联动逻辑，保证芯片在电源稳定时工作、电源不足时复位，以下是详细分析：</p>
+</li>
+<li>
+<p><strong>核心元素与定义</strong></p>
+<ul>
+<li>
+<p><strong>信号</strong>：</p>
+<ul>
+<li>V_DD/V_DDA：芯片的主电源（数字电源+模拟电源）电压；</li>
+<li>Reset（复位信号）：低电平表示“复位有效”（芯片暂停工作），高电平表示“复位释放”（芯片正常工作）。</li>
+</ul>
+</li>
+<li>
+<p><strong>参数</strong>：</p>
+<ul>
+<li>POR：上电复位阈值（电源上升时，触发复位释放的电压阈值）；</li>
+<li>PDR：掉电复位阈值（电源下降时，触发复位的电压阈值）；</li>
+<li>40mV迟滞：POR阈值 - PDR阈值 = 40mV，是电源波动的“缓冲区间”；</li>
+<li>t_RSTTEMPO：滞后时间（电源达到POR阈值后，等待此时间才释放复位）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>“上电复位（POR）”的工作流程</strong></p>
+</li>
+<li>
+<p>当芯片接通电源时，V_DD/V_DDA从0开始上升：</p>
+<ol>
+<li>
+<p>电源电压逐步升高，直到达到<strong>POR阈值</strong>；</p>
+</li>
+<li>
+<p>此时不会立即释放复位——需要等待<strong>滞后时间t_RSTTEMPO</strong>（保证电源完全稳定，避免电压“虚高”）；</p>
+</li>
+<li>
+<p>等待t_RSTTEMPO后，Reset信号从低电平（复位有效）切换为高电平（复位释放），芯片开始正常初始化、运行程序。</p>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>“掉电复位（PDR）”的工作流程</strong></p>
+</li>
+<li>
+<p>当芯片主电源断开/电压下降时，V_DD/V_DDA逐步降低：</p>
+<ol>
+<li>
+<p>电源电压下降到<strong>PDR阈值</strong>（比POR阈值低40mV）；</p>
+</li>
+<li>
+<p>此时立即触发复位，Reset信号从高电平切换为低电平（复位有效）；</p>
+</li>
+<li>
+<p>芯片进入复位状态，避免电源电压不足导致程序跑飞、数据错误。</p>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>“40mV迟滞”的作用</strong></p>
+</li>
+<li>
+<p>POR阈值与PDR阈值之间的40mV差值，是为了<strong>防止电源波动导致“复位抖动”</strong>：</p>
+</li>
+<li>
+<p>若POR和PDR是同一阈值，当电源电压在阈值附近小幅波动时，会频繁触发“复位释放→复位生效”的切换，导致芯片反复重启；</p>
+</li>
+<li>
+<p>40mV的迟滞区间，让电源需要“明显上升到POR”才释放复位，“明显下降到PDR”才触发复位，提升了电源复位的稳定性。</p>
+</li>
+<li>
+<p><strong>整体逻辑总结</strong></p>
+</li>
+<li>
+<p>复位机制的核心是“电源稳定才工作，电源不足就复位”：通过POR/PDR阈值、迟滞区间、滞后时间的配合，既保证芯片在电源可靠时启动，又避免电源波动或掉电时的异常运行。</p>
+</li>
+</ul>
+<h3 id="154-可编程电压监测器">15.4 可编程电压监测器</h3>
+<ul>
+<li>
+<p><strong>PVD的门限</strong>
+<a href="#R-image-95e610e950e06eddaa0e2ab0d37c566a" class="lightbox-link"><img alt="PVD的门限" class="lazy lightbox figure-image" loading="lazy" src="/images/PVD%E7%9A%84%E9%97%A8%E9%99%90.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-95e610e950e06eddaa0e2ab0d37c566a"><img alt="PVD的门限" class="lazy lightbox lightbox-image" loading="lazy" src="/images/PVD%E7%9A%84%E9%97%A8%E9%99%90.png"></a></p>
+</li>
+<li>
+<p><strong>STM32可编程电压监测器（PVD）的工作波形图</strong>，PVD的核心作用是<strong>主动监测电源电压（V_DD/V_DDA），在电压异常时输出信号触发系统保护（而非直接复位）</strong>，以下是详细分析：</p>
+</li>
+<li>
+<p><strong>核心元素定义</strong></p>
+<ul>
+<li><strong>V_DD/V_DDA</strong>：芯片主电源电压（数字+模拟电源）；</li>
+<li><strong>PVD阈值</strong>：可通过软件编程设置的“电压监测阈值”（STM32通常提供多个可选阈值，如2.2V、2.4V、2.6V等）；</li>
+<li><strong>100mV迟滞</strong>：PVD阈值与“电压恢复阈值”的差值（即电压下降时的触发阈值 = PVD阈值 - 100mV）；</li>
+<li><strong>PVD输出</strong>：PVD模块的状态信号（通常为电平变化，可配置为触发中断/事件）。</li>
+</ul>
+</li>
+<li>
+<p><strong>PVD的工作流程</strong></p>
+</li>
+<li>
+<p>PVD的工作逻辑分为<strong>电压上升阶段</strong>和<strong>电压下降阶段</strong>：</p>
+</li>
+</ul>
+<p><strong>1. 电压上升阶段（电源上电/恢复）</strong></p>
+<ul>
+<li>当V_DD/V_DDA从低向高上升时：
+<ul>
+<li>电源电压逐步升高，直到达到<strong>PVD阈值</strong>；</li>
+<li>此时PVD输出信号发生跳变（如图中从高电平切换为低电平），表示“电源电压已达到设定阈值”。</li>
+</ul>
+</li>
+</ul>
+<p><strong>2. 电压下降阶段（电源波动/掉电）</strong></p>
+<ul>
+<li>
+<p>当V_DD/V_DDA从高向低下降时：</p>
+<ul>
+<li>电源电压不是降到“PVD阈值”就触发信号，而是需要降到**“PVD阈值 - 100mV”**（即迟滞后的阈值）；</li>
+<li>此时PVD输出信号恢复原状态（如图中从低电平切换为高电平），表示“电源电压已低于安全阈值”。</li>
+</ul>
+</li>
+<li>
+<p><strong>“100mV迟滞”的作用</strong></p>
+</li>
+<li>
+<p>迟滞的核心是<strong>避免电源小幅波动导致PVD输出频繁跳变</strong>：</p>
+</li>
+<li>
+<p>若没有迟滞，当电源电压在PVD阈值附近小幅波动时，PVD会反复触发“输出跳变”，导致系统频繁响应（如反复进入电压保护程序）；</p>
+</li>
+<li>
+<p>100mV的迟滞区间，让PVD仅在电源“明显达到阈值（上升）”或“明显低于阈值（下降）”时触发，提升了监测的稳定性。</p>
+</li>
+<li>
+<p><strong>PVD的功能价值</strong></p>
+</li>
+<li>
+<p>PVD与“掉电复位（PDR）”的核心区别是：</p>
+<ul>
+<li>PDR是<strong>被动复位</strong>（电源不足时直接让芯片复位，无缓冲时间）；</li>
+<li>PVD是<strong>主动预警</strong>（电源异常时输出信号，让系统有时间执行“保存关键数据、关闭外设、进入低功耗”等保护操作），是系统“优雅应对电源异常”的关键模块。</li>
+</ul>
+</li>
+</ul>
+<h3 id="155-低功耗模式">15.5 低功耗模式</h3>
+<ul>
+<li>
+<p><strong>低功耗模式</strong>
+<a href="#R-image-3c9ac6473dff49309586cc4a6985406f" class="lightbox-link"><img alt="低功耗模式" class="lazy lightbox figure-image" loading="lazy" src="/images/%E4%BD%8E%E5%8A%9F%E8%80%97%E6%A8%A1%E5%BC%8F.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-3c9ac6473dff49309586cc4a6985406f"><img alt="低功耗模式" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E4%BD%8E%E5%8A%9F%E8%80%97%E6%A8%A1%E5%BC%8F.png"></a></p>
+</li>
+<li>
+<p><strong>STM32的低功耗模式对比表</strong>，包含<strong>睡眠、停机、待机3种模式</strong>，核心是通过“关闭不同模块时钟、调节电压调节器状态”实现不同层级的功耗降低，以下分模块解析：</p>
+</li>
+<li>
+<p><strong>核心术语说明</strong></p>
+</li>
+<li>
+<p>表格中涉及的<strong>寄存器位/指令</strong>是<strong>STM32低功耗配置</strong>的核心：</p>
+<ul>
+<li><strong>WFI</strong>：Wait For Interrupt（等待中断）指令；</li>
+<li><strong>WFE</strong>：Wait For Event（等待事件）指令；</li>
+<li><strong>SLEEPDEEP</strong>：电源控制寄存器中的“深度睡眠使能位”（置1则进入深度低功耗模式）；</li>
+<li><strong>PDDS</strong>：电源控制寄存器中的“深度休眠选择位”（决定深度睡眠时进入“停机”还是“待机”）；</li>
+<li><strong>LPDS</strong>：电源控制寄存器中的“低功耗深度睡眠位”（配置停机模式下电压调节器的状态）。</li>
+</ul>
+</li>
+<li>
+<p><strong>3种低功耗模式的详细解析</strong></p>
+</li>
+</ul>
+<p><strong>1. 睡眠模式（浅度低功耗）</strong></p>
+<ul>
+<li><strong>进入方式</strong>：执行WFI或WFE指令（对应SLEEP-NOW或SLEEP-ON-EXIT两种子模式）；</li>
+<li><strong>唤醒条件</strong>：
+<ul>
+<li>WFI触发：任一中断请求；</li>
+<li>WFE触发：任一唤醒事件；</li>
+</ul>
+</li>
+<li><strong>时钟影响</strong>：
+<ul>
+<li>1.8V区域：仅CPU时钟关闭，外设（ADC、定时器等）时钟仍正常运行；</li>
+<li>Vdd区域：无影响（外设时钟保持工作）；</li>
+</ul>
+</li>
+<li><strong>电压调节器</strong>：保持开启；</li>
+<li><strong>特点</strong>：
+<ul>
+<li>是“最浅的低功耗模式”，CPU暂停但外设持续工作，唤醒速度极快，功耗相对较高（适合短时间低功耗场景）；</li>
+<li>执行完WFI/WFE指令后，STM32进入睡眠模式，程序暂停运行，唤醒后程序从暂停的地方继续运行；</li>
+<li>SLEEPONEXIT位决定STM32执行完WFI或WFE后，是立刻进入睡眠，还是等STM32从最低优先级的中断处理程序中退出时进入睡眠；</li>
+<li>在睡眠模式下，所有的I/O引脚都保持它们在运行模式时的状态；</li>
+<li>WFI指令进入睡眠模式，可被任意一个NVIC响应的中断唤醒；</li>
+<li>WFE指令进入睡眠模式，可被唤醒事件唤醒。</li>
+</ul>
+</li>
+</ul>
+<p><strong>2. 停机模式（中度低功耗）</strong></p>
+<ul>
+<li><strong>进入方式</strong>：配置PDDS+LPDS+SLEEPDEEP位，再执行WFI/WFE；</li>
+<li><strong>唤醒条件</strong>：任一配置过的外部中断（需提前在外部中断寄存器中设置）；</li>
+<li><strong>时钟影响</strong>：
+<ul>
+<li>1.8V区域：关闭所有时钟（CPU、外设均停止）；</li>
+<li>Vdd区域：关闭HSI（内部高速时钟）、HSE（外部高速时钟）振荡器；</li>
+</ul>
+</li>
+<li><strong>电压调节器</strong>：可配置为“开启”或“低功耗模式”（由PWR_CR寄存器决定）；</li>
+<li><strong>特点</strong>：
+<ul>
+<li>功耗比睡眠模式低，外设时钟全部关闭，唤醒后部分寄存器状态保留，唤醒速度中等（适合中等时长低功耗场景）；</li>
+<li>执行完WFI/WFE指令后，STM32进入停止模式，程序暂停运行，唤醒后程序从暂停的地方继续运行；</li>
+<li>1.8V供电区域的所有时钟都被停止，PLL、HSI和HSE被禁止，SRAM和寄存器内容被保留下来；</li>
+<li>在停止模式下，所有的I/O引脚都保持它们在运行模式时的状态；</li>
+<li>当一个中断或唤醒事件导致退出停止模式时，HSI被选为系统时钟；</li>
+<li>当电压调节器处于低功耗模式下，系统从停止模式退出时，会有一段额外的启动延时；</li>
+<li>WFI指令进入停止模式，可被任意一个EXTI中断唤醒；</li>
+<li>WFE指令进入停止模式，可被任意一个EXTI事件唤醒。</li>
+</ul>
+</li>
+</ul>
+<p><strong>3. 待机模式（深度低功耗）</strong></p>
+<ul>
+<li>
+<p><strong>进入方式</strong>：配置PDDS+SLEEPDEEP位（无需LPDS），再执行WFI/WFE；</p>
+</li>
+<li>
+<p><strong>唤醒条件</strong>：仅支持4种触发：</p>
+<ul>
+<li>WKUP引脚的上升沿；</li>
+<li>RTC闹钟事件；</li>
+<li>NRST引脚的外部复位；</li>
+<li>IWDG（独立看门狗）复位；</li>
+</ul>
+</li>
+<li>
+<p><strong>时钟影响</strong>：</p>
+<ul>
+<li>1.8V区域：关闭所有时钟；</li>
+<li>Vdd区域：关闭HSI、HSE振荡器（仅后备区域的LSE时钟可保留）；</li>
+</ul>
+</li>
+<li>
+<p><strong>电压调节器</strong>：完全关闭；</p>
+</li>
+<li>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>是“最深的低功耗模式”，功耗最低（仅后备区域由VBAT供电），但唤醒后芯片需重新初始化（大部分寄存器状态丢失），唤醒速度最慢（适合长时间低功耗场景）；</li>
+<li>执行完WFI/WFE指令后，STM32进入待机模式，唤醒后程序从头开始运行；</li>
+<li>整个1.8V供电区域被断电，PLL、HSI和HSE也被断电，SRAM和寄存器内容丢失，只有备份的寄存器和待机电路维持供电；</li>
+<li>在待机模式下，所有的I/O引脚变为高阻态（浮空输入）。</li>
+</ul>
+</li>
+<li>
+<p><strong>3种模式的核心差异总结</strong></p>
+<table>
+  <thead>
+      <tr>
+          <th>维度</th>
+          <th>睡眠模式</th>
+          <th>停机模式</th>
+          <th>待机模式</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>功耗层级</td>
+          <td>最高（浅度）</td>
+          <td>中等（中度）</td>
+          <td>最低（深度）</td>
+      </tr>
+      <tr>
+          <td>唤醒速度</td>
+          <td>最快</td>
+          <td>中等</td>
+          <td>最慢</td>
+      </tr>
+      <tr>
+          <td>状态保留</td>
+          <td>外设状态全保留</td>
+          <td>部分寄存器状态保留</td>
+          <td>仅后备区域状态保留</td>
+      </tr>
+      <tr>
+          <td>适用场景</td>
+          <td>短时间低功耗（如毫秒级）</td>
+          <td>中等时长低功耗（如秒级）</td>
+          <td>长时间低功耗（如分钟/小时级）</td>
+      </tr>
+  </tbody>
+</table>
+</li>
+</ul>
+<h4 id="1551-模式选择">15.5.1 模式选择</h4>
+<ul>
+<li>
+<p><strong>低功耗模式选择</strong>
+<a href="#R-image-b78c55e0609f629cd003a2c868fac2f4" class="lightbox-link"><img alt="低功耗模式选择" class="lazy lightbox figure-image" loading="lazy" src="/images/%E4%BD%8E%E5%8A%9F%E8%80%97%E6%A8%A1%E5%BC%8F%E9%80%89%E6%8B%A9.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-b78c55e0609f629cd003a2c868fac2f4"><img alt="低功耗模式选择" class="lazy lightbox lightbox-image" loading="lazy" src="/images/%E4%BD%8E%E5%8A%9F%E8%80%97%E6%A8%A1%E5%BC%8F%E9%80%89%E6%8B%A9.png"></a></p>
+</li>
+<li>
+<p><strong>STM32低功耗模式的选择流程图</strong>，核心是通过<strong>4个寄存器位（SLEEPDEEP、SLEEPONEXIT、PDDS、LPDS）的配置</strong>，从“执行WFI/WFE指令”分支进入不同的低功耗模式，以下是分支逻辑与模式选择的详细解析：</p>
+</li>
+<li>
+<p><strong>流程图起点：执行WFI/WFE指令</strong></p>
+</li>
+<li>
+<p>WFI（等待中断）、WFE（等待事件）是进入低功耗模式的触发指令，执行后会根据寄存器位的配置，进入对应的低功耗模式。</p>
+</li>
+<li>
+<p><strong>第一分支：SLEEPDEEP位（区分“普通睡眠”与“深度睡眠”）</strong></p>
+</li>
+<li>
+<p>SLEEPDEEP是电源控制寄存器（PWR_CR）中的位，决定低功耗的层级：</p>
+<ul>
+<li><strong>当SLEEPDEEP=0</strong>：进入<strong>睡眠模式</strong>（浅度低功耗）；</li>
+<li><strong>当SLEEPDEEP=1</strong>：进入<strong>深度睡眠模式</strong>（包含停机、待机，属于中度/深度低功耗）。</li>
+</ul>
+</li>
+<li>
+<p><strong>第二分支：睡眠模式的子分支：SLEEPONEXIT位</strong></p>
+</li>
+<li>
+<p>进入睡眠模式后，由SLEEPONEXIT位（同样在PWR_CR中）决定睡眠的触发时机：</p>
+<ul>
+<li><strong>SLEEPONEXIT=0</strong>：进入「睡眠模式（立刻睡眠）」——执行WFI/WFE后<strong>立即暂停CPU</strong>，外设仍保持工作；</li>
+<li><strong>SLEEPONEXIT=1</strong>：进入「睡眠模式（等待中断退出）」——先等待当前中断服务程序执行完毕，<strong>退出中断后再暂停CPU</strong>。</li>
+</ul>
+</li>
+</ul>
+<p>-<strong>深度睡眠模式的子分支：PDDS位</strong></p>
+<ul>
+<li>
+<p>进入深度睡眠模式后，由PDDS位（PWR_CR中）选择具体的深度模式：</p>
+<ul>
+<li><strong>PDDS=0</strong>：进入<strong>停机模式</strong>（中度低功耗）；</li>
+<li><strong>PDDS=1</strong>：进入<strong>待机模式</strong>（深度低功耗）。</li>
+</ul>
+</li>
+<li>
+<p><strong>停机模式的子分支：LPDS位</strong></p>
+</li>
+<li>
+<p>进入停机模式后，由LPDS位（PWR_CR中）配置电压调节器的状态（影响功耗与唤醒速度）：</p>
+<ul>
+<li><strong>LPDS=0</strong>：进入「停机模式（电压调节器开启）」——电压调节器保持正常工作，唤醒速度较快，但功耗稍高；</li>
+<li><strong>LPDS=1</strong>：进入「停机模式（电压调节器低功耗）」——电压调节器进入低功耗状态，功耗更低，但唤醒速度略慢。</li>
+</ul>
+</li>
+<li>
+<p><strong>流程图核心逻辑总结</strong></p>
+</li>
+<li>
+<p>这个流程的本质是“分层选模式”：</p>
+<ol>
+<li>用SLEEPDEEP分“浅度/深度”；</li>
+<li>用SLEEPONEXIT细分浅度睡眠的触发时机；</li>
+<li>用PDDS细分深度睡眠为“停机/待机”；</li>
+<li>用LPDS细分停机模式的电压调节器配置。</li>
+</ol>
+</li>
+</ul>
+<h4 id="1552-stm32f103c8t6修改主频">15.5.2 STM32F103C8T6修改主频</h4>
+<ul>
+<li>
+<p><strong>STM32F103C8T6待机模式+实时时钟测试硬件连接图</strong>
+<a href="#R-image-73ed081edc9760ac5c4ce0606e9d3904" class="lightbox-link"><img alt="STM32F103C8T6待机模式+实时时钟测试硬件连接图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-73ed081edc9760ac5c4ce0606e9d3904"><img alt="STM32F103C8T6待机模式+实时时钟测试硬件连接图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<ol>
+<li>复制 4-1 OLED显示屏 改名 13-1 修改主频</li>
+</ol>
+</li>
+<li>
+<ol start="2">
+<li>在13-1 修改主频的system_stm32f10x.c文件中，修改</li>
+</ol>
+</li>
+<li>
+<p><strong>system_stm32f10x.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">/* 预编译条件编译：根据STM32芯片型号选择默认系统主频 */</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 判定是否为STM32F10x VL系列（超低电压版：LD_VL=低密度，MD_VL=中密度，HD_VL=高密度）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#if defined (STM32F10X_LD_VL) || (defined STM32F10X_MD_VL) || (defined STM32F10X_HD_VL)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">/* #define SYSCLK_FREQ_HSE    HSE_VALUE */</span>  <span style="color:#75715e">// 注释：使用外部高速时钟（HSE）作为系统主频（未启用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span> <span style="color:#75715e">#define SYSCLK_FREQ_24MHz  24000000       </span><span style="color:#75715e">// VL系列芯片默认配置24MHz系统主频
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#else
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">/* #define SYSCLK_FREQ_HSE    HSE_VALUE */</span>  <span style="color:#75715e">// 非VL系列：使用HSE作为主频（未启用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">/* #define SYSCLK_FREQ_24MHz  24000000 */</span>  <span style="color:#75715e">// 24MHz主频（未启用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define SYSCLK_FREQ_36MHz  36000000        </span><span style="color:#75715e">// 非VL系列芯片默认配置36MHz系统主频（当前启用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">/* #define SYSCLK_FREQ_48MHz  48000000 */</span>  <span style="color:#75715e">// 48MHz主频（未启用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">/* #define SYSCLK_FREQ_56MHz  56000000 */</span>  <span style="color:#75715e">// 56MHz主频（未启用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">/* #define SYSCLK_FREQ_72MHz  72000000 */</span>  <span style="color:#75715e">// 72MHz主频（未启用）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#endif</span></span></span></code></pre></div>
+<ul>
+<li>
+<ol start="3">
+<li>13-1 修改主频文件中的User文件中的main.c文件中，编写修改主频测试代码</li>
+</ol>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列核心寄存器定义头文件（包含SystemCoreClock声明）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                      // 毫秒级延时函数头文件（延时精度依赖系统主频）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                       // OLED显示屏驱动头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();							<span style="color:#75715e">// OLED显示屏初始化：配置GPIO/通信方式（I2C/SPI）/显示初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>											<span style="color:#75715e">// 初始化完成后OLED才能正常显示字符/数字
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;SYSCLK:&#34;</span>);		<span style="color:#75715e">// OLED第1行第1列显示静态字符串&#34;SYSCLK:&#34;，提示后续为系统主频
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">8</span>, SystemCoreClock, <span style="color:#ae81ff">8</span>);	<span style="color:#75715e">// OLED第1行第8列显示系统主频值（8位数字）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>											<span style="color:#75715e">// 核心变量说明：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>											<span style="color:#75715e">// SystemCoreClock是STM32标准库内置全局变量（uint32_t类型）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>											<span style="color:#75715e">// 其值表示当前STM32内核的系统主频（单位：Hz），由SystemInit()函数初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>											<span style="color:#75715e">// 例如配置36MHz时，SystemCoreClock=36000000
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 主循环：持续闪烁&#34;Running&#34;，直观体现系统主频对代码运行速度的影响 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Running&#34;</span>);	<span style="color:#75715e">// OLED第2行第1列显示&#34;Running&#34;，标识主循环正在运行
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);                      <span style="color:#75715e">// 延时500毫秒（延时函数基于系统主频实现，主频越高，延时精度越准）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;       &#34;</span>);   <span style="color:#75715e">// 清空第2行（7个空格覆盖&#34;Running&#34;）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">500</span>);                      <span style="color:#75715e">// 再延时500毫秒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#75715e">/* 闪烁逻辑说明：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   - 整个闪烁周期为1秒（500ms显示+500ms空白）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   - 若修改系统主频（如改为72MHz），Delay_ms的底层计数逻辑会变化，
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		     若延时函数未适配主频，闪烁速度会偏离1秒（主频越高，相同延时参数下实际延时越短，闪烁越快）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   - 此效果可直观验证系统主频配置是否生效。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		*/</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h4 id="1553-stm32f103c8t6睡眠模式串口发送接收">15.5.3 STM32F103C8T6睡眠模式+串口发送+接收</h4>
+<ul>
+<li>
+<p><strong>STM32F103C8T6睡眠模式+串口发送+接收测试硬件连接图</strong>
+<a href="#R-image-b91c04ef4d1099fea33d1e84987dd851" class="lightbox-link"><img alt="STM32F103C8T6睡眠模式+串口发送+接收测试硬件连接图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103%E7%9D%A1%E7%9C%A0%E6%A8%A1%E5%BC%8F%E4%B8%B2%E5%8F%A3%E5%8F%91%E9%80%81%E6%8E%A5%E6%94%B6.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-b91c04ef4d1099fea33d1e84987dd851"><img alt="STM32F103C8T6睡眠模式+串口发送+接收测试硬件连接图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103%E7%9D%A1%E7%9C%A0%E6%A8%A1%E5%BC%8F%E4%B8%B2%E5%8F%A3%E5%8F%91%E9%80%81%E6%8E%A5%E6%94%B6.png"></a></p>
+</li>
+<li>
+<ol>
+<li>复制 4-1 OLED显示屏 改名 13-2 睡眠模式+串口发送+接收</li>
+</ol>
+</li>
+<li>
+<ol start="2">
+<li>在13-2 睡眠模式+串口发送+接收文件中的Hardware文件中，创建Serial.c和Serial.h文件</li>
+</ol>
+</li>
+<li>
+<p><strong>Serial.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x核心寄存器定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdio.h&gt;                      // 标准输入输出库（用于printf重定向）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdarg.h&gt;                     // 可变参数库（用于Serial_Printf封装）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint8_t</span> Serial_RxData;		<span style="color:#75715e">// 全局变量：存储串口接收的1字节数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint8_t</span> Serial_RxFlag;		<span style="color:#75715e">// 全局变量：接收标志位（1=接收到新数据，0=无新数据）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：串口初始化（USART1，9600波特率，8N1，中断接收）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 1. 开启USART1/GPIOA时钟；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 2. 配置PA9（TX）为复用推挽输出，PA10（RX）为上拉输入；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 3. 配置USART1参数（波特率、格式、模式）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 4. 开启接收中断，配置NVIC优先级；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 5. 使能USART1。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤1：开启外设时钟 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_USART1, ENABLE);	<span style="color:#75715e">// 开启USART1时钟（挂载APB2总线）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOA, ENABLE);	<span style="color:#75715e">// 开启GPIOA时钟（PA9/PA10属于GPIOA）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤2：初始化GPIO引脚（USART1复用功能） */</span>
+</span></span><span style="display:flex;"><span>	GPIO_InitTypeDef GPIO_InitStructure;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置PA9（TX）：复用推挽输出（USART1_TX的复用功能）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_AF_PP;			<span style="color:#75715e">// 复用推挽输出（外设专用输出模式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_9;				<span style="color:#75715e">// 引脚：PA9
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;		<span style="color:#75715e">// 输出速度：50MHz
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);					
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置PA10（RX）：上拉输入（无数据时引脚为高电平，抗干扰）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_IPU;			<span style="color:#75715e">// 上拉输入
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_10;				<span style="color:#75715e">// 引脚：PA10
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz;		<span style="color:#75715e">// 输入模式下无实际意义，仅占位
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOA, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);					
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤3：初始化USART1核心参数 */</span>
+</span></span><span style="display:flex;"><span>	USART_InitTypeDef USART_InitStructure;					
+</span></span><span style="display:flex;"><span>	USART_InitStructure.USART_BaudRate <span style="color:#f92672">=</span> <span style="color:#ae81ff">9600</span>;				<span style="color:#75715e">// 波特率：9600bps（常用：4800/9600/115200）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	USART_InitStructure.USART_HardwareFlowControl <span style="color:#f92672">=</span> USART_HardwareFlowControl_None;	<span style="color:#75715e">// 无硬件流控（无需CTS/RTS）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	USART_InitStructure.USART_Mode <span style="color:#f92672">=</span> USART_Mode_Tx <span style="color:#f92672">|</span> USART_Mode_Rx;	<span style="color:#75715e">// 模式：同时使能发送+接收
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	USART_InitStructure.USART_Parity <span style="color:#f92672">=</span> USART_Parity_No;		<span style="color:#75715e">// 奇偶校验：无（8N1中的N）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	USART_InitStructure.USART_StopBits <span style="color:#f92672">=</span> USART_StopBits_1;	<span style="color:#75715e">// 停止位：1位（8N1中的1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	USART_InitStructure.USART_WordLength <span style="color:#f92672">=</span> USART_WordLength_8b;		<span style="color:#75715e">// 字长：8位（8N1中的8）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">USART_Init</span>(USART1, <span style="color:#f92672">&amp;</span>USART_InitStructure);				<span style="color:#75715e">// 应用配置到USART1外设
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤4：开启USART1接收中断 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">USART_ITConfig</span>(USART1, USART_IT_RXNE, ENABLE);			
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 中断触发条件：USART1的RXNE标志位置1（接收数据寄存器非空） */</span>
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤5：配置NVIC（中断优先级） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">NVIC_PriorityGroupConfig</span>(NVIC_PriorityGroup_2);			<span style="color:#75715e">// 中断分组2：2位抢占优先级 + 2位响应优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitTypeDef NVIC_InitStructure;					
+</span></span><span style="display:flex;"><span>	NVIC_InitStructure.NVIC_IRQChannel <span style="color:#f92672">=</span> USART1_IRQn;		<span style="color:#75715e">// 选择中断通道：USART1_IRQn
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelCmd <span style="color:#f92672">=</span> ENABLE;			<span style="color:#75715e">// 使能该中断通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;		<span style="color:#75715e">// 抢占优先级：1（0~3）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelSubPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;		<span style="color:#75715e">// 响应优先级：1（0~3）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_Init</span>(<span style="color:#f92672">&amp;</span>NVIC_InitStructure);						
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤6：使能USART1外设 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">USART_Cmd</span>(USART1, ENABLE);								<span style="color:#75715e">// 串口使能（核心开关，开启后串口开始工作）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：串口发送1个字节
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：Byte 要发送的字节（0~255）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：写入数据寄存器→等待发送完成（TXE标志位）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_SendByte</span>(<span style="color:#66d9ef">uint8_t</span> Byte)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">USART_SendData</span>(USART1, Byte);		<span style="color:#75715e">// 将字节写入USART1数据寄存器（DR），硬件自动生成TX时序
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#75715e">// 等待发送完成：TXE（发送数据寄存器空）标志位为SET表示数据已移入移位寄存器，发送中
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span> (<span style="color:#a6e22e">USART_GetFlagStatus</span>(USART1, USART_FLAG_TXE) <span style="color:#f92672">==</span> RESET);	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 注意：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - TXE标志位：数据寄存器空（数据已发送到移位寄存器）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - TC标志位：发送完成（移位寄存器数据已全部发送）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - 此处等待TXE即可，下次写入DR会自动清除TXE，无需手动清标志。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	*/</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：串口发送数组
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：Array 数组首地址，Length 数组长度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：遍历数组，逐个调用Serial_SendByte发送
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_SendArray</span>(<span style="color:#66d9ef">uint8_t</span> <span style="color:#f92672">*</span>Array, <span style="color:#66d9ef">uint16_t</span> Length)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">uint16_t</span> i;
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">for</span> (i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> Length; i <span style="color:#f92672">++</span>)		<span style="color:#75715e">// 遍历数组每个元素
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Serial_SendByte</span>(Array[i]);		<span style="color:#75715e">// 发送当前字节
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：串口发送字符串（以&#39;\0&#39;结尾）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：String 字符串首地址
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：遍历字符数组，直到遇到&#39;\0&#39;停止
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_SendString</span>(<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>String)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">uint8_t</span> i;
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 字符串以&#39;\0&#39;为结束标志，遍历到&#39;\0&#39;停止
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">for</span> (i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; String[i] <span style="color:#f92672">!=</span> <span style="color:#e6db74">&#39;\0&#39;</span>; i <span style="color:#f92672">++</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Serial_SendByte</span>(String[i]);		<span style="color:#75715e">// 发送当前字符（ASCII码）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：内部工具函数：计算X的Y次方（用于数字拆分）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：X^Y的结果
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint32_t</span> <span style="color:#a6e22e">Serial_Pow</span>(<span style="color:#66d9ef">uint32_t</span> X, <span style="color:#66d9ef">uint32_t</span> Y)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">uint32_t</span> Result <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;	<span style="color:#75715e">// 初始值为1（任何数的0次方为1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">while</span> (Y <span style="color:#f92672">--</span>)			<span style="color:#75715e">// 循环Y次，每次乘X
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		Result <span style="color:#f92672">*=</span> X;
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">return</span> Result;
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：串口发送数字（十进制）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：Number 要发送的数字（0~4294967295），Length 数字显示长度
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：拆分数字每一位→转换为ASCII码→发送
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_SendNumber</span>(<span style="color:#66d9ef">uint32_t</span> Number, <span style="color:#66d9ef">uint8_t</span> Length)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">uint8_t</span> i;
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">for</span> (i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> Length; i <span style="color:#f92672">++</span>)		<span style="color:#75715e">// 按指定长度遍历每一位
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 拆分第i位：Number / 10^(Length-i-1) % 10 → 得到当前位数字
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#75715e">// +&#39;0&#39;：将数字0~9转换为ASCII码（&#39;0&#39;=48）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">Serial_SendByte</span>(Number <span style="color:#f92672">/</span> <span style="color:#a6e22e">Serial_Pow</span>(<span style="color:#ae81ff">10</span>, Length <span style="color:#f92672">-</span> i <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>) <span style="color:#f92672">%</span> <span style="color:#ae81ff">10</span> <span style="color:#f92672">+</span> <span style="color:#e6db74">&#39;0&#39;</span>);
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：printf底层重定向（适配标准库printf）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：ch 要打印的字符，f 文件指针（无实际意义）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：打印的字符
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：将printf的输出重定向到Serial_SendByte
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">fputc</span>(<span style="color:#66d9ef">int</span> ch, FILE <span style="color:#f92672">*</span>f)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Serial_SendByte</span>(ch);			<span style="color:#75715e">// 将printf输出的字符通过串口发送
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">return</span> ch;						<span style="color:#75715e">// 按标准库要求返回字符
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：自定义串口printf（支持格式化输出）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：format 格式化字符串，... 可变参数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：借助vsprintf将可变参数格式化→发送字符串
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_Printf</span>(<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>format, ...)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">char</span> String[<span style="color:#ae81ff">100</span>];				<span style="color:#75715e">// 缓存格式化后的字符串
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	va_list arg;					<span style="color:#75715e">// 可变参数列表变量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">va_start</span>(arg, format);			<span style="color:#75715e">// 初始化参数列表（从format后开始）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">vsprintf</span>(String, format, arg);	<span style="color:#75715e">// 将格式化字符串+参数写入String数组
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">va_end</span>(arg);					<span style="color:#75715e">// 结束参数列表处理
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">Serial_SendString</span>(String);		<span style="color:#75715e">// 发送格式化后的字符串
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：获取串口接收标志位
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：1=有新数据，0=无新数据（读取后标志位自动清0）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint8_t</span> <span style="color:#a6e22e">Serial_GetRxFlag</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">if</span> (Serial_RxFlag <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>)			<span style="color:#75715e">// 检测到新数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	{
+</span></span><span style="display:flex;"><span>		Serial_RxFlag <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;			<span style="color:#75715e">// 标志位清0（避免重复读取）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#66d9ef">return</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;						<span style="color:#75715e">// 无新数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：获取串口接收的字节数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：接收到的1字节数据（0~255）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint8_t</span> <span style="color:#a6e22e">Serial_GetRxData</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">return</span> Serial_RxData;			<span style="color:#75715e">// 返回全局接收数据变量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：USART1中断服务函数（接收中断处理）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 关键注意：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 1. 函数名是STM32预留固定名称（从启动文件复制），错误则中断无法触发；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 2. 先判断中断源→读取数据→置标志位→清中断标志位。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">USART1_IRQHandler</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 判断中断源：是否是RXNE（接收数据寄存器非空）触发的中断
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">USART_GetITStatus</span>(USART1, USART_IT_RXNE) <span style="color:#f92672">==</span> SET)		
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		Serial_RxData <span style="color:#f92672">=</span> <span style="color:#a6e22e">USART_ReceiveData</span>(USART1);				<span style="color:#75715e">// 读取数据寄存器（DR），存到全局变量
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		Serial_RxFlag <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;										<span style="color:#75715e">// 置接收标志位为1（通知主程序有新数据）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">USART_ClearITPendingBit</span>(USART1, USART_IT_RXNE);			<span style="color:#75715e">// 清除RXNE中断挂起标志位
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#75715e">/* 补充：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   - 读取DR寄存器会自动清除RXNE标志位，故此句可省略；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   - 但手动清除更稳妥，避免中断残留。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		*/</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>Serial.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __SERIAL_H  </span><span style="color:#75715e">// 头文件保护宏：防止重复包含导致编译错误
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define __SERIAL_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdio.h&gt;  // 包含printf所需的标准库声明</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 串口初始化与发送函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_Init</span>(<span style="color:#66d9ef">void</span>);                    <span style="color:#75715e">// 串口初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_SendByte</span>(<span style="color:#66d9ef">uint8_t</span> Byte);        <span style="color:#75715e">// 发送1字节
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_SendArray</span>(<span style="color:#66d9ef">uint8_t</span> <span style="color:#f92672">*</span>Array, <span style="color:#66d9ef">uint16_t</span> Length); <span style="color:#75715e">// 发送数组
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_SendString</span>(<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>String);      <span style="color:#75715e">// 发送字符串
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_SendNumber</span>(<span style="color:#66d9ef">uint32_t</span> Number, <span style="color:#66d9ef">uint8_t</span> Length); <span style="color:#75715e">// 发送数字
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">Serial_Printf</span>(<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>format, ...);     <span style="color:#75715e">// 自定义格式化发送
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 串口接收函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint8_t</span> <span style="color:#a6e22e">Serial_GetRxFlag</span>(<span style="color:#66d9ef">void</span>);            <span style="color:#75715e">// 获取接收标志位
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint8_t</span> <span style="color:#a6e22e">Serial_GetRxData</span>(<span style="color:#66d9ef">void</span>);            <span style="color:#75715e">// 获取接收数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif  </span><span style="color:#75715e">// __SERIAL_H
+</span></span></span></code></pre></div>
+<ul>
+<li>
+<ol start="3">
+<li>在13-2 睡眠模式+串口发送+接收文件中的User文件中的main.c文件中,编写睡眠模式+串口发送+接收测试代码</li>
+</ol>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列核心寄存器定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                      // 延时函数头文件（ms级延时）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                       // OLED显示屏驱动头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Serial.h&#34;                     // 自定义串口驱动头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint8_t</span> RxData;			<span style="color:#75715e">// 全局变量：存储串口接收到的1字节数据（0~255）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 1. 外设模块初始化 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();		<span style="color:#75715e">// OLED显示屏初始化：配置GPIO/通信方式（I2C/SPI）/显示模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;RxData:&#34;</span>);	<span style="color:#75715e">// 第1行第1列显示静态字符串&#34;RxData:&#34;，提示后续为接收数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">Serial_Init</span>();		<span style="color:#75715e">// 串口初始化：配置USART1（PA9/TX、PA10/RX）、中断、波特率等
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 2. 主循环（串口数据处理+WFI低功耗） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 检查串口接收标志位：1=接收到新数据，0=无新数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">Serial_GetRxFlag</span>() <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>)			
+</span></span><span style="display:flex;"><span>		{
+</span></span><span style="display:flex;"><span>			RxData <span style="color:#f92672">=</span> <span style="color:#a6e22e">Serial_GetRxData</span>();		<span style="color:#75715e">// 读取串口接收到的1字节数据
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>			<span style="color:#a6e22e">Serial_SendByte</span>(RxData);			<span style="color:#75715e">// 串口回传接收到的数据（测试用：发什么收什么）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>			<span style="color:#a6e22e">OLED_ShowHexNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">8</span>, RxData, <span style="color:#ae81ff">2</span>);	<span style="color:#75715e">// OLED第1行第8列显示接收数据（2位十六进制）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		}
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// OLED闪烁&#34;Running&#34;，标识主循环正常运行（未进入WFI睡眠）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Running&#34;</span>);		
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);                  <span style="color:#75715e">// 显示100ms
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;       &#34;</span>); <span style="color:#75715e">// 清空该行（7个空格覆盖&#34;Running&#34;）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);                  <span style="color:#75715e">// 空白100ms，形成闪烁效果
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">__WFI</span>();	<span style="color:#75715e">// 执行WFI（Wait For Interrupt）指令，CPU进入睡眠模式，等待中断唤醒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#75715e">/* WFI指令核心特性：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   ① 低功耗：CPU停止运行，功耗降至mA级（比正常运行低一个数量级）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   ② 唤醒条件：任意使能的中断触发（此处为USART1接收中断）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   ③ 唤醒后行为：从WFI指令后继续执行主循环，无需重新初始化；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   ④ 区别于STOP模式：WFI仅CPU睡眠，外设（串口/OLED）仍工作，唤醒更快。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		*/</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h4 id="1554-stm32f103c8t6停止模式对射式红外传感器计次">15.5.4 STM32F103C8T6停止模式+对射式红外传感器计次</h4>
+<ul>
+<li>
+<p><strong>STM32F103C8T6停止模式+对射式红外传感器计次测试硬件连接图</strong>
+<a href="#R-image-f23501985786072fa6522c8788b73910" class="lightbox-link"><img alt="STM32F103C8T6停止模式+对射式红外传感器计次测试硬件连接图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103%E5%81%9C%E6%AD%A2%E6%A8%A1%E5%BC%8F%E5%AF%B9%E5%B0%84%E5%BC%8F%E7%BA%A2%E5%A4%96%E4%BC%A0%E6%84%9F%E5%99%A8%E8%AE%A1%E6%AC%A1.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-f23501985786072fa6522c8788b73910"><img alt="STM32F103C8T6停止模式+对射式红外传感器计次测试硬件连接图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103%E5%81%9C%E6%AD%A2%E6%A8%A1%E5%BC%8F%E5%AF%B9%E5%B0%84%E5%BC%8F%E7%BA%A2%E5%A4%96%E4%BC%A0%E6%84%9F%E5%99%A8%E8%AE%A1%E6%AC%A1.png"></a></p>
+</li>
+<li>
+<ol>
+<li>复制 4-1 OLED显示屏 改名 13-3 停止模式+对射式红外传感器计次</li>
+</ol>
+</li>
+<li>
+<ol start="2">
+<li>在13-3 停止模式+对射式红外传感器计次文件中的Hardware文件中，创建CountSensor.c和CountSensor.h文件</li>
+</ol>
+</li>
+<li>
+<p><strong>CountSensor.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x核心寄存器定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint16_t</span> CountSensor_Count;				<span style="color:#75715e">// 全局计数变量：存储传感器触发次数（0~65535）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：计数传感器初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 1. 配置PB14为上拉输入（外部中断引脚）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 2. 映射AFIO外部中断线到PB14
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 3. 配置EXTI14为下降沿触发中断
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 4. 配置NVIC中断优先级，使能中断
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">CountSensor_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤1：开启外设时钟 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 开启GPIOB时钟（PB14属于GPIOB外设）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_GPIOB, ENABLE);		
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 开启AFIO时钟（外部中断必须开启AFIO，用于引脚与中断线映射）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB2PeriphClockCmd</span>(RCC_APB2Periph_AFIO, ENABLE);		
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤2：初始化GPIO引脚（PB14） */</span>
+</span></span><span style="display:flex;"><span>	GPIO_InitTypeDef GPIO_InitStructure;	<span style="color:#75715e">// 定义GPIO初始化结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Mode <span style="color:#f92672">=</span> GPIO_Mode_IPU;	<span style="color:#75715e">// 模式：上拉输入（无触发时引脚为高电平）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Pin <span style="color:#f92672">=</span> GPIO_Pin_14;		<span style="color:#75715e">// 引脚：PB14
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	GPIO_InitStructure.GPIO_Speed <span style="color:#f92672">=</span> GPIO_Speed_50MHz; <span style="color:#75715e">// 速度：50MHz（输入模式下无实际意义，仅占位）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">GPIO_Init</span>(GPIOB, <span style="color:#f92672">&amp;</span>GPIO_InitStructure);			<span style="color:#75715e">// 初始化PB14为上拉输入
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤3：AFIO映射外部中断线到PB14 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">GPIO_EXTILineConfig</span>(GPIO_PortSourceGPIOB, GPIO_PinSource14);	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 核心作用：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - STM32外部中断线（EXTI_Line0~15）与GPIO引脚是&#34;一对一映射&#34;，需通过AFIO指定
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - 此函数将EXTI_Line14（中断线14）映射到GPIOB的14号引脚
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	*/</span>
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤4：初始化EXTI（外部中断控制器） */</span>
+</span></span><span style="display:flex;"><span>	EXTI_InitTypeDef EXTI_InitStructure;					
+</span></span><span style="display:flex;"><span>	EXTI_InitStructure.EXTI_Line <span style="color:#f92672">=</span> EXTI_Line14;					<span style="color:#75715e">// 选择中断线：EXTI_Line14
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_LineCmd <span style="color:#f92672">=</span> ENABLE;					<span style="color:#75715e">// 使能该中断线
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_Mode <span style="color:#f92672">=</span> EXTI_Mode_Interrupt;			<span style="color:#75715e">// 模式：中断模式（而非事件模式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	EXTI_InitStructure.EXTI_Trigger <span style="color:#f92672">=</span> EXTI_Trigger_Falling;		<span style="color:#75715e">// 触发方式：下降沿触发（传感器低电平有效）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">EXTI_Init</span>(<span style="color:#f92672">&amp;</span>EXTI_InitStructure);								<span style="color:#75715e">// 配置EXTI外设
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤5：配置NVIC（嵌套向量中断控制器） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 配置NVIC中断分组为2：2位抢占优先级 + 2位响应优先级
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_PriorityGroupConfig</span>(NVIC_PriorityGroup_2);			
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	NVIC_InitTypeDef NVIC_InitStructure;					
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 选择中断通道：EXTI15_10_IRQn（EXTI_Line10~15共用此中断通道）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannel <span style="color:#f92672">=</span> EXTI15_10_IRQn;		
+</span></span><span style="display:flex;"><span>	NVIC_InitStructure.NVIC_IRQChannelCmd <span style="color:#f92672">=</span> ENABLE;				<span style="color:#75715e">// 使能该中断通道
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;	<span style="color:#75715e">// 抢占优先级：1（0~3）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	NVIC_InitStructure.NVIC_IRQChannelSubPriority <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;			<span style="color:#75715e">// 响应优先级：1（0~3）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">NVIC_Init</span>(<span style="color:#f92672">&amp;</span>NVIC_InitStructure);								<span style="color:#75715e">// 配置NVIC外设
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：获取计数传感器的计数值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：计数值（uint16_t，范围0~65535）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 设计思路：封装全局变量，避免外部直接修改，提高代码安全性
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">CountSensor_Get</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">return</span> CountSensor_Count;
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：EXTI15_10外部中断服务函数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 关键注意：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 1. 函数名是STM32预留的固定名称（从启动文件复制），错误则中断无法触发
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 2. 中断函数内必须清除中断标志位，否则会反复触发中断
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 3. 增加引脚电平判断，防止机械抖动导致计数错误
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">EXTI15_10_IRQHandler</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 先判断：是否是EXTI_Line14触发的中断（避免处理其他中断线）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">EXTI_GetITStatus</span>(EXTI_Line14) <span style="color:#f92672">==</span> SET)		
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 防抖处理：再次读取引脚电平，确认是有效下降沿 */</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">GPIO_ReadInputDataBit</span>(GPIOB, GPIO_Pin_14) <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex;"><span>		{
+</span></span><span style="display:flex;"><span>			CountSensor_Count <span style="color:#f92672">++</span>;					<span style="color:#75715e">// 计数值自增1（传感器触发一次，计数+1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		}
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 清除EXTI_Line14的中断挂起标志位（必须操作！）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">EXTI_ClearITPendingBit</span>(EXTI_Line14);		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 不清除标志位的后果：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   NVIC会认为中断未处理完成，反复调用此中断函数，导致主程序卡死
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		*/</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<ul>
+<li><strong>CountSensor.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __COUNT_SENSOR_H  </span><span style="color:#75715e">// 头文件保护宏：防止重复包含导致编译错误
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define __COUNT_SENSOR_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 函数声明：供外部调用（如main.c）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">CountSensor_Init</span>(<span style="color:#66d9ef">void</span>);    <span style="color:#75715e">// 计数传感器初始化（GPIO/EXTI/NVIC配置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">CountSensor_Get</span>(<span style="color:#66d9ef">void</span>); <span style="color:#75715e">// 获取计数值（封装全局变量）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif  </span><span style="color:#75715e">// __COUNT_SENSOR_H
+</span></span></span></code></pre></div>
+<ul>
+<li>
+<ol start="3">
+<li>在13-3 停止模式+对射式红外传感器计次文件中的User文件中的main.c文件中，编写待机模式+实时时钟测试代码</li>
+</ol>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列核心寄存器定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                      // 延时函数头文件（ms级延时）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                       // OLED显示屏驱动头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;CountSensor.h&#34;                // 计数传感器驱动头文件（外部中断计数）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 1. 外设模块初始化 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();			<span style="color:#75715e">// OLED显示屏初始化：配置GPIO/通信方式（I2C/SPI）/显示模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">CountSensor_Init</span>();		<span style="color:#75715e">// 计数传感器初始化：配置PB14为外部中断引脚，实现下降沿触发计数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 2. 开启PWR外设时钟（关键：停止/待机模式依赖PWR外设） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_PWR, ENABLE);		
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 说明：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - PWR（电源控制外设）负责管理STM32低功耗模式（停止/待机）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - 停止模式配置前必须开启PWR时钟，否则PWR_EnterSTOPMode()函数无效
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	*/</span>
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 3. 显示静态提示字符串 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Count:&#34;</span>);   <span style="color:#75715e">// 第1行第1列显示&#34;Count:&#34;，提示后续为计数值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 4. 主循环（计数显示+停止模式核心逻辑） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 实时刷新显示计数传感器值：第1行第7列，5位数字（范围0~65535）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">7</span>, <span style="color:#a6e22e">CountSensor_Get</span>(), <span style="color:#ae81ff">5</span>);		
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// OLED闪烁&#34;Running&#34;，标识主循环正常运行（未进入停止模式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Running&#34;</span>);				
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);                  <span style="color:#75715e">// 显示100ms
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;       &#34;</span>); <span style="color:#75715e">// 清空该行（7个空格覆盖&#34;Running&#34;）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);                  <span style="color:#75715e">// 空白100ms，形成闪烁效果
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 进入停止模式（低功耗模式，等待中断唤醒）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">PWR_EnterSTOPMode</span>(PWR_Regulator_ON, PWR_STOPEntry_WFI);	
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 停止模式核心参数解析：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   ① PWR_Regulator_ON：电压调节器保持开启（低功耗+快速唤醒，功耗约20μA）；
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		      若设为PWR_Regulator_LowPower，调节器低功耗模式（功耗更低，唤醒稍慢）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   ② PWR_STOPEntry_WFI：通过WFI（等待中断）指令进入停止模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   停止模式特性：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   - 功耗：约20~40μA（STM32F103），主时钟停止，SRAM/寄存器数据保留
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   - 唤醒源：任意外部中断（此处为PB14的EXTI14中断）、RTC中断等
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   - 唤醒后行为：从本指令后继续执行，而非从头运行（区别于待机模式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		*/</span>
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 停止模式唤醒后，重新初始化系统时钟（关键：停止模式下主时钟关闭，需恢复）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">SystemInit</span>();									
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* SystemInit()作用：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   - 恢复STM32系统时钟为默认配置（72MHz HSE/HSI）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   - 停止模式下HSE/HSI时钟关闭，唤醒后外设（如OLED）需正常时钟才能工作
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		*/</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+<h4 id="1555-stm32f103c8t6待机模式实时时钟">15.5.5 STM32F103C8T6待机模式+实时时钟</h4>
+<ul>
+<li>
+<p><strong>STM32F103C8T6待机模式+实时时钟测试硬件连接图</strong>
+<a href="#R-image-8b1ace2a21fff67592d9ce01a6df4e66" class="lightbox-link"><img alt="STM32F103C8T6待机模式+实时时钟测试硬件连接图" class="lazy lightbox figure-image" loading="lazy" src="/images/STM32F103C8T6%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png" style="height: auto;width: auto;"></a>
+<a href="javascript:history.back();" class="lightbox-back" id="R-image-8b1ace2a21fff67592d9ce01a6df4e66"><img alt="STM32F103C8T6待机模式+实时时钟测试硬件连接图" class="lazy lightbox lightbox-image" loading="lazy" src="/images/STM32F103C8T6%E7%A1%AC%E4%BB%B6%E8%BF%9E%E6%8E%A5%E5%9B%BE.png"></a></p>
+</li>
+<li>
+<ol>
+<li>复制 4-1 OLED显示屏 改名 13-4 待机模式+实时时钟</li>
+</ol>
+</li>
+<li>
+<ol start="2">
+<li>在13-4 待机模式+实时时钟文件中的System文件中，创建MyRTC.c和MyRTC.h文件</li>
+</ol>
+</li>
+<li>
+<p><strong>MyRTC.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x核心寄存器定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;time.h&gt;                       // 标准时间库头文件（提供time_t/tm结构体、mktime/localtime函数）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 全局时间数组：[年, 月, 日, 时, 分, 秒]，初始值2023-01-01 23:59:55
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">uint16_t</span> MyRTC_Time[] <span style="color:#f92672">=</span> {<span style="color:#ae81ff">2023</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">23</span>, <span style="color:#ae81ff">59</span>, <span style="color:#ae81ff">55</span>};	
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 函数声明：防止编译报错（SetTime在Init后定义，需提前声明）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_SetTime</span>(<span style="color:#66d9ef">void</span>);				
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：RTC初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 1. 开启PWR/BKP时钟（备份域外设）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 2. 解锁备份域访问（默认写保护）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 3. 判断首次初始化（通过BKP_DR1标志位）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *    - 首次：配置LSE时钟→设置RTC分频→校准时间→写入标志位
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  *    - 非首次：仅同步RTC寄存器（避免重复配置）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_Init</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤1：开启备份域外设时钟 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_PWR, ENABLE);		<span style="color:#75715e">// 开启PWR时钟（电源控制）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_BKP, ENABLE);		<span style="color:#75715e">// 开启BKP时钟（备份寄存器）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤2：解锁备份域访问（默认写保护，必须解锁才能操作BKP/RTC） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">PWR_BackupAccessCmd</span>(ENABLE);						
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 步骤3：判断是否为RTC首次初始化 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">BKP_ReadBackupRegister</span>(BKP_DR1) <span style="color:#f92672">!=</span> <span style="color:#ae81ff">0xA5A5</span>)			
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 首次初始化：配置RTC时钟源+分频+时间 */</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 开启低速外部时钟LSE（32.768kHz，精准、支持备用电源供电）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RCC_LSEConfig</span>(RCC_LSE_ON);							
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 等待LSE稳定（晶振起振需要时间，约几百ms）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#66d9ef">while</span> (<span style="color:#a6e22e">RCC_GetFlagStatus</span>(RCC_FLAG_LSERDY) <span style="color:#f92672">!=</span> SET);	
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 选择RTC时钟源为LSE（推荐：精准、低功耗、掉电走时）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RCC_RTCCLKConfig</span>(RCC_RTCCLKSource_LSE);			
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 使能RTC时钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RCC_RTCCLKCmd</span>(ENABLE);								
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 等待RTC寄存器同步（RTC核心寄存器与APB总线同步）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RTC_WaitForSynchro</span>();								
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 等待上一次RTC操作完成（RTC操作需等待硬件响应）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RTC_WaitForLastTask</span>();								
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 设置RTC预分频器：32768-1 → 32768Hz / 32768 = 1Hz（每秒计数1次）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">RTC_SetPrescaler</span>(<span style="color:#ae81ff">32768</span> <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>);						
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">RTC_WaitForLastTask</span>();								
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 校准RTC时间：将全局数组时间写入RTC硬件
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">MyRTC_SetTime</span>();									
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 写入初始化标志位：标记RTC已配置，避免重复初始化
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">BKP_WriteBackupRegister</span>(BKP_DR1, <span style="color:#ae81ff">0xA5A5</span>);			
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">else</span>													
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 非首次初始化：仅同步RTC寄存器（无需重新配置时钟） */</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">RTC_WaitForSynchro</span>();								
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">RTC_WaitForLastTask</span>();								
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// LSE晶振无法起振时的备用初始化方案（使用LSI时钟）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">// 注意：LSI（40kHz）由主电源供电，掉电后RTC停止走时；LSE支持备用电源（VBAT）掉电走时
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">/* 
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">void MyRTC_Init(void)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">{
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	RCC_APB1PeriphClockCmd(RCC_APB1Periph_BKP, ENABLE);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	PWR_BackupAccessCmd(ENABLE);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	if (BKP_ReadBackupRegister(BKP_DR1) != 0xA5A5)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	{
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_LSICmd(ENABLE);					// 开启内部低速时钟LSI（40kHz，无需外部晶振）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		while (RCC_GetFlagStatus(RCC_FLAG_LSIRDY) != SET);	// 等待LSI稳定
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_RTCCLKConfig(RCC_RTCCLKSource_LSI);	// 选择RTC时钟源为LSI
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_RTCCLKCmd(ENABLE);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_WaitForSynchro();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_WaitForLastTask();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_SetPrescaler(40000 - 1);		// 40kHz / 40000 = 1Hz（每秒计数1次）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_WaitForLastTask();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		MyRTC_SetTime();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		BKP_WriteBackupRegister(BKP_DR1, 0xA5A5);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	}
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	else
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	{
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_LSICmd(ENABLE);				// 非首次初始化需重新开启LSI（主电源掉电后LSI关闭）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		while (RCC_GetFlagStatus(RCC_FLAG_LSIRDY) != SET);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_RTCCLKConfig(RCC_RTCCLKSource_LSI);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RCC_RTCCLKCmd(ENABLE);
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_WaitForSynchro();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		RTC_WaitForLastTask();
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	}
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">}*/</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：RTC设置时间
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 1. 将全局数组的&#34;年月日时分秒&#34;转换为Unix时间戳（秒计数器）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 2. 写入RTC_CNT寄存器，实现时间校准
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 3. 时区调整：东八区（+8小时）转换为UTC时间戳
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_SetTime</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">time_t</span> time_cnt;		<span style="color:#75715e">// Unix时间戳：从1970-01-01 00:00:00到当前的秒数
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">struct</span> tm time_date;	<span style="color:#75715e">// 标准时间结构体：存储年月日时分秒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 填充时间结构体（tm结构体的特殊格式需适配）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_year <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">-</span> <span style="color:#ae81ff">1900</span>;	<span style="color:#75715e">// tm_year = 年份 - 1900（如2023→123）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_mon <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>;		<span style="color:#75715e">// tm_mon = 月份 - 1（1月→0，12月→11）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_mday <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">2</span>];			<span style="color:#75715e">// 日期（1-31）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_hour <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">3</span>];			<span style="color:#75715e">// 小时（0-23）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_min <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">4</span>];			<span style="color:#75715e">// 分钟（0-59）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date.tm_sec <span style="color:#f92672">=</span> MyRTC_Time[<span style="color:#ae81ff">5</span>];			<span style="color:#75715e">// 秒（0-59）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 转换为Unix时间戳（UTC时区），-8*3600调整为东八区→UTC
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_cnt <span style="color:#f92672">=</span> <span style="color:#a6e22e">mktime</span>(<span style="color:#f92672">&amp;</span>time_date) <span style="color:#f92672">-</span> <span style="color:#ae81ff">8</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">60</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">60</span>;		
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 将时间戳写入RTC_CNT寄存器（RTC核心计数器，每秒+1）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RTC_SetCounter</span>(time_cnt);						
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 等待写入操作完成
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RTC_WaitForLastTask</span>();							
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 函    数：RTC读取时间
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 参    数：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 返 回 值：无
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 核心逻辑：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 1. 读取RTC_CNT的秒计数器（Unix时间戳）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 2. 转换为&#34;年月日时分秒&#34;格式，刷新到全局数组
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  * 3. 时区调整：UTC→东八区（+8小时）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_ReadTime</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">time_t</span> time_cnt;		<span style="color:#75715e">// Unix时间戳
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#66d9ef">struct</span> tm time_date;	<span style="color:#75715e">// 标准时间结构体
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 读取RTC_CNT寄存器（当前秒计数器），+8*3600调整为东八区
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_cnt <span style="color:#f92672">=</span> <span style="color:#a6e22e">RTC_GetCounter</span>() <span style="color:#f92672">+</span> <span style="color:#ae81ff">8</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">60</span> <span style="color:#f92672">*</span> <span style="color:#ae81ff">60</span>;		
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 将时间戳转换为本地时间结构体（东八区）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	time_date <span style="color:#f92672">=</span> <span style="color:#f92672">*</span><span style="color:#a6e22e">localtime</span>(<span style="color:#f92672">&amp;</span>time_cnt);				
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">// 结构体转换为全局数组（恢复常规时间格式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">=</span> time_date.tm_year <span style="color:#f92672">+</span> <span style="color:#ae81ff">1900</span>;	<span style="color:#75715e">// 年份：123→2023
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">=</span> time_date.tm_mon <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>;		<span style="color:#75715e">// 月份：0→1月
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">2</span>] <span style="color:#f92672">=</span> time_date.tm_mday;			<span style="color:#75715e">// 日期
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">3</span>] <span style="color:#f92672">=</span> time_date.tm_hour;			<span style="color:#75715e">// 小时
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">4</span>] <span style="color:#f92672">=</span> time_date.tm_min;			<span style="color:#75715e">// 分钟
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	MyRTC_Time[<span style="color:#ae81ff">5</span>] <span style="color:#f92672">=</span> time_date.tm_sec;			<span style="color:#75715e">// 秒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>}</span></span></code></pre></div>
+<ul>
+<li><strong>MyRTC.h</strong></li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#ifndef __MYRTC_H  </span><span style="color:#75715e">// 头文件保护宏：防止重复包含导致编译错误
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#75715e">#define __MYRTC_H
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 声明全局时间数组：允许其他文件（如main.c）访问/修改
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">extern</span> <span style="color:#66d9ef">uint16_t</span> MyRTC_Time[];
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// RTC核心函数声明
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_Init</span>(<span style="color:#66d9ef">void</span>);    <span style="color:#75715e">// RTC初始化（配置时钟源+分频）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_SetTime</span>(<span style="color:#66d9ef">void</span>); <span style="color:#75715e">// 设置时间（数组→RTC硬件）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">MyRTC_ReadTime</span>(<span style="color:#66d9ef">void</span>);<span style="color:#75715e">// 读取时间（RTC硬件→数组）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif  </span><span style="color:#75715e">// __MYRTC_H
+</span></span></span></code></pre></div>
+<ul>
+<li>
+<ol start="3">
+<li>在13-4 待机模式+实时时钟文件中的User文件中的main.c文件中，编写待机模式+实时时钟测试代码</li>
+</ol>
+</li>
+<li>
+<p><strong>main.c</strong></p>
+</li>
+</ul>
+<div class="highlight wrap-code" dir="auto"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;stm32f10x.h&#34;                  // STM32F10x系列核心寄存器定义头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;Delay.h&#34;                      // 延时函数头文件（ms级延时）</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;OLED.h&#34;                       // OLED显示屏驱动头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&#34;MyRTC.h&#34;                      // 自定义RTC时钟驱动头文件</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>(<span style="color:#66d9ef">void</span>)
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 1. 外设模块初始化 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_Init</span>();		<span style="color:#75715e">// OLED显示屏初始化：配置GPIO/通信方式/显示模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">MyRTC_Init</span>();		<span style="color:#75715e">// RTC时钟初始化：配置时钟源（LSE/LSI）、预分频、时间校准
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 2. 开启PWR外设时钟（关键：待机/停止模式依赖PWR外设） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">RCC_APB1PeriphClockCmd</span>(RCC_APB1Periph_PWR, ENABLE);		
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 说明：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - PWR（电源控制外设）负责管理STM32的低功耗模式（待机/停止）、备份域电源
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - 待机模式/停止模式配置前必须开启PWR时钟，否则相关函数无法生效
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	*/</span>
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 3. 显示静态提示字符串 */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;CNT :&#34;</span>);   <span style="color:#75715e">// 第1行第1列显示&#34;CNT :&#34;，对应RTC秒计数器值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;ALR :&#34;</span>);   <span style="color:#75715e">// 第2行第1列显示&#34;ALR :&#34;，对应RTC闹钟值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;ALRF:&#34;</span>);   <span style="color:#75715e">// 第3行第1列显示&#34;ALRF:&#34;，对应RTC闹钟标志位
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 4. 使能WKUP唤醒引脚（PA0） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#a6e22e">PWR_WakeUpPinCmd</span>(ENABLE);					
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 核心作用：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - WKUP引脚（PA0）上升沿可唤醒待机模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - 待机模式下仅WKUP引脚、RTC闹钟、NRST复位引脚可触发唤醒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	   - 需配合外部电路：PA0接按键/电平变化，产生上升沿唤醒
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">	*/</span>
+</span></span><span style="display:flex;"><span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 5. 设置RTC闹钟（当前时间+10秒） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">uint32_t</span> Alarm <span style="color:#f92672">=</span> <span style="color:#a6e22e">RTC_GetCounter</span>() <span style="color:#f92672">+</span> <span style="color:#ae81ff">10</span>;			<span style="color:#75715e">// 读取当前RTC秒计数器，加10秒作为闹钟值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">RTC_SetAlarm</span>(Alarm);							<span style="color:#75715e">// 将闹钟值写入RTC的ALR寄存器（闹钟匹配触发中断/唤醒）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">6</span>, Alarm, <span style="color:#ae81ff">10</span>);					<span style="color:#75715e">// 第2行第6列显示10位数字的闹钟值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>	
+</span></span><span style="display:flex;"><span>	<span style="color:#75715e">/* 6. 主循环（待机模式测试核心逻辑） */</span>
+</span></span><span style="display:flex;"><span>	<span style="color:#66d9ef">while</span> (<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>	{
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 实时刷新显示RTC秒计数器（CNT）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">6</span>, <span style="color:#a6e22e">RTC_GetCounter</span>(), <span style="color:#ae81ff">10</span>);	
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 实时刷新显示闹钟标志位（ALRF：1=闹钟匹配，0=未匹配）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowNum</span>(<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">6</span>, <span style="color:#a6e22e">RTC_GetFlagStatus</span>(RTC_FLAG_ALR), <span style="color:#ae81ff">1</span>);		
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// OLED闪烁&#34;Running&#34;，标识主循环正常运行
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;Running&#34;</span>);			
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;       &#34;</span>);
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// OLED闪烁&#34;STANDBY&#34;，提示即将进入待机模式
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">9</span>, <span style="color:#e6db74">&#34;STANDBY&#34;</span>);			
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">1000</span>);
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">OLED_ShowString</span>(<span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">9</span>, <span style="color:#e6db74">&#34;       &#34;</span>);
+</span></span><span style="display:flex;"><span>		<span style="color:#a6e22e">Delay_ms</span>(<span style="color:#ae81ff">100</span>);
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// OLED清屏：模拟关闭外部耗电外设，最大化降低功耗
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">OLED_Clear</span>();								
+</span></span><span style="display:flex;"><span>		
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">// 进入待机模式（STM32最低功耗模式）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>		<span style="color:#a6e22e">PWR_EnterSTANDBYMode</span>();					
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 待机模式核心特性：
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   ① 功耗：约1μA（仅备份域+WKUP引脚供电），所有主电源域外设断电
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   ② 寄存器：除备份域（RTC/BKP）外，所有寄存器值丢失
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   ③ 唤醒后行为：程序从头开始运行（相当于冷启动），而非从当前行继续
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		   ④ 唤醒源：WKUP引脚上升沿、RTC闹钟、NRST复位
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">		*/</span>
+</span></span><span style="display:flex;"><span>		<span style="color:#75715e">/* 注：代码注释中&#34;停止模式&#34;为笔误，PWR_EnterSTANDBYMode()是待机模式，停止模式为PWR_EnterSTOPMode() */</span>
+</span></span><span style="display:flex;"><span>	}
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div>
+
+  <footer class="footline">
+  </footer>
+</article>
+        </div>
+      </main>
+    </div>
+    <aside id="R-sidebar" class="default-animation">
+      <div id="R-header-topbar" class="default-animation"></div>
+      <div id="R-header-wrapper" class="default-animation">
+        <div id="R-header" class="default-animation">
+          <a id="R-logo" class="R-default" href="/index.html">
+            <div class="logo-title">我的嵌入式开发学习日志：从 0 到 1 进阶之路</div>
+          </a>
+        </div>
+        <search><form action="/search/index.html" method="get">
+          <div class="searchbox default-animation">
+            <button class="search-detail" type="submit" title="Search (CTRL+ALT+f)"><i class="fas fa-search"></i></button>
+            <label class="a11y-only" for="R-search-by">Search</label>
+            <input data-search-input id="R-search-by" name="search-by" class="search-by" type="search" placeholder="Search...">
+            <button class="search-clear" type="button" data-search-clear="" title="Clear search"><i class="fas fa-times" title="Clear search"></i></button>
+          </div>
+        </form></search>
+      </div>
+      <div id="R-homelinks" class="default-animation homelinks">
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-homelinks">
+          <ul class="space collapsible-menu">
+            <li class="" data-nav-url="/index.html"><a class="padding" href="/index.html"><i class="fa-fw fas fa-home"></i> Home</a></li>
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-headercontrols">
+          <ul class="">
+          </ul>
+        </div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+      </div>
+      <div id="R-content-wrapper" class="highlightable">
+        <div class="R-sidebarmenu R-shortcutmenu-main">
+          <ul class="enlarge morespace collapsible-menu">
+            <li class="" data-nav-url="/hardwarebasics/index.html"><a class="padding" href="/hardwarebasics/index.html">硬件基础</a><ul id="R-subsections-c468c93213dc20005b3a2ba79baec301" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/firstphase/index.html"><a class="padding" href="/firstphase/index.html">第一阶段：C语言基础</a><ul id="R-subsections-06d3f5941abbbdb339e92368816aac65" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/secondphase/index.html"><a class="padding" href="/secondphase/index.html">第二阶段：51单片机</a><ul id="R-subsections-74d969fbf818522b5928a0068e806883" class="collapsible-menu"></ul></li>
+            <li class="parent " data-nav-url="/thirdphase/index.html"><a class="padding" href="/thirdphase/index.html">第三阶段：STM32</a><ul id="R-subsections-4d9281778383b26b9c4b1f2094a444e2" class="collapsible-menu">
+            <li class="parent alwaysopen " data-nav-url="/thirdphase/stm32basics/index.html"><a class="padding" href="/thirdphase/stm32basics/index.html">STM32基础入门</a><ul id="R-subsections-d4763c37759b07c3391f88ab603c4762" class="collapsible-menu">
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s1cbp/index.html">一、课程基础准备</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s2scb/index.html">二、STM32核心基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s3sdb/index.html">三、软件开发基础</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s4gpio/index.html">四、GPIO通用输入输出口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s5clbs/index.html">五、C语言基础补充</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s6ddm/index.html">六、调试与显示模块</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s7is/index.html">七、中断系统</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s8tim/index.html">八、定时器（TIM）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s9ocpwm/index.html">九、输出比较与PWM</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s10icei/index.html">十、输入捕获（IC）与编码器接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s11adc/index.html">十一、模拟数字转换器（ADC）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s12dma/index.html">十二、直接内存访问（DMA）</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s13ci/index.html">十三、通信接口</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s14rtc/index.html">十四、RTC实时时钟</a></li>
+            <li class="active " data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s15pwr/index.html">十五、PWR电源控制</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s16wdg/index.html">十六、WDG看门狗</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/s17flash/index.html">十七、FLASH闪存</a></li>
+            <li class="" data-nav-url="/thirdphase/stm32basics/stm32basicstiered/scon/index.html"><a class="padding" href="/thirdphase/stm32basics/stm32basicstiered/scon/index.html">总结</a></li></ul></li></ul></li>
+            <li class="" data-nav-url="/fourthphase/index.html"><a class="padding" href="/fourthphase/index.html">第四阶段：FreeRTOS</a></li>
+            <li class="" data-nav-url="/fifthphase/index.html"><a class="padding" href="/fifthphase/index.html">第五阶段：Linux</a><ul id="R-subsections-f03ca8714a8aeff193b8a457daa9c272" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/projects/index.html"><a class="padding" href="/projects/index.html">实战项目</a><ul id="R-subsections-70e1733efe56e20a6edcb96632119b4b" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/troubleshooting/index.html"><a class="padding" href="/troubleshooting/index.html">问题库</a><ul id="R-subsections-9008353a49f797e5aee6cfd446175ed6" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/appendix/index.html"><a class="padding" href="/appendix/index.html">附录资源</a><ul id="R-subsections-6865f03f9cfde5cca6ef9d9917de4243" class="collapsible-menu"></ul></li>
+            <li class="" data-nav-url="/learning-summary/index.html"><a class="padding" href="/learning-summary/index.html">学习总结与未来规划</a></li>
+          </ul>
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-shortcuts">
+          <ul class="space collapsible-menu">
+          </ul>
+        </div>
+        <div id="R-footer-margin"></div>
+        <div class="R-menu-divider default-animation">
+          <hr class="padding">
+        </div>
+        <div class="R-sidebarmenu R-shortcutmenu-footercontrols">
+          <ul class="">
+          </ul>
+        </div>
+<div id="R-footer"><p>Built with <a href="https://github.com/McShelby/hugo-theme-relearn" title="love"><i class="fas fa-heart"></i></a> by <a href="https://gohugo.io/">Hugo</a></p></div>
+      </div>
+    </aside>
+    <script src="/js/clipboard/clipboard.min.js?1765876586" defer></script>
+    <script src="/js/perfect-scrollbar/perfect-scrollbar.min.js?1765876586" defer></script>
+    <script src="/js/theme.min.js?1765876586" defer></script>
+  </body>
+</html>
